@@ -6263,7 +6263,7 @@ static JSFunctionBytecode *JS_GetFunctionBytecode(JSValueConst val)
 }
 
 static void js_method_set_home_object(JSContext *ctx, JSValue func_obj,
-                                      JSValue home_obj)
+                                      JSValue home_obj, bool class_method)
 {
     JSObject *p, *p1;
     JSFunctionBytecode *b;
@@ -6276,7 +6276,7 @@ static void js_method_set_home_object(JSContext *ctx, JSValue func_obj,
         return;
     }
     b = p->u.func.function_bytecode;
-    if (b->need_home_object) {
+    if (b->need_home_object || class_method) {
         p1 = p->u.func.home_object;
         if (p1) {
             JS_FreeValue(ctx, JS_MKPTR(JS_TAG_OBJECT, p1));
@@ -6323,7 +6323,7 @@ static int js_method_set_properties(JSContext *ctx, JSValue func_obj,
                                JS_PROP_CONFIGURABLE) < 0) {
         return -1;
     }
-    js_method_set_home_object(ctx, func_obj, home_obj);
+    js_method_set_home_object(ctx, func_obj, home_obj, !(flags & JS_PROP_ENUMERABLE));
     return 0;
 }
 
@@ -7954,6 +7954,34 @@ static const char *get_func_name(JSContext *ctx, JSValueConst func)
     return JS_ToCString(ctx, val);
 }
 
+/* Inspect only own data descriptors: formatting a stack must never invoke
+   a JavaScript getter or proxy trap. The home identifies the defining class
+   even when an inherited method is called with another receiver. */
+static const char *get_stack_class_name(JSContext *ctx, JSObject *fn)
+{
+    if (!js_class_has_bytecode(fn->class_id) || fn->is_constructor)
+        return NULL;
+    JSObject *home = fn->u.func.home_object;
+    if (!home)
+        return NULL;
+    JSObject *ctor = home;
+    if (!home->is_constructor) {
+        JSProperty *pr;
+        JSShapeProperty *sp = find_own_property(&pr, home, JS_ATOM_constructor);
+        if (!sp || (sp->flags & JS_PROP_TMASK) != JS_PROP_NORMAL ||
+            !JS_IsObject(pr->u.value))
+            return NULL;
+        ctor = JS_VALUE_GET_OBJ(pr->u.value);
+        if (!ctor->is_constructor || ctor->class_id != JS_CLASS_BYTECODE_FUNCTION)
+            return NULL;
+        sp = find_own_property(&pr, ctor, JS_ATOM_prototype);
+        if (!sp || (sp->flags & JS_PROP_TMASK) != JS_PROP_NORMAL ||
+            !JS_IsObject(pr->u.value) || JS_VALUE_GET_OBJ(pr->u.value) != home)
+            return NULL;
+    }
+    return get_func_name(ctx, JS_MKPTR(JS_TAG_OBJECT, ctor));
+}
+
 /* Note: it is important that no exception is returned by this function */
 static bool can_add_backtrace(JSValueConst obj)
 {
@@ -8097,7 +8125,12 @@ static void build_backtrace(JSContext *ctx, JSValueConst error_val,
             } else {
                 str1 = func_name_str;
             }
-            dbuf_printf(&dbuf, "    at %s", str1);
+            const char *owner = func_name_str ? get_stack_class_name(ctx, p) : NULL;
+            if (owner && *owner)
+                dbuf_printf(&dbuf, "    at %s.%s", owner, str1);
+            else
+                dbuf_printf(&dbuf, "    at %s", str1);
+            JS_FreeCString(ctx, owner);
             JS_FreeCString(ctx, func_name_str);
 
             if (b && sf->cur_pc) {
@@ -17838,7 +17871,7 @@ static int js_op_define_class(JSContext *ctx, JSValue *sp,
     if (JS_IsException(ctor)) {
         goto fail;
     }
-    js_method_set_home_object(ctx, ctor, proto);
+    js_method_set_home_object(ctx, ctor, proto, false);
     JS_SetConstructorBit(ctx, ctor, true);
 
     JS_DefinePropertyValue(ctx, ctor, JS_ATOM_length,
@@ -19762,7 +19795,7 @@ put_field_slow_path:
             }
             BREAK;
             CASE(OP_set_home_object):
-                js_method_set_home_object(ctx, sp[-1], sp[-2]);
+                js_method_set_home_object(ctx, sp[-1], sp[-2], false);
             BREAK;
             CASE(OP_define_method):
                 CASE(OP_define_method_computed): {
