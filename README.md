@@ -1,4 +1,6 @@
-# ⚡️ QuickJS - A mighty JavaScript engine
+# Jaxcore JS
+
+Jaxcore JS is Jaxcore’s JavaScript engine for headless Interfaces, Draw, and WebView. It is based on QuickJS-NG and includes Espressif’s ESP32-S31 port. See the [Jaxcore engine notes](JAXCORE.md) for the fork’s changes and Buffer API.
 
 ## Overview
 

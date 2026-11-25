@@ -1,4 +1,4 @@
-# QuickJS-Jaxcore
+# Jaxcore JS
 
 Mac Jaxcore WebView and the S31 Browse firmware use the same engine source
 from the root of this checkout. The ESP-IDF adapter is in
