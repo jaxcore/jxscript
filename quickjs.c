@@ -8393,9 +8393,16 @@ fini:
     return JS_ThrowTypeError(ctx, "not a constructor");
 }
 
-static JSValue JS_ThrowTypeErrorNotAFunction(JSContext *ctx)
+static __exception int js_operator_typeof(JSContext *ctx, JSValue op1);
+
+static JSValue JS_ThrowTypeErrorNotAFunction(JSContext *ctx, JSValueConst value)
 {
-    return JS_ThrowTypeError(ctx, "not a function");
+    /* Use only engine-owned type names. Formatting an object here must not
+       execute user-defined conversion hooks while reporting the error. */
+    JSAtom atom = JS_IsNull(value) ? JS_ATOM_null : js_operator_typeof(ctx, value);
+    char buf[ATOM_GET_STR_BUF_SIZE];
+    return JS_ThrowTypeError(ctx, "%s is not a function",
+                             JS_AtomGetStr(ctx, buf, sizeof(buf), atom));
 }
 
 static JSValue JS_ThrowTypeErrorNotAnObject(JSContext *ctx)
@@ -18197,7 +18204,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
         call_func = rt->class_array[p->class_id].call;
         if (!call_func) {
 not_a_function:
-            return JS_ThrowTypeErrorNotAFunction(caller_ctx);
+            return JS_ThrowTypeErrorNotAFunction(caller_ctx, func_obj);
         }
         return call_func(caller_ctx, func_obj, this_obj, argc,
                          argv, flags);
@@ -20983,7 +20990,7 @@ static JSValue JS_CallConstructorInternal(JSContext *ctx,
         call_func = ctx->rt->class_array[p->class_id].call;
         if (!call_func) {
 not_a_function:
-            return JS_ThrowTypeErrorNotAFunction(ctx);
+            return JS_ThrowTypeErrorNotAFunction(ctx, func_obj);
         }
         return call_func(ctx, func_obj, new_target, argc,
                          argv, flags);
@@ -40871,7 +40878,7 @@ static int check_function(JSContext *ctx, JSValueConst obj)
     if (likely(JS_IsFunction(ctx, obj))) {
         return 0;
     }
-    JS_ThrowTypeErrorNotAFunction(ctx);
+    JS_ThrowTypeErrorNotAFunction(ctx, obj);
     return -1;
 }
 
@@ -45923,7 +45930,7 @@ static JSValue js_iterator_concat(JSContext *ctx, JSValueConst this_val,
             goto fail;
         }
         if (!JS_IsFunction(ctx, method)) {
-            JS_ThrowTypeErrorNotAFunction(ctx);
+            JS_ThrowTypeErrorNotAFunction(ctx, method);
             JS_FreeValue(ctx, method);
             goto fail;
         }
@@ -53824,7 +53831,7 @@ static JSValue js_proxy_call(JSContext *ctx, JSValueConst func_obj,
     }
     if (!s->is_func) {
         JS_FreeValue(ctx, method);
-        return JS_ThrowTypeErrorNotAFunction(ctx);
+        return JS_ThrowTypeErrorNotAFunction(ctx, func_obj);
     }
     if (JS_IsUndefined(method)) {
         return JS_Call(ctx, s->target, this_obj, argc, argv);
