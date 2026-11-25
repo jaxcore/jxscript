@@ -1,0 +1,5 @@
+version: 0.14.0
+description: Jaxcore fork of the Espressif QuickJS-NG 0.14.0 port
+license: MIT AND Apache-2.0
+dependencies:
+  idf: ">=5.4"
