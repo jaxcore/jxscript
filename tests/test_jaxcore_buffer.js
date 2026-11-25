@@ -1,0 +1,23 @@
+function equal(actual, expected) {
+    if (!Object.is(actual, expected))
+        throw Error("expected " + expected + ", got " + actual)
+}
+const bytes = Buffer.from([0, 127, 128, 255])
+equal(bytes instanceof Uint8Array, true)
+equal(Buffer.isBuffer(bytes), true)
+equal(Buffer.isBuffer(new Uint8Array(1)), false)
+equal(bytes.toString("hex"), "007f80ff")
+equal(bytes.toString("base64"), "AH+A/w==")
+equal(Buffer.from(" AH-A_w= ", "base64").toString("hex"), "007f80ff")
+equal(Buffer.from("ff0x", "hex").toString("hex"), "ff")
+equal(Buffer.from("à😀\ud800").toString(), "à😀�")
+equal(Buffer.from([0xe2, 0x82]).toString(), "�")
+equal(Buffer.from("ÿ\0", "binary").toString("hex"), "ff00")
+equal(Buffer.byteLength("à😀"), 6)
+const view = Buffer.from(bytes.buffer, 1, 2)
+const copy = Buffer.from(view)
+view.slice(0, 1)[0] = 5
+equal(bytes[1], 5)
+equal(copy[0], 127)
+equal(Buffer.concat([view, Buffer.alloc(2, 1)], 5).toString("hex"), "0580010100")
+equal(bytes.toString("hex", 2, 4), "80ff")

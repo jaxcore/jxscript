@@ -469,6 +469,7 @@ enum {
     JS_BUILTIN_ARRAY_FROMASYNC = 1,
     JS_BUILTIN_ITERATOR_ZIP,
     JS_BUILTIN_ITERATOR_ZIP_KEYED,
+    JS_BUILTIN_JAXCORE_BUFFER,
 };
 
 /* must be large enough to have a negligible runtime cost and small
@@ -2533,6 +2534,8 @@ JSContext *JS_NewContextRaw(JSRuntime *rt)
     return ctx;
 }
 
+static int js_add_jaxcore_buffer(JSContext *ctx);
+
 JSContext *JS_NewContext(JSRuntime *rt)
 {
     JSContext *ctx;
@@ -2553,7 +2556,8 @@ JSContext *JS_NewContext(JSRuntime *rt)
             JS_AddIntrinsicPromise(ctx) ||
             JS_AddIntrinsicWeakRef(ctx) ||
             JS_AddIntrinsicDOMException(ctx) ||
-            JS_AddPerformance(ctx)) {
+            JS_AddPerformance(ctx) ||
+            js_add_jaxcore_buffer(ctx)) {
         JS_FreeContext(ctx);
         return NULL;
     }
@@ -8793,6 +8797,7 @@ fail:
 }
 
 #include "builtin-array-fromasync.h"
+#include "builtin-jaxcore-buffer.h"
 #include "builtin-iterator-zip-keyed.h"
 #include "builtin-iterator-zip.h"
 
@@ -8866,12 +8871,36 @@ static JSValue js_bytecode_eval(JSContext *ctx, const uint8_t *bytecode,
     return result;
 }
 
+static JSValue jx_buffer_parse(JSContext *, JSValueConst, int, JSValueConst *);
+static JSValue jx_buffer_format(JSContext *, JSValueConst, int, JSValueConst *);
+
 static JSValue js_bytecode_autoinit(JSContext *ctx, JSObject *p, JSAtom atom,
                                     void *opaque)
 {
     switch ((uintptr_t)opaque) {
     default:
         abort();
+    case JS_BUILTIN_JAXCORE_BUFFER: {
+        JSValue script = JS_ReadObject(ctx, qjsc_builtin_jaxcore_buffer,
+                                       sizeof(qjsc_builtin_jaxcore_buffer), JS_READ_OBJ_BYTECODE);
+        if (JS_IsException(script))
+            return JS_EXCEPTION;
+        JSValue factory = JS_EvalFunction(ctx, script);
+        if (JS_IsException(factory))
+            return JS_EXCEPTION;
+        JSValue args[2];
+        args[0] = JS_NewCFunction(ctx, jx_buffer_parse, "parseBytes", 3);
+        JSValue result = JS_EXCEPTION;
+        if (!JS_IsException(args[0])) {
+            args[1] = JS_NewCFunction(ctx, jx_buffer_format, "formatBytes", 2);
+            if (!JS_IsException(args[1]))
+                result = JS_Call(ctx, factory, JS_UNDEFINED, 2, vc(args));
+            JS_FreeValue(ctx, args[1]);
+        }
+        JS_FreeValue(ctx, args[0]);
+        JS_FreeValue(ctx, factory);
+        return result;
+    }
     case JS_BUILTIN_ARRAY_FROMASYNC: {
         JSValue argv[] = {
             JS_NewCFunction(ctx, js_array_constructor, "Array", 0),
@@ -11468,6 +11497,18 @@ static int JS_DefineAutoInitProperty(JSContext *ctx, JSValueConst this_obj,
     pr->u.init.realm_and_id |= id;
     pr->u.init.opaque = opaque;
     return true;
+}
+
+static int js_add_jaxcore_buffer(JSContext *ctx)
+{
+    JSAtom atom = JS_NewAtom(ctx, "Buffer");
+    if (atom == JS_ATOM_NULL)
+        return -1;
+    int status = JS_DefineAutoInitProperty(ctx, ctx->global_obj, atom,
+                     JS_AUTOINIT_ID_BYTECODE, (void *)(uintptr_t)JS_BUILTIN_JAXCORE_BUFFER,
+                     JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
+    JS_FreeAtom(ctx, atom);
+    return status < 0 ? -1 : 0;
 }
 
 /* Like JS_DefinePropertyValue but borrows val (does not free it) */
@@ -63165,6 +63206,8 @@ JSValue JS_NewUint8ArrayCopy(JSContext *ctx, const uint8_t *buf, size_t len)
                                                   true);
     return js_new_uint8array(ctx, buffer);
 }
+
+#include "jaxcore-buffer.inc"
 
 int JS_GetTypedArrayType(JSValueConst obj)
 {
