@@ -60,6 +60,7 @@ typedef enum {
     CR_OP_UNION,
     CR_OP_INTER,
     CR_OP_XOR,
+    CR_OP_SUB,
 } CharRangeOpEnum;
 
 void cr_init(CharRange *cr, void *mem_opaque, void *(*realloc_func)(void *opaque, void *ptr, size_t size));
@@ -120,6 +121,10 @@ int unicode_script(CharRange *cr,
                    const char *script_name, bool is_ext);
 int unicode_general_category(CharRange *cr, const char *gc_name);
 int unicode_prop(CharRange *cr, const char *prop_name);
+
+typedef int UnicodeSequencePropCB(void *opaque, const uint32_t *sequence, int len);
+int unicode_sequence_prop(const char *prop_name, UnicodeSequencePropCB *cb,
+                          void *opaque, CharRange *scratch);
 
 #ifdef __cplusplus
 } /* extern "C" { */

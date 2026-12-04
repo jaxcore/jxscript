@@ -2,10 +2,20 @@
 
 ## Core ECMAScript Test262 baseline
 
-**The December 4, 2026 run passed all 80,422 executions (100%).** The
+**The December 4, 2026 run passed all 80,694 executions (100%).** The
 pinned portable core profile reports zero failures, 6,033 skipped files,
-and 4,943 excluded files. ECMA-402 coverage has a separate survey.
-[December 4 runner output](reports/test262-core-2026-12-04-assignment-references.txt) · [Intl survey](#international-formatting-survey)
+and 4,807 excluded files. ECMA-402 coverage has a separate survey.
+[December 4 runner output](reports/test262-core-2026-12-04-unicode-sets.txt) · [Intl survey](#international-formatting-survey)
+
+RegExp Unicode Sets now support nested sets, intersection, subtraction,
+string alternatives, and all seven Emoji 17.0 properties of strings. All 374
+focused `v` executions passed, including 272 newly enabled executions from
+136 previously excluded files. The S31 full Control OS image with Browse
+and Beep grew from 6,719,088 to 6,720,464 bytes (+1,376 bytes) when relinked
+with the branch's RegExp and Unicode objects. A macOS CLI probe that compiles
+and matches one standalone `RGI_Emoji` pattern needed a 364 KiB heap limit,
+up from 116 KiB on the baseline. The probe measures a host CLI heap threshold.
+[Upstream RegExp port](https://github.com/quickjs-ng/quickjs/commit/5f2fb55994413afcaeec2942021cc93bfafd0f81) · [Local regression](../tests/regexp-rgi-emoji.js)
 
 Assignment targets now retain their original binding when the right-hand
 side introduces a new binding through direct eval or creates a previously
@@ -13,7 +23,7 @@ unresolvable global in strict mode. All 14 previously excluded tests passed
 and were restored to the portable profile. The full S31 image with Browse
 and Beep grew by 112 bytes to 6,719,088 bytes with the other firmware inputs
 held fixed.
-[Evaluation-order regression](../tests/test_evaluation_order.js)
+[Assignment runner output](reports/test262-core-2026-12-04-assignment-references.txt) · [Evaluation-order regression](../tests/test_evaluation_order.js)
 
 Proper tail calls added 35 passing executions to the portable profile.
 The macOS regression ran 100,000-call chains with a 16 KiB stack limit,
@@ -184,7 +194,7 @@ in the portable core profile.
 | 2 | TypedArray methods | 0 | 0 | Complete. The `lastIndexOf`, `slice`, and `subarray` cases pass. |
 | 3 | TypedArray indexed writes | 0 | 0 | Complete. Invalid-index receiver and coercion cases pass for Number and BigInt typed arrays. |
 | 4 | Async-from-sync iterators | 0 | 0 | Complete. Both promise rejection paths close the iterator once and preserve the original error. |
-| 5 | RegExp Unicode sets and String methods | 0 | 0 | Complete for the tracked failures. The `v` matching and String cases pass, along with all six standalone `RGI_Emoji` fixtures. The profile still excludes additional Unicode Sets grammar and string-property cases. |
+| 5 | RegExp Unicode Sets and String methods | 0 | 0 | The `v` matching and String cases pass, including the Unicode Sets grammar and properties-of-strings cases restored on December 4. |
 | 6 | ECMAScript modules | 0 | 0 | Complete. Export-binding resolution, top-level await, and text import attributes pass. |
 | 7 | Evaluation order | 0 | 0 | Complete. Computed property keys and destructuring targets are evaluated in the required order. |
 | 8 | Parser edge cases | 0 | 0 | Complete. Class field ASI, private-name `in` expressions, and Annex B call targets pass. |

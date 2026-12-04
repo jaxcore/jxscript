@@ -30,6 +30,7 @@
 #include "cutils.h"
 #include "libunicode.h"
 #include "libunicode-table.h"
+#include "unicode-emoji-sequences.h"
 
 // note: stored as 4 bit tag, not much room left
 enum {
@@ -508,6 +509,9 @@ b_add:
             break;
         case CR_OP_XOR:
             is_in = (a_idx & 1) ^ (b_idx & 1);
+            break;
+        case CR_OP_SUB:
+            is_in = (a_idx & 1) & !(b_idx & 1);
             break;
         default:
             abort();
@@ -1276,13 +1280,10 @@ add_range:
     return 0;
 }
 
-static int unicode_prop1(CharRange *cr, int prop_idx)
+static int unicode_decode_prop(CharRange *cr, const uint8_t *p, size_t len)
 {
-    const uint8_t *p, *p_end;
+    const uint8_t *p_end = p + len;
     uint32_t c, c0, b, bit;
-
-    p = unicode_prop_table[prop_idx];
-    p_end = p + unicode_prop_len_table[prop_idx];
     c = 0;
     bit = 0;
     while (p < p_end) {
@@ -1315,6 +1316,12 @@ static int unicode_prop1(CharRange *cr, int prop_idx)
         bit ^= 1;
     }
     return 0;
+}
+
+static int unicode_prop1(CharRange *cr, int prop_idx)
+{
+    return unicode_decode_prop(cr, unicode_prop_table[prop_idx],
+                               unicode_prop_len_table[prop_idx]);
 }
 
 #define CASE_U (1 << 0)
@@ -1661,6 +1668,223 @@ int unicode_general_category(CharRange *cr, const char *gc_name)
 
 /* 'cr' must be initialized and empty. Return 0 if OK, -1 if error, -2
    if not found */
+/* Unicode "properties of strings" (e.g. \p{RGI_Emoji}) used by the v flag;
+   expands a string property into a list of code-point sequences via the
+   callback. Returns -2 if the property name is unknown. */
+#define SEQ_MAX_LEN 16
+
+static int unicode_sequence_prop1(int seq_prop_idx, UnicodeSequencePropCB *cb, void *opaque,
+                                  CharRange *cr)
+{
+    int i, c, j;
+    uint32_t seq[SEQ_MAX_LEN];
+
+    switch(seq_prop_idx) {
+    case UNICODE_SEQUENCE_PROP_Basic_Emoji:
+        if (unicode_decode_prop(cr, unicode_prop_Basic_Emoji1_table,
+                              sizeof(unicode_prop_Basic_Emoji1_table)) < 0)
+            return -1;
+        for(i = 0; i < cr->len; i += 2) {
+            for(c = cr->points[i]; c < cr->points[i + 1]; c++) {
+                seq[0] = c;
+                if (cb(opaque, seq, 1))
+                    return -1;
+            }
+        }
+
+        cr->len = 0;
+
+        if (unicode_decode_prop(cr, unicode_prop_Basic_Emoji2_table,
+                              sizeof(unicode_prop_Basic_Emoji2_table)) < 0)
+            return -1;
+        for(i = 0; i < cr->len; i += 2) {
+            for(c = cr->points[i]; c < cr->points[i + 1]; c++) {
+                seq[0] = c;
+                seq[1] = 0xfe0f;
+                if (cb(opaque, seq, 2))
+                    return -1;
+            }
+        }
+
+        break;
+    case UNICODE_SEQUENCE_PROP_RGI_Emoji_Modifier_Sequence:
+        if (unicode_prop1(cr, UNICODE_PROP_Emoji_Modifier_Base) < 0)
+            return -1;
+        for(i = 0; i < cr->len; i += 2) {
+            for(c = cr->points[i]; c < cr->points[i + 1]; c++) {
+                for(j = 0; j < 5; j++) {
+                    seq[0] = c;
+                    seq[1] = 0x1f3fb + j;
+                    if (cb(opaque, seq, 2))
+                        return -1;
+                }
+            }
+        }
+        break;
+    case UNICODE_SEQUENCE_PROP_RGI_Emoji_Flag_Sequence:
+        if (unicode_decode_prop(cr, unicode_prop_RGI_Emoji_Flag_Sequence_table,
+                              sizeof(unicode_prop_RGI_Emoji_Flag_Sequence_table)) < 0)
+            return -1;
+        for(i = 0; i < cr->len; i += 2) {
+            for(c = cr->points[i]; c < cr->points[i + 1]; c++) {
+                int c0, c1;
+                c0 = c / 26;
+                c1 = c % 26;
+                seq[0] = 0x1F1E6 + c0;
+                seq[1] = 0x1F1E6 + c1;
+                if (cb(opaque, seq, 2))
+                    return -1;
+            }
+        }
+        break;
+    case UNICODE_SEQUENCE_PROP_RGI_Emoji_ZWJ_Sequence:
+        {
+            int len, code, pres, k, mod, mod_count, mod_pos[2], hc_pos, n_mod, n_hc, mod1;
+            int mod_idx, hc_idx, i0, i1;
+            const uint8_t *tab = unicode_rgi_emoji_zwj_sequence;
+
+            for(i = 0; i < countof(unicode_rgi_emoji_zwj_sequence);) {
+                len = tab[i++];
+                k = 0;
+                mod = 0;
+                mod_count = 0;
+                hc_pos = -1;
+                for(j = 0; j < len; j++) {
+                    code = tab[i++];
+                    code |= tab[i++] << 8;
+                    pres = code >> 15;
+                    mod1 = (code >> 13) & 3;
+                    code &= 0x1fff;
+                    if (code < 0x1000) {
+                        c = code + 0x2000;
+                    } else {
+                        c = 0x1f000 + (code - 0x1000);
+                    }
+                    if (c == 0x1f9b0)
+                        hc_pos = k;
+                    seq[k++] = c;
+                    if (mod1 != 0) {
+                        assert(mod_count < 2);
+                        mod = mod1;
+                        mod_pos[mod_count++] = k;
+                        seq[k++] = 0; /* will be filled later */
+                    }
+                    if (pres) {
+                        seq[k++] = 0xfe0f;
+                    }
+                    if (j < len - 1) {
+                        seq[k++] = 0x200d;
+                    }
+                }
+
+                /* Generate all the variants */
+                switch(mod) {
+                case 1:
+                    n_mod = 5;
+                    break;
+                case 2:
+                    n_mod = 25;
+                    break;
+                case 3:
+                    n_mod = 20;
+                    break;
+                default:
+                    n_mod = 1;
+                    break;
+                }
+                if (hc_pos >= 0)
+                    n_hc = 4;
+                else
+                    n_hc = 1;
+                for(hc_idx = 0; hc_idx < n_hc; hc_idx++) {
+                    for(mod_idx = 0; mod_idx < n_mod; mod_idx++) {
+                        if (hc_pos >= 0)
+                            seq[hc_pos] = 0x1f9b0 + hc_idx;
+
+                        switch(mod) {
+                        case 1:
+                            seq[mod_pos[0]] = 0x1f3fb + mod_idx;
+                            break;
+                        case 2:
+                        case 3:
+                            i0 = mod_idx / 5;
+                            i1 = mod_idx % 5;
+                            /* avoid identical values */
+                            if (mod == 3 && i0 >= i1)
+                                i0++;
+                            seq[mod_pos[0]] = 0x1f3fb + i0;
+                            seq[mod_pos[1]] = 0x1f3fb + i1;
+                            break;
+                        default:
+                            break;
+                        }
+                        if (cb(opaque, seq, k))
+                            return -1;
+                    }
+                }
+            }
+        }
+        break;
+    case UNICODE_SEQUENCE_PROP_RGI_Emoji_Tag_Sequence:
+        {
+            for(i = 0; i < countof(unicode_rgi_emoji_tag_sequence);) {
+                j = 0;
+                seq[j++] = 0x1F3F4;
+                for(;;) {
+                    c = unicode_rgi_emoji_tag_sequence[i++];
+                    if (c == 0x00)
+                        break;
+                    seq[j++] = 0xe0000 + c;
+                }
+                seq[j++] = 0xe007f;
+                if (cb(opaque, seq, j))
+                    return -1;
+            }
+        }
+        break;
+    case UNICODE_SEQUENCE_PROP_Emoji_Keycap_Sequence:
+        if (unicode_decode_prop(cr, unicode_prop_Emoji_Keycap_Sequence_table,
+                              sizeof(unicode_prop_Emoji_Keycap_Sequence_table)) < 0)
+            return -1;
+        for(i = 0; i < cr->len; i += 2) {
+            for(c = cr->points[i]; c < cr->points[i + 1]; c++) {
+                seq[0] = c;
+                seq[1] = 0xfe0f;
+                seq[2] = 0x20e3;
+                if (cb(opaque, seq, 3))
+                    return -1;
+            }
+        }
+        break;
+    case UNICODE_SEQUENCE_PROP_RGI_Emoji:
+        /* All previous sequences */
+        for(i = UNICODE_SEQUENCE_PROP_Basic_Emoji; i <= UNICODE_SEQUENCE_PROP_RGI_Emoji_ZWJ_Sequence; i++) {
+            int ret;
+            ret = unicode_sequence_prop1(i, cb, opaque, cr);
+            if (ret < 0)
+                return ret;
+            cr->len = 0;
+        }
+        break;
+    default:
+        return -2;
+    }
+    return 0;
+}
+
+/* build a unicode sequence property */
+/* return -2 if not found, -1 if other error. 'cr' is used as temporary memory. */
+int unicode_sequence_prop(const char *prop_name, UnicodeSequencePropCB *cb, void *opaque,
+                          CharRange *cr)
+{
+    int seq_prop_idx;
+    seq_prop_idx = unicode_find_name(unicode_sequence_prop_name_table, prop_name);
+    if (seq_prop_idx < 0)
+        return -2;
+    return unicode_sequence_prop1(seq_prop_idx, cb, opaque, cr);
+}
+
+
 int unicode_prop(CharRange *cr, const char *prop_name)
 {
     int prop_idx, ret;

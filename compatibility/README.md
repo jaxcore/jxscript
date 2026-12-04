@@ -14,16 +14,15 @@ remain in `jaxcore-build-cli`.
 
 ## RegExp emoji data
 
-The checked-in table for standalone `\p{RGI_Emoji}` atoms in `v` mode
-uses the Unicode Emoji 17.0 sequence files. The generator shares common
-prefixes and emits longer matches first. From the Jaxcore JS root, regenerate
-the table after downloading both pinned data files:
+The RegExp `v` parser uses the compact Unicode Emoji 17.0 tables from
+QuickJS-NG revision `d06a85c11f3cb8827be25414bcfe14eca40faf4e`. From the
+Jaxcore JS root, extract the sequence data from that revision:
 
 ```sh
-python3 gen/rgi-emoji.py /path/to/emoji-sequences.txt /path/to/emoji-zwj-sequences.txt libregexp-rgi-emoji.h
+python3 gen/emoji-sequence-tables.py /path/to/quickjs-ng/libunicode-table.h unicode-emoji-sequences.h
 ```
 
-[Emoji sequences](https://www.unicode.org/Public/17.0.0/emoji/emoji-sequences.txt) · [Emoji ZWJ sequences](https://www.unicode.org/Public/17.0.0/emoji/emoji-zwj-sequences.txt) · [Unicode data license](../LICENSE.unicode)
+[Pinned upstream table](https://github.com/quickjs-ng/quickjs/blob/d06a85c11f3cb8827be25414bcfe14eca40faf4e/libunicode-table.h) · [Unicode data license](../LICENSE.unicode)
 
 ## Web Platform Tests for CSS layout
 

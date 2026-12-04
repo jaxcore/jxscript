@@ -6,7 +6,7 @@ The fork adds embedded build profiles, compact international formatting, a lazy 
 
 ## ECMAScript and Test262
 
-On December 4, 2026, Jaxcore JS passed **80,422 of 80,422 executions** in its pinned portable core Test262 profile. The run skipped 6,033 files and excluded 4,943. It includes proper tail calls, fixes to assignment evaluation order, and the ES2025 RegExp additions for inline modifiers and duplicate named capture groups. The separate ECMA-402 survey measures [international formatting](#international-formatting). [Test262 profile, runner output and reproduction commands](compatibility/STATUS.md#core-ecmascript-test262-baseline)
+On December 4, 2026, Jaxcore JS passed **80,694 of 80,694 executions** in its pinned portable core Test262 profile. The run skipped 6,033 files and excluded 4,807. It includes RegExp Unicode Sets, inline RegExp modifiers, duplicate named capture groups, proper tail calls, and fixes to assignment evaluation order. The separate ECMA-402 survey measures [international formatting](#international-formatting). [Test262 profile, runner output and reproduction commands](compatibility/STATUS.md#core-ecmascript-test262-baseline)
 
 ## DOM and web standards
 
