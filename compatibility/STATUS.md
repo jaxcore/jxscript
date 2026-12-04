@@ -1,5 +1,20 @@
 # Framework compatibility verification
 
+## S31 RegExp memory guidance
+
+Avoid broad emoji sequence properties such as `\p{RGI_Emoji}` in S31
+Interfaces with limited heap. Compiling the pattern allocates memory for its
+emoji sequences even if the input contains no emoji. Ordinary `/v` character
+sets, such as `[\p{Letter}&&\p{ASCII}]`, do not incur that emoji-specific cost.
+If an Interface needs a broad emoji property, compile the expression once,
+reuse it, and measure available heap and peak memory during compilation while
+the Interface is running on S31.
+
+On macOS, the QuickJS CLI needed a 364 KiB heap limit to compile and match a
+standalone `\p{RGI_Emoji}` expression, up from 116 KiB before the backport.
+Desktop macOS has more memory headroom. The CLI result measures the minimum
+heap limit for that probe. S31 heap usage and matching time remain unmeasured.
+
 ## Core ECMAScript Test262 baseline
 
 **The December 4, 2026 run passed all 80,694 executions (100%).** The
@@ -12,9 +27,7 @@ string alternatives, and all seven Emoji 17.0 properties of strings. All 374
 focused `v` executions passed, including 272 newly enabled executions from
 136 previously excluded files. The S31 full Control OS image with Browse
 and Beep grew from 6,719,088 to 6,720,464 bytes (+1,376 bytes) when relinked
-with the branch's RegExp and Unicode objects. A macOS CLI probe that compiles
-and matches one standalone `RGI_Emoji` pattern needed a 364 KiB heap limit,
-up from 116 KiB on the baseline. The probe measures a host CLI heap threshold.
+with the branch's RegExp and Unicode objects.
 [Upstream RegExp port](https://github.com/quickjs-ng/quickjs/commit/5f2fb55994413afcaeec2942021cc93bfafd0f81) · [Local regression](../tests/regexp-rgi-emoji.js)
 
 Assignment targets now retain their original binding when the right-hand

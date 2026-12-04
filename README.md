@@ -8,6 +8,8 @@ The fork adds embedded build profiles, compact international formatting, a lazy 
 
 On December 4, 2026, Jaxcore JS passed **80,694 of 80,694 executions** in its pinned portable core Test262 profile. The run skipped 6,033 files and excluded 4,807. It includes RegExp Unicode Sets, inline RegExp modifiers, duplicate named capture groups, proper tail calls, and fixes to assignment evaluation order. The separate ECMA-402 survey measures [international formatting](#international-formatting). [Test262 profile, runner output and reproduction commands](compatibility/STATUS.md#core-ecmascript-test262-baseline)
 
+For memory-constrained S31 Interfaces, avoid broad emoji sequence properties such as `\p{RGI_Emoji}` unless you have measured the heap cost on the device. Ordinary `/v` character sets can still be used. [S31 RegExp memory guidance](compatibility/STATUS.md#s31-regexp-memory-guidance)
+
 ## DOM and web standards
 
 [JXDOM](https://github.com/jaxcore/jaxcore-browse/blob/HEAD/native/jxdom/README.md) supplies the DOM when Jaxcore JS runs inside JXQuickDraw. The following desktop results exercise that combination using selected suites from the upstream jsdom project and Web Platform Tests (WPT). The standalone JavaScript shell runs without a document.
