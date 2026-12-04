@@ -10,6 +10,15 @@ On December 4, 2026, Jaxcore JS passed **80,694 of 80,694 executions** in its pi
 
 For memory-constrained S31 Interfaces, avoid broad emoji sequence properties such as `\p{RGI_Emoji}` unless you have measured the heap cost on the device. Ordinary `/v` character sets can still be used. [S31 RegExp memory guidance](compatibility/STATUS.md#s31-regexp-memory-guidance)
 
+### Deferred ECMAScript features
+
+The default builds defer the following features to keep embedded firmware small. They can be added in a later release if their firmware and runtime costs fit the target.
+
+- **`Atomics.waitAsync()`** is an ES2024 API for waiting asynchronously on shared memory. Its absence is a gap in ES2025 conformance.
+- **`Temporal`** is a newer date and time API outside ES2025. Native support and its integration with `Intl.DateTimeFormat` are deferred.
+
+The portable Test262 profile also skips legacy RegExp compatibility tests. Additional calendars and locale behavior are tracked in the separate [international formatting survey](#international-formatting).
+
 ## DOM and web standards
 
 [JXDOM](https://github.com/jaxcore/jaxcore-browse/blob/HEAD/native/jxdom/README.md) supplies the DOM when Jaxcore JS runs inside JXQuickDraw. The following desktop results exercise that combination using selected suites from the upstream jsdom project and Web Platform Tests (WPT). The standalone JavaScript shell runs without a document.
