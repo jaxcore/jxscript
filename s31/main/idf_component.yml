@@ -1,0 +1,4 @@
+dependencies:
+  espressif/quickjs-ng:
+    version: "==0.14.0"
+    override_path: "../../esp-idf/espressif__quickjs-ng"

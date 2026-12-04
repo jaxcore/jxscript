@@ -1,0 +1,805 @@
+{
+  "version": "9.5.1",
+  "revision": "0f57eaf5ae90c9e870fbb2a4cdd61a1d58c4c01d",
+  "heapLimitMiB": 64,
+  "scope": "packages/@mantine/core/src/components/Menu/Menu.browser-touch.test.tsx",
+  "files": [
+    {
+      "file": "packages/@mantine/core/src/components/Menu/Menu.browser-touch.test.tsx",
+      "jsdom": [
+        {
+          "name": "@mantine/core/Menu > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > calls onOpen and onClose functions when dropdown state changes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > supports controlled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > toggles menu when target is clicked when trigger=\"click\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > toggles menu when target is hovered when trigger=\"hover\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > toggles menu when target is hovered when trigger=\"click-hover\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > menu always stays open when target is clicked when trigger=\"click-hover\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > supports defaultOpened prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > closes menu on click outside",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > does not close menu on click outside if closeOnClickOutside={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > closes menu when item is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > does not close menu when item is clicked and closeOnItemClick={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > closes menu when item is clicked and closeOnItemClick={false} but item has closeMenuOnClick={true} prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > does not close menu when item with closeMenuOnClick={false} prop is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > sets dropdown z-index based on zIndex prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > correctly handles withArrow={true}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > correctly handles withArrow={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > assigns role=\"presentation\" to non-menuitem children of role=\"menu\" (issue #8971)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > exposes related components as static properties",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > focuses search input when menu opens",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > filters items via user-controlled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > moves data-menu-active highlight with ArrowDown/ArrowUp",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > loops with ArrowDown from last to first item",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > Home/End jump to first/last item",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > Enter triggers click on active item and closes menu",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > Enter does nothing when no item is active",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > clears active highlight when query changes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > Escape closes the menu",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > clears search value after close transition by default",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > keeps search value on close when clearSearchOnClose={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxItem > renders with role=\"menuitemcheckbox\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxItem > toggles checked state and reports it via onChange",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxItem > starts as checked when defaultChecked is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxItem > does not close menu on click by default",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxItem > closes menu on click when closeMenuOnClick is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > marks items as checked when their value is in the group value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > adds value when an unchecked item is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > removes value when a checked item is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > supports controlled mode",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > does not close the menu on click by default",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > item-level checked overrides group state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > item-level onChange overrides group onChange",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.RadioGroup and Menu.RadioItem > renders items with role=\"menuitemradio\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.RadioGroup and Menu.RadioItem > marks the matching item as checked from group context",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.RadioGroup and Menu.RadioItem > updates selected value when an item is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.RadioGroup and Menu.RadioItem > does not close menu on click by default",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > focuses first matching item when a letter is pressed",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > cycles to next match when the same letter is pressed again",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > matches multi-character prefix typed in quick succession",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > skips disabled items",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > does not move focus when Menu.Search is rendered",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > ignores modifier-key combinations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > resets the buffer after the timeout so a new letter starts fresh",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > matches against the item label, ignoring leftSection text",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > does not fire when keydown originates in a custom input inside the dropdown",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > resets the buffer when the menu is closed and reopened",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > does not leak from submenu to parent dropdown",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > renders the sub-dropdown when opened={true} is controlled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > keeps the sub-dropdown closed when opened={false} is controlled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > calls onChange with true when the submenu is opened via keyboard",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > calls onChange with false when the submenu is closed via keyboard",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > calls onChange with false when the open submenu is dismissed with Escape",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > still opens an uncontrolled submenu via keyboard (no regression)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > does not call onChange after the submenu is unmounted while open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > auto-closes a previously open sibling submenu when another opens",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > opens the menu on contextmenu event",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > prevents default browser context menu",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > does not open and does not prevent default when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > does not open and does not prevent default when the parent Menu is disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > preserves custom onContextMenu handler on the wrapped child",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > sets data-expanded on the wrapped child when menu is open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > closes when an item is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > closes when the trigger is left-clicked while open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > does not close on the mousedown that precedes a right-click",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > reopens via contextmenu after closing when no mousedown precedes the event",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > disables text selection on the trigger only when enabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > opens the menu on touch long-press",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > does not open on a short tap",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > cancels the long-press when the finger moves beyond the threshold",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > prevents default on touchend after a long-press to suppress synthetic mouse events",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > does not open via touch when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > respects a custom longPressDelay",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > keeps the menu open when a native contextmenu follows a touch long-press",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > allows a mouse contextmenu to reopen after a completed touch long-press",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > does not prevent default on touchend when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > does not open if disabled becomes true during the press",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > does not open if the press started while disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > alignItemsLabels > with-indicators (default) reserves slot only on checkbox/radio items",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > alignItemsLabels > all reserves slot on every Menu.Item",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > alignItemsLabels > none renders the slot only when the indicator is visible",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > correctly calls callbacks when opening and closing the uncontrolled menu via target click",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > correctly calls callbacks when opening and closing the controlled menu only via prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > correctly calls callbacks when opening and closing the controlled menu via target click",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@mantine/core/Menu > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > calls onOpen and onClose functions when dropdown state changes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > supports controlled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > toggles menu when target is clicked when trigger=\"click\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > toggles menu when target is hovered when trigger=\"hover\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > toggles menu when target is hovered when trigger=\"click-hover\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > menu always stays open when target is clicked when trigger=\"click-hover\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > supports defaultOpened prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > closes menu on click outside",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > does not close menu on click outside if closeOnClickOutside={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > closes menu when item is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > does not close menu when item is clicked and closeOnItemClick={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > closes menu when item is clicked and closeOnItemClick={false} but item has closeMenuOnClick={true} prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > does not close menu when item with closeMenuOnClick={false} prop is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > sets dropdown z-index based on zIndex prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > correctly handles withArrow={true}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > correctly handles withArrow={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > assigns role=\"presentation\" to non-menuitem children of role=\"menu\" (issue #8971)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > exposes related components as static properties",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > focuses search input when menu opens",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > filters items via user-controlled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > moves data-menu-active highlight with ArrowDown/ArrowUp",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > loops with ArrowDown from last to first item",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > Home/End jump to first/last item",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > Enter triggers click on active item and closes menu",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > Enter does nothing when no item is active",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > clears active highlight when query changes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > Escape closes the menu",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > clears search value after close transition by default",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Search > keeps search value on close when clearSearchOnClose={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxItem > renders with role=\"menuitemcheckbox\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxItem > toggles checked state and reports it via onChange",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxItem > starts as checked when defaultChecked is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxItem > does not close menu on click by default",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxItem > closes menu on click when closeMenuOnClick is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > marks items as checked when their value is in the group value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > adds value when an unchecked item is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > removes value when a checked item is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > supports controlled mode",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > does not close the menu on click by default",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > item-level checked overrides group state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.CheckboxGroup > item-level onChange overrides group onChange",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.RadioGroup and Menu.RadioItem > renders items with role=\"menuitemradio\"",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.RadioGroup and Menu.RadioItem > marks the matching item as checked from group context",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.RadioGroup and Menu.RadioItem > updates selected value when an item is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.RadioGroup and Menu.RadioItem > does not close menu on click by default",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > focuses first matching item when a letter is pressed",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > cycles to next match when the same letter is pressed again",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > matches multi-character prefix typed in quick succession",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > skips disabled items",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > does not move focus when Menu.Search is rendered",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > ignores modifier-key combinations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > resets the buffer after the timeout so a new letter starts fresh",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > matches against the item label, ignoring leftSection text",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > does not fire when keydown originates in a custom input inside the dropdown",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > resets the buffer when the menu is closed and reopened",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > type-ahead navigation > does not leak from submenu to parent dropdown",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > renders the sub-dropdown when opened={true} is controlled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > keeps the sub-dropdown closed when opened={false} is controlled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > calls onChange with true when the submenu is opened via keyboard",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > calls onChange with false when the submenu is closed via keyboard",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > calls onChange with false when the open submenu is dismissed with Escape",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > still opens an uncontrolled submenu via keyboard (no regression)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > does not call onChange after the submenu is unmounted while open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.Sub controlled opened > auto-closes a previously open sibling submenu when another opens",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > opens the menu on contextmenu event",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > prevents default browser context menu",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > does not open and does not prevent default when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > does not open and does not prevent default when the parent Menu is disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > preserves custom onContextMenu handler on the wrapped child",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > sets data-expanded on the wrapped child when menu is open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > closes when an item is clicked",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > closes when the trigger is left-clicked while open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > does not close on the mousedown that precedes a right-click",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > reopens via contextmenu after closing when no mousedown precedes the event",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu > disables text selection on the trigger only when enabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > opens the menu on touch long-press",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > does not open on a short tap",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > cancels the long-press when the finger moves beyond the threshold",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > prevents default on touchend after a long-press to suppress synthetic mouse events",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > does not open via touch when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > respects a custom longPressDelay",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > keeps the menu open when a native contextmenu follows a touch long-press",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > allows a mouse contextmenu to reopen after a completed touch long-press",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > does not prevent default on touchend when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > does not open if disabled becomes true during the press",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > Menu.ContextMenu touch support > does not open if the press started while disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > alignItemsLabels > with-indicators (default) reserves slot only on checkbox/radio items",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > alignItemsLabels > all reserves slot on every Menu.Item",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > alignItemsLabels > none renders the slot only when the indicator is visible",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > correctly calls callbacks when opening and closing the uncontrolled menu via target click",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > correctly calls callbacks when opening and closing the controlled menu only via prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Menu > correctly calls callbacks when opening and closing the controlled menu via target click",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "quickdraw": {
+      "pass": 97,
+      "fail": 0,
+      "skip": 0,
+      "blockedFiles": 0
+    },
+    "jsdom": {
+      "pass": 97,
+      "fail": 0,
+      "skip": 0,
+      "blockedFiles": 0
+    }
+  }
+}

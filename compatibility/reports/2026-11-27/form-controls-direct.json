@@ -1,0 +1,241 @@
+{
+  "profile": "form-controls",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 38,
+    "fail": 1,
+    "blocked": 0,
+    "referenceFail": 2
+  },
+  "files": [
+    {
+      "file": "../html/semantics/forms/the-form-element/form-length.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-filter.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "form.elements only includes elements from the same shadow tree",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-form-owner.html",
+      "tests": [
+        {
+          "name": "`form.elements` should update on form ID changes",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-interfaces-01.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "Testing interface HTMLFormControlsCollection",
+          "status": "pass"
+        },
+        {
+          "name": "Testing interface HTMLCollection",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-matches.html",
+      "tests": [
+        {
+          "name": "input type=image should not be present in the form.elements collection",
+          "status": "pass"
+        },
+        {
+          "name": "form.elements should include elements whose name starts with a number",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-nameditem-01.html",
+      "tests": [
+        {
+          "name": "RadioNodeList should exist",
+          "status": "pass"
+        },
+        {
+          "name": "elements collection should return elements or RadioNodeLists",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "Error:  expected 1, got 2"
+        },
+        {
+          "name": "elements collection should include fieldsets",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-nameditem-02.html",
+      "tests": [
+        {
+          "name": "form.elements should work correctly in the face of table syntax errors",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-sameobject.html",
+      "tests": [
+        {
+          "name": "[SameObject] should apply to 'elements' attr on <form>",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-fieldset-element/HTMLFieldSetElement.html",
+      "tests": [
+        {
+          "name": "The type attribute must return 'fieldset'",
+          "status": "pass"
+        },
+        {
+          "name": "The form attribute must return the fieldset's form owner",
+          "status": "pass"
+        },
+        {
+          "name": "The elements must return an HTMLCollection object",
+          "status": "pass"
+        },
+        {
+          "name": "The controls must root at the fieldset element",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "Error:  expected undefined, got [object HTMLInputElement]"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-legend-element/legend-form.html",
+      "tests": [
+        {
+          "name": "Check if legend.form returns its parent when it's inside a fieldset",
+          "status": "pass"
+        },
+        {
+          "name": "Check if legend.form return null when legend has no fieldset element as its parent",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/infrastructure/common-dom-interfaces/collections/htmlformcontrolscollection.html",
+      "tests": [
+        {
+          "name": "The length attribute must return the number of elements in the form",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLFormControlsCollection.item(index) must return the indexed item",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLFormControlsCollection[index] must return the indexed item",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLFormControlsCollection is not callable",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLFormControlsCollection[name] must return the named item",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLFormControlsCollection.namedItem(name) must return the named item",
+          "status": "pass"
+        },
+        {
+          "name": "The namedItem(name) must return an Element",
+          "status": "pass"
+        },
+        {
+          "name": "The namedItem(name) must return RadioNodeList",
+          "status": "pass"
+        },
+        {
+          "name": "The namedItem(name) must return null if the name is empty",
+          "status": "pass"
+        },
+        {
+          "name": "The namedItem(name) must return null if there is no matched element",
+          "status": "pass"
+        },
+        {
+          "name": "Controls can be indexed by id or name attribute",
+          "status": "pass"
+        },
+        {
+          "name": "Keygen controls do not show up at all",
+          "status": "pass"
+        },
+        {
+          "name": "The namedItem(name) must return the items with id or name attribute",
+          "status": "pass"
+        },
+        {
+          "name": "The HTMLFormControlsCollection interface is used for collections of listed elements in form element",
+          "status": "pass"
+        },
+        {
+          "name": "The HTMLFormControlsCollection interface is used for collections of listed elements in fieldset element",
+          "status": "pass"
+        },
+        {
+          "name": "The controls in the form element must be sorted in tree order",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/infrastructure/common-dom-interfaces/collections/radionodelist.html",
+      "tests": [
+        {
+          "name": "The value attribute should be empty if no element is checked",
+          "status": "pass"
+        },
+        {
+          "name": "The RadioNodeList.value must be the first checked radio button's value",
+          "status": "pass"
+        },
+        {
+          "name": "Check the RadioNodeList.value on getting",
+          "status": "pass"
+        },
+        {
+          "name": "Check the RadioNodeList.value on setting",
+          "status": "pass"
+        },
+        {
+          "name": "Check the RadioNodeList.value on setting to 'on'",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

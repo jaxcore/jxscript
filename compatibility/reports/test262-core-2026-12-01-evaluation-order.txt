@@ -1,0 +1,21 @@
+Jaxcore JS core Test262 profile, evaluation order
+Command: run-test262 -m -c test262.conf -a
+Result: 19/79881 errors, 4957 excluded, 6314 skipped, 12 fixed
+All 19 remaining failures match the previous baseline.
+Focused assignment, object literal, and binding suites: 3137 passed, 2 excluded.
+Baseline verification rerun: 19/79881 errors, 4957 excluded, 6314 skipped (exit 0).
+Local evaluation-order regression and native host smoke test passed.
+Full S31 Control OS firmware built successfully (6681200 bytes).
+
+test262/test/language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js:42: OK, fixed error: Test262Error: Actual [source, iterator, target, target-key, target-key-tostring, iterator-step, iterator-done, set] and expected [source, iterator, target, target-key, iterator-step, iterator-done, target-key-tostring, set] should have the same contents.
+test262/test/language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js:42: strict mode: OK, fixed error: Test262Error: Actual [source, iterator, target, target-key, target-key-tostring, iterator-step, iterator-done, set] and expected [source, iterator, target, target-key, iterator-step, iterator-done, target-key-tostring, set] should have the same contents.
+test262/test/language/expressions/assignment/destructuring/keyed-destructuring-property-reference-target-evaluation-order-with-bindings.js:37: OK, fixed error: Test262Error: Actual [binding::source, binding::sourceKey, sourceKey, binding::target, binding::targetKey, targetKey, get source, binding::defaultValue, set target] and expected [binding::source, binding::sourceKey, sourceKey, binding::target, binding::targetKey, get source, binding::defaultValue, targetKey, set target] should have the same contents.
+test262/test/language/destructuring/binding/keyed-destructuring-property-reference-target-evaluation-order-with-bindings.js:73: OK, fixed error: Test262Error: Actual [binding::source, binding::sourceKey, sourceKey, get source, binding::defaultValue, binding::varTarget] and expected [binding::source, binding::sourceKey, sourceKey, binding::varTarget, get source, binding::defaultValue] should have the same contents.
+test262/test/language/expressions/assignment/destructuring/keyed-destructuring-property-reference-target-evaluation-order.js:32: OK, fixed error: Test262Error: Actual [source, source-key, source-key-tostring, target, target-key, target-key-tostring, get, set] and expected [source, source-key, source-key-tostring, target, target-key, get, target-key-tostring, set] should have the same contents.
+test262/test/language/expressions/assignment/destructuring/keyed-destructuring-property-reference-target-evaluation-order.js:32: strict mode: OK, fixed error: Test262Error: Actual [source, source-key, source-key-tostring, target, target-key, target-key-tostring, get, set] and expected [source, source-key, source-key-tostring, target, target-key, get, target-key-tostring, set] should have the same contents.
+test262/test/language/expressions/assignment/target-super-computed-reference.js:20: OK, fixed error: Test262Error: Expected a DummyError but got a Test262Error
+test262/test/language/expressions/assignment/target-super-computed-reference.js:20: strict mode: OK, fixed error: Test262Error: Expected a DummyError but got a Test262Error
+test262/test/language/expressions/object/computed-property-name-topropertykey-before-value-evaluation.js:31: OK, fixed error: Test262Error: Expected SameValue(«"bad"», «"ok"») to be true
+test262/test/language/expressions/object/computed-property-name-topropertykey-before-value-evaluation.js:31: strict mode: OK, fixed error: Test262Error: Expected SameValue(«"bad"», «"ok"») to be true
+test262/test/language/expressions/assignment/target-member-computed-reference.js:22: OK, fixed error: Test262Error: Expected a DummyError but got a Test262Error
+test262/test/language/expressions/assignment/target-member-computed-reference.js:22: strict mode: OK, fixed error: Test262Error: Expected a DummyError but got a Test262Error

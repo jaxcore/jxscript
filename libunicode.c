@@ -1105,9 +1105,6 @@ int unicode_script(CharRange *cr,
     if (script_idx < 0) {
         return -2;
     }
-    /* Note: we remove the "Unknown" Script */
-    script_idx += UNICODE_SCRIPT_Unknown + 1;
-
     is_common = (script_idx == UNICODE_SCRIPT_Common ||
                  script_idx == UNICODE_SCRIPT_Inherited);
     if (is_ext) {
@@ -1148,6 +1145,12 @@ int unicode_script(CharRange *cr,
             }
         }
         c = c1;
+    }
+    /* The compressed table omits the trailing run of Unknown code points. */
+    if (script_idx == UNICODE_SCRIPT_Unknown && c < 0x110000) {
+        if (cr_add_interval(cr1, c, 0x110000)) {
+            goto fail;
+        }
     }
 
     if (is_ext) {
@@ -1214,7 +1217,7 @@ fail:
         cr_free(cr1);
         cr_free(cr2);
     }
-    goto fail;
+    return -1;
 }
 
 #define M(id) (1U << UNICODE_GC_ ## id)

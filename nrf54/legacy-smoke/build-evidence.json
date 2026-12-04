@@ -1,0 +1,14 @@
+{
+  "target": "nrf54lm20b",
+  "boardPackage": "nrf54l15clean 1.0.17 (XIAO compile target, not verified Jaxcore board wiring)",
+  "quickjsVersion": "0.14.0",
+  "programBytes": 423980,
+  "staticRamBytes": 7816,
+  "reservedStackBytes": 32768,
+  "javascriptStackLimitBytes": 16384,
+  "javascriptAllocationCapBytes": 196608,
+  "linkerHeapRegionBytes": 483024,
+  "elfSha256": "144cc1fb66b2b91ff2da98ceff5cf42c903c92aa41386afedafdb09fa283fda8",
+  "crossCompile": "pass",
+  "physicalHardwareTested": false
+}

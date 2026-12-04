@@ -1,0 +1,237 @@
+{
+  "profile": "form-labels",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 46,
+    "fail": 1,
+    "blocked": 1,
+    "referenceFail": 1
+  },
+  "files": [
+    {
+      "file": "../html/semantics/forms/the-label-element/labelable-elements.html",
+      "tests": [
+        {
+          "name": "Check if the output element is a labelable element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the output element can access 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the progress element is a labelable element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the progress element can access 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the select element is a labelable element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the select element can access 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the textarea element is a labelable form-element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the textarea element can access 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the button element is a labelable element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the button element can access 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the hidden input element is not a labelable element.",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the hidden input element has null 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the input element in radio state is a labelable element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the input element in radio state can access 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the keygen element is not a labelable element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the keygen element can access 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the meter element is a labelable element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the meter element can access 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the fieldset element is not a labelable element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the fieldset element can access 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the label element is not a labelable element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the label element can access 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the object element is not a labelable element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the object element can access 'labels'",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the img element is not a labelable element",
+          "status": "pass"
+        },
+        {
+          "name": "Check if the img element can access 'labels'",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-label-element/label-attributes.sub.html",
+      "tests": [
+        {
+          "name": "A label element with a 'for' attribute should only be associated with a labelable element.",
+          "status": "pass"
+        },
+        {
+          "name": "A label element not in a document can not label any element in the document.",
+          "status": "pass"
+        },
+        {
+          "name": "The labeled control for a label element that has no 'for' attribute is the first labelable element which is a descendant of that label element.",
+          "status": "pass"
+        },
+        {
+          "name": "The 'for' attribute points to an inexistent id.",
+          "status": "pass"
+        },
+        {
+          "name": "A non-control follows by a control with same ID.",
+          "status": "pass"
+        },
+        {
+          "name": "The 'for' attribute is an empty string.",
+          "status": "pass"
+        },
+        {
+          "name": "A form control has multiple labels.",
+          "status": "pass"
+        },
+        {
+          "name": "A labelable element is moved to outside of nested associated labels.",
+          "status": "pass"
+        },
+        {
+          "name": "A labelable element is moved to inside of nested associated labels.",
+          "status": "pass"
+        },
+        {
+          "name": "A labelable element which is a descendant of non-labelable element is moved to outside of associated label.",
+          "status": "pass"
+        },
+        {
+          "name": "A labelable element is moved to iframe.",
+          "status": "blocked",
+          "error": "Synchronous adapter cannot run asynchronous tests"
+        },
+        {
+          "name": "A div element which contains labelable element is removed.",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "Error: The number of labels should be 1 after the labelable element is removed but label element is still in the same tree. expected 1, got 0"
+        },
+        {
+          "name": "A labelable element not in a document can label element in the same tree.",
+          "status": "pass"
+        },
+        {
+          "name": "A labelable element inside the shadow DOM.",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "A form control has an implicit label.",
+          "status": "pass"
+        },
+        {
+          "name": "A form control has no label 1.",
+          "status": "pass"
+        },
+        {
+          "name": "A form control has no label 2.",
+          "status": "pass"
+        },
+        {
+          "name": "A label in a form without a control",
+          "status": "pass"
+        },
+        {
+          "name": "A label outside a form with a control inside the form",
+          "status": "pass"
+        },
+        {
+          "name": "A label's htmlFor attribute must reflect the for content attribute",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-label-element/labels-live-attribute-changes.html",
+      "tests": [
+        {
+          "name": "The labels NodeList stays live when label associations change.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-label-element/labels-live-label-removal.html",
+      "tests": [
+        {
+          "name": "A retained labels list updates when an explicit label's subtree is removed and reinserted",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-option-element/option-form.html",
+      "tests": [
+        {
+          "name": "form",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

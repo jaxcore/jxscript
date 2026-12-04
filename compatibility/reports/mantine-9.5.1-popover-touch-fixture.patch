@@ -1,0 +1,43 @@
+--- a/packages/@mantine/core/src/components/Popover/Popover.test.tsx
++++ b/packages/@mantine/core/src/components/Popover/Popover.test.tsx
+@@ -292,7 +292,7 @@
+       render(<TouchContainer />);
+       const area = screen.getByTestId('context-area');
+ 
+-      fireEvent.touchStart(area, { touches: [{ clientX: 30, clientY: 40 }] });
++      fireEvent.touchStart(area, { touches: [typeof Touch === "function" ? new Touch({ identifier: 1, target: area, clientX: 30, clientY: 40 }) : { clientX: 30, clientY: 40 }] });
+       expect(screen.queryByText('test-context-dropdown')).not.toBeInTheDocument();
+ 
+       act(() => {
+@@ -306,11 +306,11 @@
+       render(<TouchContainer />);
+       const area = screen.getByTestId('context-area');
+ 
+-      fireEvent.touchStart(area, { touches: [{ clientX: 30, clientY: 40 }] });
++      fireEvent.touchStart(area, { touches: [typeof Touch === "function" ? new Touch({ identifier: 1, target: area, clientX: 30, clientY: 40 }) : { clientX: 30, clientY: 40 }] });
+       act(() => {
+         jest.advanceTimersByTime(200);
+       });
+-      fireEvent.touchEnd(area, { changedTouches: [{ clientX: 30, clientY: 40 }] });
++      fireEvent.touchEnd(area, { changedTouches: [typeof Touch === "function" ? new Touch({ identifier: 1, target: area, clientX: 30, clientY: 40 }) : { clientX: 30, clientY: 40 }] });
+       act(() => {
+         jest.advanceTimersByTime(500);
+       });
+@@ -322,7 +322,7 @@
+       render(<TouchContainer disabled />);
+       const area = screen.getByTestId('context-area');
+ 
+-      fireEvent.touchStart(area, { touches: [{ clientX: 30, clientY: 40 }] });
++      fireEvent.touchStart(area, { touches: [typeof Touch === "function" ? new Touch({ identifier: 1, target: area, clientX: 30, clientY: 40 }) : { clientX: 30, clientY: 40 }] });
+       act(() => {
+         jest.advanceTimersByTime(500);
+       });
+@@ -334,7 +334,7 @@
+       render(<TouchContainer longPressDelay={1000} />);
+       const area = screen.getByTestId('context-area');
+ 
+-      fireEvent.touchStart(area, { touches: [{ clientX: 0, clientY: 0 }] });
++      fireEvent.touchStart(area, { touches: [typeof Touch === "function" ? new Touch({ identifier: 1, target: area, clientX: 0, clientY: 0 }) : { clientX: 0, clientY: 0 }] });
+       act(() => {
+         jest.advanceTimersByTime(500);
+       });

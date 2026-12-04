@@ -1,0 +1,1991 @@
+{
+  "version": "9.5.1",
+  "revision": "0f57eaf5ae90c9e870fbb2a4cdd61a1d58c4c01d",
+  "heapLimitMiB": 64,
+  "files": [
+    {
+      "file": "packages/@mantine/core/src/components/Button/Button.test.tsx",
+      "chrome": [
+        {
+          "name": "@mantine/core/Button > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports focus events",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports style: array of objects",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports style: array of theme functions",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > is polymorphic: html element",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > is polymorphic: React component",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > is polymorphic: renderRoot",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports c, bg and opacity props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 86.4219px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports styles api: styles (inline function)",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 "
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "fail",
+          "error": "body: Error: Missing selector: .test-Button-root"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > has static vars resolver",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > sets data-loading attribute when loading prop is set to true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > sets data-disabled attribute when disabled prop is set to true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > sets data-disabled attribute when data-disabled prop is set to true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > sets disabled attribute when disabled prop is set to true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > renders given left section",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > renders given right section",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Button > exposes Button.Group component",
+          "status": "pass"
+        }
+      ],
+      "quickdrawBlocked": "NotSupportedError: Only direct child-list and attribute observation is supported\n"
+    },
+    {
+      "file": "packages/@mantine/core/src/components/TextInput/TextInput.test.tsx",
+      "chrome": [
+        {
+          "name": "@mantine/core/TextInput > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports style: array of objects",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports style: array of theme functions",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports c, bg and opacity props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports styles api: styles (inline function)",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 "
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "fail",
+          "error": "body: Error: Missing selector: .test-TextInput-root"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports InputWrapper props > supports combination of withAsterisk and required props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports InputWrapper props > supports inputContainer props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports InputWrapper props > supports InputWrapper elements: label",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports InputWrapper props > supports InputWrapper elements: description",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports InputWrapper props > supports InputWrapper elements: error",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports InputWrapper props > supports InputWrapper elements: success",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports InputWrapper props > supports InputWrapper elements: labelProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports InputWrapper props > supports InputWrapper elements: descriptionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports InputWrapper props > supports InputWrapper elements: errorProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports InputWrapper props > supports InputWrapper elements: successProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports InputWrapper props > supports inputWrapperOrder prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports Input sections > supports rightSection",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports Input sections > supports leftSection",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports Input sections > supports rightSectionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports Input sections > supports leftSectionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > supports input props > supports focus events",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > inherits defaults from theme.components.Input and theme.components.InputWrapper > inherits size from theme.components.Input.defaultProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > inherits defaults from theme.components.Input and theme.components.InputWrapper > inherits withAsterisk from theme.components.InputWrapper.defaultProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > inherits defaults from theme.components.Input and theme.components.InputWrapper > component-specific defaults override umbrella defaults",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/TextInput > inherits defaults from theme.components.Input and theme.components.InputWrapper > caller props override umbrella defaults",
+          "status": "pass"
+        }
+      ],
+      "quickdrawBlocked": "NotSupportedError: Only direct child-list and attribute observation is supported\n"
+    },
+    {
+      "file": "packages/@mantine/core/src/components/Checkbox/Checkbox.test.tsx",
+      "chrome": [
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports style: array of objects",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports style: array of theme functions",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports c, bg and opacity props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports styles api: styles (inline function)",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 "
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "fail",
+          "error": "body: Error: Missing selector: .test-Checkbox-root"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > has static vars resolver",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > renders given label",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > renders given description",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > renders given error",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > sets data-checked attribute on the root element if checked prop is true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > sets data-checked attribute on the root element if checkbox is checked within Checkbox.Group",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > sets checked attribute on input if checkbox is checked within Checkbox.Group",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > sets data-indeterminate and indeterminate property based on indeterminate prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > sets data-error attribute based on error prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > has aria-describedby attribute with id of description element",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > has aria-describedby attribute with id of error element",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > has aria-describedby attribute with description and error ids",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > merges user-supplied aria-describedby with description and error ids",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > preserves user-supplied aria-describedby when description and error are not set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > does not set aria-describedby when there is no description, error or user value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > does not link aria-describedby to error when error is a boolean",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > sets disabled attribute on input based on disabled prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > supports rootRef",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > does not toggle controlled checkbox on click when readOnly is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > does not toggle uncontrolled checkbox on click when readOnly is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > keeps controlled readOnly checkbox in sync with external value changes after a click",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Checkbox > does not change Checkbox.Group value when a readOnly checkbox is clicked",
+          "status": "pass"
+        }
+      ],
+      "quickdrawBlocked": "NotSupportedError: Only direct child-list and attribute observation is supported\n"
+    },
+    {
+      "file": "packages/@mantine/core/src/components/Modal/Modal.test.tsx",
+      "chrome": [
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports style: array of objects",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports style: array of theme functions",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports c, bg and opacity props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports styles api: styles (inline function)",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 "
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "fail",
+          "error": "body: Error: Missing selector: .test-Modal-root"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > sets data-centered attribute when centered prop is passed",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > sets data-full-screen attribute when fullScreen prop is passed",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > does not render overlay when withOverlay is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > does not render header if title and withCloseButton are not provided",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > renders given title",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > exposes compound components",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > applies display: none style when keepMountedMode is display-none and opened is false (transitionDuration is 0)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Modal > does not apply display: none style when keepMountedMode is activity and opened is false (transitionDuration is 0)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports style: array of objects",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports style: array of theme functions",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports c, bg and opacity props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports styles api: styles (inline function)",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 "
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "fail",
+          "error": "body: Error: Missing selector: .test-Modal-root"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > has static vars resolver",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalRoot > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports style: array of objects",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports style: array of theme functions",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports c, bg and opacity props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalBody > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports style: array of objects",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports style: array of theme functions",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports c, bg and opacity props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 508.797px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalCloseButton > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports style: array of objects",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports style: array of theme functions",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports c, bg and opacity props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalContent > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports style: array of objects",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports style: array of theme functions",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports c, bg and opacity props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalHeader > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports style: array of objects",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports style: array of theme functions",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports c, bg and opacity props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalOverlay > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports style: array of objects",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports style: array of theme functions",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports c, bg and opacity props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/ModalTitle > supports system properties > has correct displayName",
+          "status": "pass"
+        }
+      ],
+      "quickdrawBlocked": "NotSupportedError: Only direct child-list and attribute observation is supported\n"
+    }
+  ],
+  "chromeVersion": "156.0.8078.81",
+  "counts": {
+    "quickdraw": {
+      "pass": 0,
+      "fail": 0,
+      "skip": 0,
+      "blockedFiles": 4
+    },
+    "chrome": {
+      "pass": 350,
+      "fail": 109,
+      "skip": 0,
+      "blockedFiles": 0
+    }
+  }
+}

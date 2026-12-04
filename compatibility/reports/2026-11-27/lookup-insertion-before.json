@@ -1,0 +1,362 @@
+{
+  "profile": "lookup-insertion",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 0,
+    "fail": 61,
+    "blocked": 0,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "nodes/Element-getElementsByClassName.html",
+      "tests": [
+        {
+          "name": "getElementsByClassName should work on disconnected subtrees.",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Interface should be correct.",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "getElementsByClassName() should be a live collection",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "nodes/Document-getElementsByClassName.html",
+      "tests": [
+        {
+          "name": "getElementsByClassName() should be a live collection",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "nodes/getElementsByClassName-whitespace-class-names.html",
+      "tests": [
+        {
+          "name": "Passing a LINE TABULATION to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a NEXT LINE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a NO-BREAK SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a OGHAM SPACE MARK to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a EN QUAD to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a EM QUAD to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a EN SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a EM SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a THREE-PER-EM SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a FOUR-PER-EM SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a SIX-PER-EM SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a FIGURE SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a PUNCTUATION SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a THIN SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a HAIR SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a LINE SEPARATOR to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a PARAGRAPH SEPARATOR to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a NARROW NO-BREAK SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a MEDIUM MATHEMATICAL SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a IDEOGRAPHIC SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a MONGOLIAN VOWEL SEPARATOR to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a ZERO WIDTH SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a ZERO WIDTH NON-JOINER to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a ZERO WIDTH JOINER to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a WORD JOINER to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a ZERO WIDTH NON-BREAKING SPACE to getElementsByClassName still finds the span",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "nodes/getElementsByClassName-empty-set.html",
+      "tests": [
+        {
+          "name": "Passing an empty string to getElementsByClassName should return an empty HTMLCollection",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing a space to getElementsByClassName should return an empty HTMLCollection",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Passing three spaces to getElementsByClassName should return an empty HTMLCollection",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "nodes/Element-insertAdjacentElement.html",
+      "tests": [
+        {
+          "name": "Inserting to an invalid location should cause a Syntax Error exception",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Inserted element should be target element's previous sibling for 'beforebegin' case",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Inserted element should be target element's first child for 'afterbegin' case",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Inserted element should be target element's last child for 'beforeend' case",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Inserted element should be target element's next sibling for 'afterend' case",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Adding more than one child to document should cause a HierarchyRequestError exception",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "nodes/Element-insertAdjacentText.html",
+      "tests": [
+        {
+          "name": "Inserting to an invalid location should cause a Syntax Error exception",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Inserted text node should be target element's previous sibling for 'beforebegin' case",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Inserted text node should be target element's first child for 'afterbegin' case",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Inserted text node should be target element's last child for 'beforeend' case",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Inserted text node should be target element's next sibling for 'afterend' case",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Adding more than one child to document should cause a HierarchyRequestError exception",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../domparsing/insert-adjacent.html",
+      "tests": [
+        {
+          "name": "insertAdjacentHTML(beforebegin, <h3>beforebegin</h3> )",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "insertAdjacentHTML(afterbegin, <h3>afterbegin</h3> )",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "insertAdjacentHTML(beforeend, <h3>beforeend</h3> )",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "insertAdjacentHTML(afterend, <h3>afterend</h3> )",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../domparsing/insert-adjacent-parent-errors.html",
+      "tests": [
+        {
+          "name": "Throws when given an invalid position",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Throws when inserting using \"beforebegin\" into an element whose parent is null",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Throws when inserting using \"afterend\" into an element whose parent is null",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Does not throw when inserting using \"afterbegin\" and \"beforeend\" into an element whose parent is null",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Throws when inserting using \"beforebegin\" into an element whose parent is a document",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Throws when inserting using \"afterend\" into an element whose parent is a document",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Does not throw when inserting using \"afterbegin\" and \"beforeend\" into an element whose parent is a document",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "nodes/rootNode.html",
+      "tests": [
+        {
+          "name": "getRootNode() must return context object's shadow-including root if options's composed is true, and context object's root otherwise",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "getRootNode() must return the context object when it does not have any parent",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "getRootNode() must return the parent node of the context object when the context object has a single ancestor not in a document",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "getRootNode() must return the document when a node is in document",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "getRootNode() must return a document fragment when a node is in the fragment",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    }
+  ]
+}

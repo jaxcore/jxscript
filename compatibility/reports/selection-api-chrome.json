@@ -1,0 +1,38 @@
+{
+  "engine": "Chrome",
+  "version": "156.0.8078.81",
+  "cases": [
+    {
+      "name": "document and window share an initially empty Selection; inert documents have none",
+      "status": "pass"
+    },
+    {
+      "name": "selection retains the supplied Range and ignores an additional range",
+      "status": "pass"
+    },
+    {
+      "name": "backward selections preserve UTF-16 anchors and extend across the anchor",
+      "status": "pass"
+    },
+    {
+      "name": "selection contains nodes and deletes the selected contents",
+      "status": "pass"
+    },
+    {
+      "name": "selected Range endpoints follow text edits, splits and ancestor removal",
+      "status": "pass"
+    },
+    {
+      "name": "invalid or foreign boundaries preserve the existing selection",
+      "status": "pass"
+    },
+    {
+      "name": "selectionchange is queued, coalesced, and observes direct Range and DOM edits",
+      "status": "pass"
+    },
+    {
+      "name": "document selectionchange handler properties can be replaced and removed",
+      "status": "pass"
+    }
+  ]
+}

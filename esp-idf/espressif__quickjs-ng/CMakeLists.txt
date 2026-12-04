@@ -73,3 +73,15 @@ idf_build_get_property(_qjs_idf_path IDF_PATH)
 target_include_directories(${COMPONENT_LIB} SYSTEM PRIVATE
     "${_qjs_idf_path}/components/newlib/platform_include"
 )
+
+set(JAXCORE_INTL_PROFILE "en-fr" CACHE STRING "Built-in format locale data: off, en or en-fr")
+set(_intl_profiles off en en-fr)
+list(FIND _intl_profiles "${JAXCORE_INTL_PROFILE}" _intl_level)
+if(_intl_level LESS 0)
+    message(FATAL_ERROR "Unknown JAXCORE_INTL_PROFILE: ${JAXCORE_INTL_PROFILE}")
+endif()
+target_compile_definitions(${COMPONENT_LIB} PRIVATE JX_INTL_LEVEL=${_intl_level})
+if(_intl_level GREATER 0)
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/../../intl/LICENSE-UNICODE.txt"
+                   "${CMAKE_BINARY_DIR}/licenses/Unicode-CLDR.txt" COPYONLY)
+endif()

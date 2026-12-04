@@ -287,8 +287,10 @@ def(scope_in_private_field, 7, 1, 1, atom_u16) /* obj -> res emitted in phase 1,
 def(get_field_opt_chain, 5, 1, 1, atom) /* emitted in phase 1, removed in phase 2 */
 def(get_array_el_opt_chain, 1, 2, 1, none) /* emitted in phase 1, removed in phase 2 */
 def(set_class_name, 5, 1, 1, u32)  /* emitted in phase 1, removed in phase 2 */
+def(call_expr, 1, 0, 0, none)       /* Annex B parser marker, removed in phase 2 */
 
 def(source_loc, 9, 0, 0, u32x2)      /* emitted in phase 1, removed in phase 3 */
+def(nip_rethrow_catch, 1, 2, 1, none) /* emitted in phase 2, removed in phase 3 */
 
 DEF(push_minus1, 1, 0, 1, none_int)
 DEF(push_0, 1, 0, 1, none_int)
@@ -363,6 +365,10 @@ DEF(is_undefined, 1, 1, 1, none)
 DEF(is_null, 1, 1, 1, none)
 DEF(typeof_is_undefined, 1, 1, 1, none)
 DEF(typeof_is_function, 1, 1, 1, none)
+
+DEF(tail_eval, 5, 1, 1, npop_u16)
+DEF(tail_apply, 3, 3, 1, u16)
+DEF(tail_apply_eval, 3, 2, 1, u16)
 
 #undef DEF
 #undef def

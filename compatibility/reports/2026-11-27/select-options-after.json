@@ -1,0 +1,592 @@
+{
+  "profile": "select-options",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 115,
+    "fail": 9,
+    "blocked": 0,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "../html/semantics/forms/the-option-element/option-element-constructor.html",
+      "tests": [
+        {
+          "name": "Option constructor with no arguments",
+          "status": "pass"
+        },
+        {
+          "name": "Option constructor with falsy arguments",
+          "status": "pass"
+        },
+        {
+          "name": "Option constructor creates HTMLOptionElement with specified text and value",
+          "status": "pass"
+        },
+        {
+          "name": "Option constructor handles selectedness correctly when specified with defaultSelected only",
+          "status": "pass"
+        },
+        {
+          "name": "Option constructor handles selectedness correctly, even when incongruous with defaultSelected",
+          "status": "pass"
+        },
+        {
+          "name": "Option constructor treats undefined text and value correctly",
+          "status": "pass"
+        },
+        {
+          "name": "Option constructor treats empty text and value correctly",
+          "status": "pass"
+        },
+        {
+          "name": "Option constructor treats falsy selected and defaultSelected correctly",
+          "status": "pass"
+        },
+        {
+          "name": "Option constructor treats truthy selected and defaultSelected correctly",
+          "status": "pass"
+        },
+        {
+          "name": "Option constructor does not set dirtiness (so, manipulating the selected content attribute still updates the selected IDL attribute)",
+          "status": "pass"
+        },
+        {
+          "name": "Prototype of object created with named constructor",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-option-element/option-index.html",
+      "tests": [
+        {
+          "name": "option index should work inside the document",
+          "status": "pass"
+        },
+        {
+          "name": "option index should always be 0 for options in datalists",
+          "status": "pass"
+        },
+        {
+          "name": "option index should always be 0 for options with no container",
+          "status": "pass"
+        },
+        {
+          "name": "option index should always be 0 for options not even in the document",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-option-element/option-label.html",
+      "tests": [
+        {
+          "name": "No children, no label",
+          "status": "pass"
+        },
+        {
+          "name": "No children, empty label",
+          "status": "pass"
+        },
+        {
+          "name": "No children, label",
+          "status": "pass"
+        },
+        {
+          "name": "No children, namespaced label",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Single child, no label",
+          "status": "pass"
+        },
+        {
+          "name": "Single child, empty label",
+          "status": "pass"
+        },
+        {
+          "name": "Single child, label",
+          "status": "pass"
+        },
+        {
+          "name": "Single child, namespaced label",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Two children, no label",
+          "status": "pass"
+        },
+        {
+          "name": "Two children, empty label",
+          "status": "pass"
+        },
+        {
+          "name": "Two children, label",
+          "status": "pass"
+        },
+        {
+          "name": "Two children, namespaced label",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-option-element/option-text-backslash.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-option-element/option-text-image.html",
+      "tests": [
+        {
+          "name": "option.text excludes image alternative text and skips image descendants",
+          "status": "pass"
+        },
+        {
+          "name": "option.text skips nested image descendants",
+          "status": "pass"
+        },
+        {
+          "name": "option.text collapses whitespace around an image",
+          "status": "pass"
+        },
+        {
+          "name": "option.text recurses into non-HTML img elements",
+          "status": "pass"
+        },
+        {
+          "name": "option.label excludes image alternative text and skips image descendants",
+          "status": "pass"
+        },
+        {
+          "name": "option.label skips nested image descendants",
+          "status": "pass"
+        },
+        {
+          "name": "option.label collapses whitespace around an image",
+          "status": "pass"
+        },
+        {
+          "name": "option.label recurses into non-HTML img elements",
+          "status": "pass"
+        },
+        {
+          "name": "option.value excludes image alternative text and skips image descendants",
+          "status": "pass"
+        },
+        {
+          "name": "option.value skips nested image descendants",
+          "status": "pass"
+        },
+        {
+          "name": "option.value collapses whitespace around an image",
+          "status": "pass"
+        },
+        {
+          "name": "option.value recurses into non-HTML img elements",
+          "status": "pass"
+        },
+        {
+          "name": "option.label returns an empty label attribute rather than text content",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-option-element/option-text-label.html",
+      "tests": [
+        {
+          "name": "Option with non-empty label.",
+          "status": "pass"
+        },
+        {
+          "name": "Option with empty label.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-option-element/option-text-recurse.html",
+      "tests": [
+        {
+          "name": "option.text should recurse",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should not recurse into HTML script elements",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        },
+        {
+          "name": "option.text should not recurse into SVG script elements",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should recurse into MathML script elements",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should recurse into null script elements",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "option.text should work if a child of the option ends with a script",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        },
+        {
+          "name": "option.text should work if the option is in an HTML script element",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        },
+        {
+          "name": "option.text should work if the option is in an SVG script element",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should work if the option is in a MathML script element",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should ignore comment children",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should ignore PI children",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-option-element/option-text-setter.html",
+      "tests": [
+        {
+          "name": "Verify that using HTMLOptionElement.text setter does not update the existing text child node.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-option-element/option-text-spaces.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip leading space characters (\" \")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip leading space characters (\"\\t\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip leading space characters (\"\\n\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip leading space characters (\"\\f\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip leading space characters (\"\\r\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip trailing space characters (\" \")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip trailing space characters (\"\\t\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip trailing space characters (\"\\n\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip trailing space characters (\"\\f\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip trailing space characters (\"\\r\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip leading and trailing space characters (\" \")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip leading and trailing space characters (\"\\t\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip leading and trailing space characters (\"\\n\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip leading and trailing space characters (\"\\f\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should strip leading and trailing space characters (\"\\r\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace single internal space characters (\" \")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace single internal space characters (\"\\t\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace single internal space characters (\"\\n\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace single internal space characters (\"\\f\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace single internal space characters (\"\\r\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\" \", \" \")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\" \", \"\\t\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\" \", \"\\n\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\" \", \"\\f\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\" \", \"\\r\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\t\", \" \")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\t\", \"\\t\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\t\", \"\\n\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\t\", \"\\f\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\t\", \"\\r\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\n\", \" \")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\n\", \"\\t\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\n\", \"\\n\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\n\", \"\\f\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\n\", \"\\r\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\f\", \" \")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\f\", \"\\t\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\f\", \"\\n\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\f\", \"\\f\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\f\", \"\\r\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\r\", \" \")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\r\", \"\\t\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\r\", \"\\n\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\r\", \"\\f\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should replace multiple internal space characters (\"\\r\", \"\\r\")",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should leave leading NBSP alone.",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should leave trailing NBSP alone.",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should leave a single internal NBSP alone.",
+          "status": "pass"
+        },
+        {
+          "name": "option.text should leave two internal NBSPs alone.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-select-element/select-add.html",
+      "tests": [
+        {
+          "name": "test that HTMLSelectElement.add method can add option element",
+          "status": "pass"
+        },
+        {
+          "name": "test that HierarchyRequestError exception must be thrown when element is an ancestor of the element into which it is to be inserted",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-select-element/select-add-optgroup.html",
+      "tests": [
+        {
+          "name": "select.add() with an index should work when the target is inside an optgroup.",
+          "status": "fail",
+          "error": "ReferenceError: opt1 is not defined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-select-element/select-remove.html",
+      "tests": [
+        {
+          "name": "select.remove(n) should work",
+          "status": "pass"
+        },
+        {
+          "name": "select.options.remove(n) should work",
+          "status": "pass"
+        },
+        {
+          "name": "remove() should work on select elements.",
+          "status": "pass"
+        },
+        {
+          "name": "Element#remove() should work on select elements.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-select-element/select-selectedOptions.html",
+      "tests": [
+        {
+          "name": ".selectedOptions with no selected option",
+          "status": "pass"
+        },
+        {
+          "name": ".selectedOptions with one selected option",
+          "status": "pass"
+        },
+        {
+          "name": ".selectedOptions using the 'multiple' attribute with no selected options",
+          "status": "pass"
+        },
+        {
+          "name": ".selectedOptions using the 'multiple' attribute with two selected options",
+          "status": "pass"
+        },
+        {
+          "name": ".selectedOptions without the 'multiple' attribute but more than one selected option should return the last one",
+          "status": "pass"
+        },
+        {
+          "name": ".selectedOptions should return `HTMLCollection` instance",
+          "status": "pass"
+        },
+        {
+          "name": ".selectedOptions should always return the same value - [SameObject]",
+          "status": "pass"
+        },
+        {
+          "name": ".selectedOptions should return the same object after selection changes - [SameObject]",
+          "status": "pass"
+        },
+        {
+          "name": ".selectedOptions should not go stale when a form reset runs the selectedness setting algorithm on a script-created select",
+          "status": "pass"
+        },
+        {
+          "name": ".selectedOptions should not go stale when the selectedness setting algorithm runs on a script-created select",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-select-element/select-selectedOptions-and-selected.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-select-element/select-selectedOptions-and-value.html",
+      "tests": [
+        {
+          "name": "`HTMLSelectElement.selectedOptions` is correctly updated when `HTMLSelectElement.value` changes",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

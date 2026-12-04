@@ -1,0 +1,2021 @@
+{
+  "version": "9.5.1",
+  "revision": "0f57eaf5ae90c9e870fbb2a4cdd61a1d58c4c01d",
+  "heapLimitMiB": 64,
+  "scope": "packages/@mantine/core/src/components/Slider",
+  "files": [
+    {
+      "file": "packages/@mantine/core/src/components/Slider/Marks/is-mark-filled.test.ts",
+      "jsdom": [
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark without offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled negative mark without offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled negative mark with offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark with offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark with inverted slider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark with offset and inverted slider",
+          "status": "pass"
+        }
+      ],
+      "chrome": [
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark without offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled negative mark without offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled negative mark with offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark with offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark with inverted slider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark with offset and inverted slider",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark without offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled negative mark without offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled negative mark with offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark with offset",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark with inverted slider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/is-mark-filled > correctly detects filled mark with offset and inverted slider",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/@mantine/core/src/components/Slider/RangeSlider/RangeSlider.test.tsx",
+      "jsdom": [
+        {
+          "name": "@mantine/core/RangeSlider > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: array of objects",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: array of theme functions",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports c, bg and opacity props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static vars resolver",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets data-orientation attribute on root element",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > provides name and value to hidden inputs",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > enforces minRange constraint during keyboard interaction",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > enforces maxRange constraint during keyboard interaction",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > pushes overlapping thumb when pushOnOverlap is true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > prevents overlap when pushOnOverlap is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > restricts movement to marks when restrictToMarks is true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > domain prop restricts keyboard navigation",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > renders marks with labels",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-disabled when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-orientation",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > has correct aria-labels for thumbs",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > does not set aria-valuetext when thumbValueText is not provided",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-valuetext for both thumbs from a string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-valuetext for both thumbs from callback",
+          "status": "pass"
+        }
+      ],
+      "chrome": [
+        {
+          "name": "@mantine/core/RangeSlider > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: array of objects",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: array of theme functions",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports c, bg and opacity props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (inline function)",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 ",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "skip",
+          "error": "body: Error: Missing selector: .test-RangeSlider-root",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static vars resolver",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets data-orientation attribute on root element",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > provides name and value to hidden inputs",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > enforces minRange constraint during keyboard interaction",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > enforces maxRange constraint during keyboard interaction",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > pushes overlapping thumb when pushOnOverlap is true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > prevents overlap when pushOnOverlap is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > restricts movement to marks when restrictToMarks is true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > domain prop restricts keyboard navigation",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > renders marks with labels",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-disabled when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-orientation",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > has correct aria-labels for thumbs",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > does not set aria-valuetext when thumbValueText is not provided",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-valuetext for both thumbs from a string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-valuetext for both thumbs from callback",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@mantine/core/RangeSlider > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: array of objects",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- background: olive;\n  color: rgb(250, 128, 114);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports style: array of theme functions",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- background: #d9480f;\n  color: rgb(247, 131, 172);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- margin: calc(2.8125rem * var(--mantine-scale));",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- padding: 10%;",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports c, bg and opacity props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- background: #DCDCDC;",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- fontSize: var(--mantine-font-size-xs);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- width: var(--mantine-spacing-xl);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- backgroundSize: calc(2rem * var(--mantine-scale));",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- top: 1rem;",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (inline function)",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 calc(2.25rem * var(--mantine-scale)) calc(1.75rem * var(--mantin",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "skip",
+          "error": "body: Error: Missing selector: .test-RangeSlider-root",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static vars resolver",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets data-orientation attribute on root element",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > provides name and value to hidden inputs",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > enforces minRange constraint during keyboard interaction",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > enforces maxRange constraint during keyboard interaction",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > pushes overlapping thumb when pushOnOverlap is true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > prevents overlap when pushOnOverlap is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > restricts movement to marks when restrictToMarks is true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > domain prop restricts keyboard navigation",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > renders marks with labels",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-disabled when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-orientation",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > has correct aria-labels for thumbs",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > does not set aria-valuetext when thumbValueText is not provided",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-valuetext for both thumbs from a string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/RangeSlider > sets aria-valuetext for both thumbs from callback",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/@mantine/core/src/components/Slider/Slider/Slider.test.tsx",
+      "jsdom": [
+        {
+          "name": "@mantine/core/Slider > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: array of objects",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: array of theme functions",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports c, bg and opacity props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static vars resolver",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > provides name and value to hidden input",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > can be controlled with right/left arrows",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > should scale the value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports uncontrolled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > does not allow to set value greater than max",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > does not allow to set value smaller than min",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > shows label on hover",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > renders label with current value based on callback",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > does not set aria-valuetext when thumbValueText is not provided",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > sets aria-valuetext from string or callback",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > clamps initial value based on min prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > clamps initial value based on max prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > sets data-orientation attribute on root element",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > will call onChange before onChangeEvent",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports restrictToMarks prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > domain prop restricts keyboard navigation",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > renders marks with labels",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > renders marks without labels",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > renders thumbChildren inside thumb",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports Home and End keys",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > automatically calculates precision based on step",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > respects explicit precision prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > sets aria-disabled when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > sets aria-orientation",
+          "status": "pass"
+        }
+      ],
+      "chrome": [
+        {
+          "name": "@mantine/core/Slider > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: array of objects",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: array of theme functions",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports c, bg and opacity props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (inline function)",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 ",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "skip",
+          "error": "body: Error: Missing selector: .test-Slider-root",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static vars resolver",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > provides name and value to hidden input",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > can be controlled with right/left arrows",
+          "status": "fail",
+          "error": "body: AssertionError: expected last \"spy\" call to have been called with [ 40 ]"
+        },
+        {
+          "name": "@mantine/core/Slider > should scale the value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports uncontrolled state",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveValue(\u001b[22m\u001b[32m70\u001b[39m\u001b[2m)\u001b[22m\n\nExpected the element to have value:\n\u001b[32m  70\u001b[39m\nReceived:\n\u001b[31m  10\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Slider > does not allow to set value greater than max",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > does not allow to set value smaller than min",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > shows label on hover",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > renders label with current value based on callback",
+          "status": "fail",
+          "error": "body: TestingLibraryElementError: Unable to find an element with the text: test-label-60. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.\n\n"
+        },
+        {
+          "name": "@mantine/core/Slider > does not set aria-valuetext when thumbValueText is not provided",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > sets aria-valuetext from string or callback",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > clamps initial value based on min prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > clamps initial value based on max prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > sets data-orientation attribute on root element",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > will call onChange before onChangeEvent",
+          "status": "fail",
+          "error": "body: AssertionError: expected 1301.4000000953674 to be less than 1301.4000000953674"
+        },
+        {
+          "name": "@mantine/core/Slider > supports restrictToMarks prop",
+          "status": "fail",
+          "error": "body: AssertionError: expected last \"spy\" call to have been called with [ 100 ]"
+        },
+        {
+          "name": "@mantine/core/Slider > domain prop restricts keyboard navigation",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveValue(\u001b[22m\u001b[32m60\u001b[39m\u001b[2m)\u001b[22m\n\nExpected the element to have value:\n\u001b[32m  60\u001b[39m\nReceived:\n\u001b[31m  40\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Slider > renders marks with labels",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > renders marks without labels",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > renders thumbChildren inside thumb",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports Home and End keys",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > automatically calculates precision based on step",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveValue(\u001b[22m\u001b[32m5.2\u001b[39m\u001b[2m)\u001b[22m\n\nExpected the element to have value:\n\u001b[32m  5.2\u001b[39m\nReceived:\n\u001b[31m  0\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Slider > respects explicit precision prop",
+          "status": "fail",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveValue(\u001b[22m\u001b[32m5.22\u001b[39m\u001b[2m)\u001b[22m\n\nExpected the element to have value:\n\u001b[32m  5.22\u001b[39m\nReceived:\n\u001b[31m  0\u001b[39m"
+        },
+        {
+          "name": "@mantine/core/Slider > sets aria-disabled when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > sets aria-orientation",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@mantine/core/Slider > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: array of objects",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- background: olive;\n  color: rgb(250, 128, 114);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports style: array of theme functions",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- background: #d9480f;\n  color: rgb(247, 131, 172);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- margin: calc(2.8125rem * var(--mantine-scale));",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- padding: 10%;",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports c, bg and opacity props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- background: #DCDCDC;",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- fontSize: var(--mantine-font-size-xs);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- width: var(--mantine-spacing-xl);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- backgroundSize: calc(2rem * var(--mantine-scale));",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- top: 1rem;",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (inline function)",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 calc(2.25rem * var(--mantine-scale)) calc(1.75rem * var(--mantin",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "skip",
+          "error": "body: Error: Missing selector: .test-Slider-root",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static vars resolver",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > provides name and value to hidden input",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > can be controlled with right/left arrows",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > should scale the value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports uncontrolled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > does not allow to set value greater than max",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > does not allow to set value smaller than min",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > shows label on hover",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > renders label with current value based on callback",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > does not set aria-valuetext when thumbValueText is not provided",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > sets aria-valuetext from string or callback",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > clamps initial value based on min prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > clamps initial value based on max prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > sets data-orientation attribute on root element",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > will call onChange before onChangeEvent",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports restrictToMarks prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > domain prop restricts keyboard navigation",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > renders marks with labels",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > renders marks without labels",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > renders thumbChildren inside thumb",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > supports Home and End keys",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > automatically calculates precision based on step",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > respects explicit precision prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > sets aria-disabled when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider > sets aria-orientation",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/@mantine/core/src/components/Slider/utils/get-change-value/get-change-value.test.ts",
+      "jsdom": [
+        {
+          "name": "@mantine/core/Slider/get-change-value > returns correct change value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-change-value > rounds according to passed precision",
+          "status": "pass"
+        }
+      ],
+      "chrome": [
+        {
+          "name": "@mantine/core/Slider/get-change-value > returns correct change value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-change-value > rounds according to passed precision",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@mantine/core/Slider/get-change-value > returns correct change value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-change-value > rounds according to passed precision",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/@mantine/core/src/components/Slider/utils/get-floating-value/get-floating-value.test.ts",
+      "jsdom": [
+        {
+          "name": "@mantine/core/Slider/get-floating-value > returns floating value with given precision",
+          "status": "pass"
+        }
+      ],
+      "chrome": [
+        {
+          "name": "@mantine/core/Slider/get-floating-value > returns floating value with given precision",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@mantine/core/Slider/get-floating-value > returns floating value with given precision",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/@mantine/core/src/components/Slider/utils/get-position/get-position.test.ts",
+      "jsdom": [
+        {
+          "name": "@mantine/core/Slider/get-position > returns correct position value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-position > clamps values to min and max",
+          "status": "pass"
+        }
+      ],
+      "chrome": [
+        {
+          "name": "@mantine/core/Slider/get-position > returns correct position value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-position > clamps values to min and max",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@mantine/core/Slider/get-position > returns correct position value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-position > clamps values to min and max",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/@mantine/core/src/components/Slider/utils/get-precision/get-precision.test.ts",
+      "jsdom": [
+        {
+          "name": "@mantine/core/Slider/get-precision > returns correct precision based on given step value",
+          "status": "pass"
+        }
+      ],
+      "chrome": [
+        {
+          "name": "@mantine/core/Slider/get-precision > returns correct precision based on given step value",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@mantine/core/Slider/get-precision > returns correct precision based on given step value",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/@mantine/core/src/components/Slider/utils/get-step-mark-value/get-step-mark-value.test.ts",
+      "jsdom": [
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns first mark value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns last mark value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns next mark value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns previous mark value",
+          "status": "pass"
+        }
+      ],
+      "chrome": [
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns first mark value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns last mark value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns next mark value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns previous mark value",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns first mark value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns last mark value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns next mark value",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Slider/get-step-mark-value > returns previous mark value",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "chromeVersion": "156.0.8078.81",
+  "counts": {
+    "quickdraw": {
+      "pass": 119,
+      "fail": 0,
+      "skip": 22,
+      "blockedFiles": 0
+    },
+    "jsdom": {
+      "pass": 141,
+      "fail": 0,
+      "skip": 0,
+      "blockedFiles": 0
+    },
+    "chrome": {
+      "pass": 111,
+      "fail": 8,
+      "skip": 22,
+      "blockedFiles": 0
+    }
+  }
+}

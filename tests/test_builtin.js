@@ -646,8 +646,15 @@ function test_typed_array()
     };
     b = a.slice();
     assert(a.buffer, b.buffer);
-    assert(a.toString(), "0,0,0,255");
-    assert(b.toString(), "0,0,255,255");
+    assert(a.toString(), "0,0,0,0");
+    assert(b.toString(), "0,0,0,0");
+
+    const value = { valueOf() { throw new Error("Unexpected conversion"); } };
+    for (const receiver of [null, undefined]) {
+        assert(Reflect.set(a, a.length, value, receiver), true);
+        assert(Reflect.set(a, "1.5", value, receiver), true);
+        assert(Reflect.set(a, 0, value, receiver), false);
+    }
 
     const TypedArray = class extends Object.getPrototypeOf(Uint8Array) {};
     let caught = false;
@@ -851,14 +858,16 @@ function test_date()
     assert(Date.UTC(2017, 9, 22, 18 - 1e10, 10 + 60e10), 1508695800000);
     assert(Date.UTC(2017, 9, 22, 18, 10 - 1e10, 11 + 60e10), 1508695811000);
     assert(Date.UTC(2017, 9, 22, 18, 10, 11 - 1e12, 91 + 1000e12), 1508695811091);
-    assert(new Date("2024 Apr 7 1:00 AM").toLocaleString(), "04/07/2024, 01:00:00 AM");
-    assert(new Date("2024 Apr 7 2:00 AM").toLocaleString(), "04/07/2024, 02:00:00 AM");
-    assert(new Date("2024 Apr 7 11:00 AM").toLocaleString(), "04/07/2024, 11:00:00 AM");
-    assert(new Date("2024 Apr 7 12:00 AM").toLocaleString(), "04/07/2024, 12:00:00 AM");
-    assert(new Date("2024 Apr 7 1:00 PM").toLocaleString(), "04/07/2024, 01:00:00 PM");
-    assert(new Date("2024 Apr 7 2:00 PM").toLocaleString(), "04/07/2024, 02:00:00 PM");
-    assert(new Date("2024 Apr 7 11:00 PM").toLocaleString(), "04/07/2024, 11:00:00 PM");
-    assert(new Date("2024 Apr 7 12:00 PM").toLocaleString(), "04/07/2024, 12:00:00 PM");
+    const clockFormat = { year: "numeric", month: "2-digit", day: "2-digit",
+                          hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h12" };
+    assert(new Date("2024 Apr 7 1:00 AM").toLocaleString("en-US", clockFormat), "04/07/2024, 01:00:00 AM");
+    assert(new Date("2024 Apr 7 2:00 AM").toLocaleString("en-US", clockFormat), "04/07/2024, 02:00:00 AM");
+    assert(new Date("2024 Apr 7 11:00 AM").toLocaleString("en-US", clockFormat), "04/07/2024, 11:00:00 AM");
+    assert(new Date("2024 Apr 7 12:00 AM").toLocaleString("en-US", clockFormat), "04/07/2024, 12:00:00 AM");
+    assert(new Date("2024 Apr 7 1:00 PM").toLocaleString("en-US", clockFormat), "04/07/2024, 01:00:00 PM");
+    assert(new Date("2024 Apr 7 2:00 PM").toLocaleString("en-US", clockFormat), "04/07/2024, 02:00:00 PM");
+    assert(new Date("2024 Apr 7 11:00 PM").toLocaleString("en-US", clockFormat), "04/07/2024, 11:00:00 PM");
+    assert(new Date("2024 Apr 7 12:00 PM").toLocaleString("en-US", clockFormat), "04/07/2024, 12:00:00 PM");
 }
 
 function test_regexp()

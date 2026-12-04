@@ -1,0 +1,109 @@
+{
+  "profile": "html-event-listeners",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 19,
+    "fail": 0,
+    "unsupported": 0,
+    "blocked": 0,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "events/EventListenerOptions-capture.html",
+      "tests": [
+        {
+          "name": "Capture boolean should be honored correctly",
+          "status": "pass"
+        },
+        {
+          "name": "Capture option should be honored correctly",
+          "status": "pass"
+        },
+        {
+          "name": "Supports capture option",
+          "status": "pass"
+        },
+        {
+          "name": "Equivalence of option values",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "events/EventListener-handleEvent.html",
+      "tests": [
+        {
+          "name": "calls `handleEvent` method of `EventListener`",
+          "status": "pass"
+        },
+        {
+          "name": "performs `Get` every time event is dispatched",
+          "status": "pass"
+        },
+        {
+          "name": "doesn't call `handleEvent` method on callable `EventListener`",
+          "status": "pass"
+        },
+        {
+          "name": "rethrows errors when getting `handleEvent`",
+          "status": "pass"
+        },
+        {
+          "name": "throws if `handleEvent` is falsy and not callable",
+          "status": "pass"
+        },
+        {
+          "name": "throws if `handleEvent` is thruthy and not callable",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "events/Event-type-empty.html",
+      "tests": [
+        {
+          "name": "initEvent",
+          "status": "pass"
+        },
+        {
+          "name": "Constructor",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "events/Event-returnValue.html",
+      "tests": [
+        {
+          "name": "When an event is created, returnValue should be initialized to true.",
+          "status": "pass"
+        },
+        {
+          "name": "preventDefault() should not change returnValue if cancelable is false.",
+          "status": "pass"
+        },
+        {
+          "name": "returnValue=false should have no effect if cancelable is false.",
+          "status": "pass"
+        },
+        {
+          "name": "preventDefault() should change returnValue if cancelable is true.",
+          "status": "pass"
+        },
+        {
+          "name": "returnValue should change returnValue if cancelable is true.",
+          "status": "pass"
+        },
+        {
+          "name": "initEvent should unset returnValue.",
+          "status": "pass"
+        },
+        {
+          "name": "returnValue=true should have no effect once the canceled flag was set.",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

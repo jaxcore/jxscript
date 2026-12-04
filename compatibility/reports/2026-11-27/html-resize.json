@@ -1,0 +1,24 @@
+{
+  "profile": "html-resize",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 0,
+    "fail": 0,
+    "unsupported": 0,
+    "blocked": 0,
+    "referenceFail": 1
+  },
+  "files": [
+    {
+      "file": "../resize-observer/observe-003.html",
+      "tests": [
+        {
+          "name": "throw exception when observing non-element",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "ReferenceError: ResizeObserver is not defined"
+        }
+      ]
+    }
+  ]
+}

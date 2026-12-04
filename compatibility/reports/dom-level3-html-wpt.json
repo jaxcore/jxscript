@@ -1,0 +1,450 @@
+{
+  "profile": "dom-level3-html",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 92,
+    "fail": 0,
+    "unsupported": 3,
+    "blocked": 7,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "nodes/Node-isEqualNode.html",
+      "tests": [
+        {
+          "name": "doctypes should be compared on name, public ID, and system ID",
+          "status": "pass"
+        },
+        {
+          "name": "elements should be compared on namespace, namespace prefix, local name, and number of attributes",
+          "status": "pass"
+        },
+        {
+          "name": "elements should be compared on attribute namespace, local name, and value",
+          "status": "pass"
+        },
+        {
+          "name": "processing instructions should be compared on target and data",
+          "status": "unsupported",
+          "reason": "XML processing instructions are deferred."
+        },
+        {
+          "name": "text nodes should be compared on data",
+          "status": "pass"
+        },
+        {
+          "name": "comments should be compared on data",
+          "status": "pass"
+        },
+        {
+          "name": "document fragments should not be compared based on properties",
+          "status": "pass"
+        },
+        {
+          "name": "documents should not be compared based on properties",
+          "status": "unsupported",
+          "reason": "Fixture creates XML documents."
+        },
+        {
+          "name": "node equality testing should test descendant equality too",
+          "status": "unsupported",
+          "reason": "Mixed HTML and XML fixture. Native HTML regression covers descendant equality."
+        }
+      ]
+    },
+    {
+      "file": "nodes/Node-lookupNamespaceURI.html",
+      "tests": [
+        {
+          "name": "DocumentFragment should have null namespace, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentFragment should have null namespace, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentFragment should have null namespace, prefix \"foo\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentFragment should have null namespace, prefix \"xml\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentFragment should have null namespace, prefix \"xmlns\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentFragment is in default namespace, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentFragment is in default namespace, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentFragment is in default namespace, prefix \"foo\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentFragment is in default namespace, prefix \"xmlns\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentType should have null namespace, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentType should have null namespace, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentType should have null namespace, prefix \"foo\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentType should have null namespace, prefix \"xml\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentType should have null namespace, prefix \"xmlns\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentType is in default namespace, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentType is in default namespace, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentType is in default namespace, prefix \"foo\"",
+          "status": "pass"
+        },
+        {
+          "name": "DocumentType is in default namespace, prefix \"xmlns\"",
+          "status": "pass"
+        },
+        {
+          "name": "Element should have null namespace, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "Element should have null namespace, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "Element should not have namespace matching prefix with namespaceURI value",
+          "status": "pass"
+        },
+        {
+          "name": "Element should have XML namespace",
+          "status": "pass"
+        },
+        {
+          "name": "Element should have XMLNS namespace",
+          "status": "pass"
+        },
+        {
+          "name": "Element has namespace URI matching prefix",
+          "status": "pass"
+        },
+        {
+          "name": "Empty namespace is not default, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "Empty namespace is not default, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "fooNamespace is not default",
+          "status": "pass"
+        },
+        {
+          "name": "xmlns namespace is not default",
+          "status": "pass"
+        },
+        {
+          "name": "Element should have baz namespace, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "Element should have baz namespace, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "Element should have namespace with xmlns prefix",
+          "status": "pass"
+        },
+        {
+          "name": "Element has bar namespace",
+          "status": "pass"
+        },
+        {
+          "name": "Empty namespace is not default on fooElem, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "Empty namespace is not default on fooElem, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "bar namespace is not default",
+          "status": "pass"
+        },
+        {
+          "name": "baz namespace is default",
+          "status": "pass"
+        },
+        {
+          "name": "Comment should inherit baz namespace",
+          "status": "pass"
+        },
+        {
+          "name": "Comment should inherit  baz namespace",
+          "status": "pass"
+        },
+        {
+          "name": "Comment should inherit namespace URI matching prefix",
+          "status": "pass"
+        },
+        {
+          "name": "Comment should inherit bar namespace",
+          "status": "pass"
+        },
+        {
+          "name": "For comment, empty namespace is not default, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "For comment, empty namespace is not default, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "For comment, fooNamespace is not default",
+          "status": "pass"
+        },
+        {
+          "name": "For comment, xmlns namespace is not default",
+          "status": "pass"
+        },
+        {
+          "name": "For comment, inherited bar namespace is not default",
+          "status": "pass"
+        },
+        {
+          "name": "For comment, inherited baz namespace is default",
+          "status": "pass"
+        },
+        {
+          "name": "Child element should inherit baz namespace",
+          "status": "pass"
+        },
+        {
+          "name": "Child element should have null namespace",
+          "status": "pass"
+        },
+        {
+          "name": "Child element should have XMLNS namespace",
+          "status": "pass"
+        },
+        {
+          "name": "Child element has namespace URI matching prefix",
+          "status": "pass"
+        },
+        {
+          "name": "Empty namespace is not default for child, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "Empty namespace is not default for child, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "fooNamespace is not default for child",
+          "status": "pass"
+        },
+        {
+          "name": "xmlns namespace is not default for child",
+          "status": "pass"
+        },
+        {
+          "name": "bar namespace is not default for child",
+          "status": "pass"
+        },
+        {
+          "name": "baz namespace is default for child",
+          "status": "pass"
+        },
+        {
+          "name": "childNamespace is default for child",
+          "status": "pass"
+        },
+        {
+          "name": "Document should have xhtml namespace, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "Document should have xhtml namespace, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "Document has no namespace URI matching prefix",
+          "status": "pass"
+        },
+        {
+          "name": "Document has bar namespace",
+          "status": "pass"
+        },
+        {
+          "name": "For document, empty namespace is not default, prefix null",
+          "status": "pass"
+        },
+        {
+          "name": "For document, empty namespace is not default, prefix \"\"",
+          "status": "pass"
+        },
+        {
+          "name": "For document, fooNamespace is not default",
+          "status": "pass"
+        },
+        {
+          "name": "For document, xmlns namespace is not default",
+          "status": "pass"
+        },
+        {
+          "name": "For document, bar namespace is not default",
+          "status": "pass"
+        },
+        {
+          "name": "For document, baz namespace is not default",
+          "status": "pass"
+        },
+        {
+          "name": "For document, xhtml namespace is default",
+          "status": "pass"
+        },
+        {
+          "name": "Document without documentElement has no namespace URI matching \"xml\"",
+          "status": "blocked"
+        },
+        {
+          "name": "Document without documentElement has no namespace URI matching \"xmlns\"",
+          "status": "blocked"
+        },
+        {
+          "name": "Disconnected Attr has no namespace URI matching \"xml\"",
+          "status": "blocked"
+        },
+        {
+          "name": "Disconnected Attr has no namespace URI matching \"xmlns\"",
+          "status": "blocked"
+        },
+        {
+          "name": "Connected Attr has namespace URI matching \"xml\"",
+          "status": "blocked"
+        },
+        {
+          "name": "Connected Attr no namespace URI matching \"xmlns\"",
+          "status": "blocked"
+        },
+        {
+          "name": "Comment does not have bar namespace",
+          "status": "blocked"
+        }
+      ],
+      "setupError": "TypeError: Illegal constructor"
+    },
+    {
+      "file": "nodes/Element-removeAttributeNS.html",
+      "tests": [
+        {
+          "name": "removeAttributeNS should take a local name.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/Document-importNode.html",
+      "tests": [
+        {
+          "name": "No 'deep' argument.",
+          "status": "pass"
+        },
+        {
+          "name": "Undefined 'deep' argument.",
+          "status": "pass"
+        },
+        {
+          "name": "True 'deep' argument.",
+          "status": "pass"
+        },
+        {
+          "name": "False 'deep' argument.",
+          "status": "pass"
+        },
+        {
+          "name": "Import an Attr node with namespace/prefix correctly.",
+          "status": "pass"
+        },
+        {
+          "name": "Import a DocumentType node.",
+          "status": "pass"
+        },
+        {
+          "name": "Import a DocumentType node that has a parent.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../domparsing/DOMParser-parseFromString-html.html",
+      "tests": [
+        {
+          "name": "Parsing of id attribute",
+          "status": "pass"
+        },
+        {
+          "name": "contentType",
+          "status": "pass"
+        },
+        {
+          "name": "compatMode",
+          "status": "pass"
+        },
+        {
+          "name": "compatMode for a proper DOCTYPE",
+          "status": "pass"
+        },
+        {
+          "name": "Location value",
+          "status": "pass"
+        },
+        {
+          "name": "DOMParser parses HTML tag soup with no problems",
+          "status": "pass"
+        },
+        {
+          "name": "DOMParser should handle the content of <noembed> as raw text",
+          "status": "pass"
+        },
+        {
+          "name": "DOMParser throws on an invalid enum value",
+          "status": "pass"
+        },
+        {
+          "name": "script is found synchronously even when there is a css import",
+          "status": "pass"
+        },
+        {
+          "name": "must be parsed with scripting disabled, so noscript works",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

@@ -466,6 +466,12 @@ static inline bool JS_VALUE_IS_NAN(JSValue v)
 /* allow top-level await in normal script. JS_Eval() returns a
    promise. Only allowed with JS_EVAL_TYPE_GLOBAL */
 #define JS_EVAL_FLAG_ASYNC (1 << 7)
+/* Jaxcore: trusted host libraries can omit Function.prototype.toString source
+   copies while retaining bytecode, names, scopes, and stack-trace locations.
+   Opt-in per evaluation; never use for ordinary application source. */
+#define JS_EVAL_FLAG_STRIP_SOURCE (1 << 8)
+/* Compile exactly one function expression; reject trailing statements. */
+#define JS_EVAL_FLAG_FUNCTION_EXPRESSION (1 << 9)
 
 typedef JSValue JSCFunction(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv);
 typedef JSValue JSCFunctionMagic(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv, int magic);
@@ -537,9 +543,20 @@ JS_EXTERN void JS_RunGC(JSRuntime *rt);
 JS_EXTERN bool JS_IsLiveObject(JSRuntime *rt, JSValueConst obj);
 
 JS_EXTERN JSContext *JS_NewContext(JSRuntime *rt);
+/* Native formatter default, scoped to this context. NULL resets to English.
+   A malformed base tag returns -1 and preserves the current setting. */
+JS_EXTERN int JS_SetDefaultFormatLocale(JSContext *ctx, const char *tag);
+/* Configure the host-owned locale directory before evaluating application code. */
+JS_EXTERN int JS_SetFormatLocaleDirectory(JSContext *ctx, const char *directory);
+/* The returned strings remain valid for the lifetime of the context. */
+JS_EXTERN const char *JS_GetFormatLocaleDirectory(JSContext *ctx);
+JS_EXTERN const char *JS_GetDefaultFormatLocale(JSContext *ctx);
 JS_EXTERN void JS_FreeContext(JSContext *s);
 JS_EXTERN JSContext *JS_DupContext(JSContext *ctx);
 JS_EXTERN void *JS_GetContextOpaque(JSContext *ctx);
+#ifdef __APPLE__
+JS_EXTERN void JS_SetStringEvalPolicy(JSContext *ctx, int (*allow)(JSContext *));
+#endif
 JS_EXTERN void JS_SetContextOpaque(JSContext *ctx, void *opaque);
 JS_EXTERN JSRuntime *JS_GetRuntime(JSContext *ctx);
 JS_EXTERN void JS_SetClassProto(JSContext *ctx, JSClassID class_id, JSValue obj);
@@ -709,6 +726,8 @@ typedef struct JSEvalOptions {
 #define JS_INVALID_CLASS_ID 0
 JS_EXTERN JSClassID JS_NewClassID(JSRuntime *rt, JSClassID *pclass_id);
 /* Returns the class ID if `v` is an object, otherwise returns JS_INVALID_CLASS_ID. */
+JS_EXTERN JSValue JS_CompileDebuggerBody(JSContext *ctx, const char *source, size_t length);
+JS_EXTERN void JS_DebugPreview(JSContext *ctx, JSValueConst value, char *out, size_t capacity);
 JS_EXTERN JSClassID JS_GetClassID(JSValueConst v);
 JS_EXTERN int JS_NewClass(JSRuntime *rt, JSClassID class_id, const JSClassDef *class_def);
 JS_EXTERN bool JS_IsRegisteredClass(JSRuntime *rt, JSClassID class_id);
@@ -851,6 +870,7 @@ JS_EXTERN JSValue JS_PRINTF_FORMAT_ATTR(2, 3) JS_ThrowReferenceError(JSContext *
 JS_EXTERN JSValue JS_PRINTF_FORMAT_ATTR(2, 3) JS_ThrowSyntaxError(JSContext *ctx, JS_PRINTF_FORMAT const char *fmt, ...);
 JS_EXTERN JSValue JS_PRINTF_FORMAT_ATTR(2, 3) JS_ThrowTypeError(JSContext *ctx, JS_PRINTF_FORMAT const char *fmt, ...);
 JS_EXTERN JSValue JS_PRINTF_FORMAT_ATTR(3, 4) JS_ThrowDOMException(JSContext *ctx, const char *name, JS_PRINTF_FORMAT const char *fmt, ...);
+JS_EXTERN bool JS_HadOutOfMemory(JSRuntime *rt);
 JS_EXTERN JSValue JS_ThrowOutOfMemory(JSContext *ctx);
 JS_EXTERN void JS_FreeValue(JSContext *ctx, JSValue v);
 JS_EXTERN void JS_FreeValueRT(JSRuntime *rt, JSValue v);
@@ -1064,6 +1084,8 @@ JS_EXTERN JSValue JS_NewArrayBuffer(JSContext *ctx, uint8_t *buf, size_t len,
                                     JSFreeArrayBufferDataFunc *free_func, void *opaque,
                                     bool is_shared);
 JS_EXTERN JSValue JS_NewArrayBufferCopy(JSContext *ctx, const uint8_t *buf, size_t len);
+/* For host-managed buffers whose lifetime follows WebAssembly.Memory. */
+JS_EXTERN void JS_PreventArrayBufferTransfer(JSContext *ctx, JSValueConst obj);
 JS_EXTERN void JS_DetachArrayBuffer(JSContext *ctx, JSValueConst obj);
 JS_EXTERN uint8_t *JS_GetArrayBuffer(JSContext *ctx, size_t *psize, JSValueConst obj);
 JS_EXTERN bool JS_IsArrayBuffer(JSValueConst obj);
@@ -1150,6 +1172,7 @@ JS_EXTERN void JS_SetHostPromiseRejectionTracker(JSRuntime *rt, JSHostPromiseRej
 
 /* return != 0 if the JS code needs to be interrupted */
 typedef int JSInterruptHandler(JSRuntime *rt, void *opaque);
+JS_EXTERN JSInterruptHandler *JS_GetInterruptHandler(JSRuntime *rt, void **opaque);
 JS_EXTERN void JS_SetInterruptHandler(JSRuntime *rt, JSInterruptHandler *cb, void *opaque);
 /* if can_block is true, Atomics.wait() can be used */
 JS_EXTERN void JS_SetCanBlock(JSRuntime *rt, bool can_block);

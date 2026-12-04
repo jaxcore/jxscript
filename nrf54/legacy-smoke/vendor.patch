@@ -1,0 +1,100 @@
+--- upstream/cutils.h
++++ src/vendor/cutils.h
+@@ -24,6 +24,12 @@
+  */
+ #ifndef CUTILS_H
+ #define CUTILS_H
++#if defined(ARDUINO_ARCH_NRF54L15CLEAN)
++#define JAXCORE_QJS_EMBEDDED 1
++#endif
++#if defined(JAXCORE_QJS_EMBEDDED)
++#define __STDC_NO_ATOMICS__ 1
++#endif
+ 
+ #include <assert.h>
+ #include <stdio.h>
+@@ -61,7 +67,7 @@
+ #include <windows.h>
+ #include <process.h> // _beginthread
+ #endif
+-#if !defined(_WIN32) && !defined(EMSCRIPTEN) && !defined(__wasi__) && !defined(__DJGPP)
++#if !defined(JAXCORE_QJS_EMBEDDED) && !defined(_WIN32) && !defined(EMSCRIPTEN) && !defined(__wasi__) && !defined(__DJGPP)
+ #include <errno.h>
+ #include <pthread.h>
+ #endif
+@@ -642,7 +648,7 @@
+ 
+ /* Cross-platform threading APIs. */
+ 
+-#if defined(EMSCRIPTEN) || defined(__wasi__) || defined(__DJGPP)
++#if defined(JAXCORE_QJS_EMBEDDED) || defined(EMSCRIPTEN) || defined(__wasi__) || defined(__DJGPP)
+ 
+ #define JS_HAVE_THREADS 0
+ 
+@@ -1681,7 +1687,10 @@
+ #else
+ static inline uint64_t js__hrtime_ns(void)
+ {
+-#ifdef __DJGPP
++#if defined(JAXCORE_QJS_EMBEDDED)
++    extern uint64_t jx_qjs_clock_us(void);
++    return jx_qjs_clock_us()*1000;
++#elif defined(__DJGPP)
+     struct timeval tv;
+     if (gettimeofday(&tv, NULL)) {
+         abort();
+@@ -1701,8 +1710,11 @@
+ 
+ static inline int64_t js__gettimeofday_us(void)
+ {
+-    struct timeval tv;
+-#ifdef _WIN32
++    struct timeval tv = {0};
++#if defined(JAXCORE_QJS_EMBEDDED)
++    /* No RTC service in this profile; Date intrinsic is deliberately omitted. */
++    return 0;
++#elif defined(_WIN32)
+     gettimeofday_msvc(&tv);
+ #else
+     gettimeofday(&tv, NULL);
+--- upstream/quickjs.c
++++ src/vendor/quickjs.c
+@@ -7876,7 +7876,8 @@
+                          uint32_t pc_value, int *col)
+ {
+     const uint8_t *p_end, *p;
+-    int new_line_num, new_col_num, line_num, col_num, pc, v, ret;
++    int new_line_num, new_col_num, line_num, col_num, pc, ret;
++    int32_t v;
+     unsigned int op;
+ 
+     *col = 1;
+@@ -47107,7 +47108,8 @@
+                            int argc, JSValueConst *argv)
+ {
+     const char *str, *p;
+-    int radix, flags;
++    int32_t radix;
++    int flags;
+     JSValue ret;
+ 
+     str = JS_ToCString(ctx, argv[0]);
+@@ -56551,7 +56553,7 @@
+                                                   int addend)
+ {
+     JSValue val;
+-    int remainingElementsCount;
++    int32_t remainingElementsCount;
+ 
+     val = JS_GetPropertyUint32(ctx, resolve_element_env, 0);
+     if (JS_IsException(val)) {
+@@ -56585,7 +56587,8 @@
+     JSValueConst resolve = func_data[3];
+     JSValueConst resolve_element_env = func_data[4];
+     JSValue ret, obj;
+-    int is_zero, index;
++    int is_zero;
++    int32_t index;
+ 
+     if (JS_ToInt32(ctx, &index, func_data[1])) {
+         return JS_EXCEPTION;

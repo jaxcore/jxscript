@@ -1,0 +1,526 @@
+{
+  "version": "9.5.1",
+  "revision": "0f57eaf5ae90c9e870fbb2a4cdd61a1d58c4c01d",
+  "heapLimitMiB": 64,
+  "scope": "packages/@mantine/core/src/components/Popover/Popover.test.tsx",
+  "files": [
+    {
+      "file": "packages/@mantine/core/src/components/Popover/Popover.test.tsx",
+      "jsdom": [
+        {
+          "name": "@mantine/core/Popover > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports uncontrolled mode",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles defaultOpened prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > calls onOpen and onClose functions when dropdown state changes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports controlled mode",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnClickOutside={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnClickOutside={true}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnEscape={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnEscape={true}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > sets dropdown z-index based on zIndex prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles withArrow={true}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles withArrow={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > exposes PopoverTarget and PopoverDropdown as static properties",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > opens the popover on contextmenu event",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > prevents default browser context menu",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not open and does not prevent default when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > preserves custom onContextMenu handler on the wrapped child",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > sets data-expanded on the wrapped child when popover is open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not intercept right-click when parent Popover is disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not toggle closed when right-clicked again while open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > closes the popover when the trigger is left-clicked while open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not close the popover on the mousedown that precedes a right-click",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > opens the popover on touch long-press",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > does not open on a short tap",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > does not open via touch when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > respects a custom longPressDelay",
+          "status": "pass"
+        }
+      ],
+      "chrome": [
+        {
+          "name": "@mantine/core/Popover > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (inline function)",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 ",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (MantineProvider function)",
+          "status": "skip",
+          "error": "body: Error: Missing selector: .test-Popover-dropdown",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports uncontrolled mode",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles defaultOpened prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > calls onOpen and onClose functions when dropdown state changes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports controlled mode",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnClickOutside={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnClickOutside={true}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnEscape={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnEscape={true}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > sets dropdown z-index based on zIndex prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles withArrow={true}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles withArrow={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > exposes PopoverTarget and PopoverDropdown as static properties",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > opens the popover on contextmenu event",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > prevents default browser context menu",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not open and does not prevent default when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > preserves custom onContextMenu handler on the wrapped child",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > sets data-expanded on the wrapped child when popover is open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not intercept right-click when parent Popover is disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not toggle closed when right-clicked again while open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > closes the popover when the trigger is left-clicked while open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not close the popover on the mousedown that precedes a right-click",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > opens the popover on touch long-press",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > does not open on a short tap",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > does not open via touch when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > respects a custom longPressDelay",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@mantine/core/Popover > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > renders children",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (inline function)",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 calc(2.25rem * var(--mantine-scale)) calc(1.75rem * var(--mantin",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: styles (MantineProvider function)",
+          "status": "skip",
+          "error": "body: Error: Missing selector: .test-Popover-dropdown",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jaxcore-js/compatibility/reports/mantine-9.5.1-beep-studio-browser.json"
+        },
+        {
+          "name": "@mantine/core/Popover > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports uncontrolled mode",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles defaultOpened prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > calls onOpen and onClose functions when dropdown state changes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > supports controlled mode",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnClickOutside={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnClickOutside={true}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnEscape={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles closeOnEscape={true}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > sets dropdown z-index based on zIndex prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles withArrow={true}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > correctly handles withArrow={false}",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > exposes PopoverTarget and PopoverDropdown as static properties",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > opens the popover on contextmenu event",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > prevents default browser context menu",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not open and does not prevent default when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > preserves custom onContextMenu handler on the wrapped child",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > sets data-expanded on the wrapped child when popover is open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not intercept right-click when parent Popover is disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not toggle closed when right-clicked again while open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > closes the popover when the trigger is left-clicked while open",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu > does not close the popover on the mousedown that precedes a right-click",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > opens the popover on touch long-press",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > does not open on a short tap",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > does not open via touch when disabled",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Popover > Popover.ContextMenu touch support > respects a custom longPressDelay",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "chromeVersion": "156.0.8078.81",
+  "counts": {
+    "quickdraw": {
+      "pass": 37,
+      "fail": 0,
+      "skip": 2,
+      "blockedFiles": 0
+    },
+    "jsdom": {
+      "pass": 39,
+      "fail": 0,
+      "skip": 0,
+      "blockedFiles": 0
+    },
+    "chrome": {
+      "pass": 37,
+      "fail": 0,
+      "skip": 2,
+      "blockedFiles": 0
+    }
+  }
+}

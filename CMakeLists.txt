@@ -304,6 +304,12 @@ target_include_directories(qjs PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
+if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    enable_language(OBJC)
+    target_sources(qjs PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/intl/mac-time-zone.c" "${CMAKE_CURRENT_SOURCE_DIR}/intl/mac-hour-cycle.m")
+    target_compile_definitions(qjs PRIVATE JX_INTL_MAC_ZONES=1)
+    target_link_libraries(qjs PUBLIC "-framework CoreFoundation" "-framework Foundation")
+endif()
 target_link_libraries(qjs PUBLIC ${qjs_libs})
 
 # Pass a compiler definition so that Windows gets its declspec's right.
@@ -448,6 +454,9 @@ add_executable(api-test
 target_compile_definitions(api-test PRIVATE ${qjs_defines})
 target_link_libraries(api-test PRIVATE qjs)
 
+add_executable(format-locale-test EXCLUDE_FROM_ALL tests/format-locale.c)
+target_link_libraries(format-locale-test PRIVATE qjs)
+
 add_executable(lre-test
     lre-test.c
     libregexp.c
@@ -558,6 +567,6 @@ if (QJS_ENABLE_INSTALL)
             LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
             ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
     install(EXPORT qjsConfig DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/quickjs)
-    install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DOCDIR})
+    install(FILES LICENSE LICENSE.unicode DESTINATION ${CMAKE_INSTALL_DOCDIR})
     install(DIRECTORY examples DESTINATION ${CMAKE_INSTALL_DOCDIR})
 endif()

@@ -6,6 +6,7 @@ const dtoa_h = loadFile("dtoa.h")
 const libregexp_c = loadFile("libregexp.c")
 const libregexp_h = loadFile("libregexp.h")
 const libregexp_opcode_h = loadFile("libregexp-opcode.h")
+const libregexp_rgi_emoji_h = loadFile("libregexp-rgi-emoji.h")
 const libunicode_c = loadFile("libunicode.c")
 const libunicode_h = loadFile("libunicode.h")
 const libunicode_table_h = loadFile("libunicode-table.h")
@@ -43,6 +44,7 @@ let source = "#if defined(QJS_BUILD_LIBC) && defined(__linux__) && !defined(_GNU
 source = source.replace(/#include "quickjs-atom.h"/g, quickjs_atom_h)
 source = source.replace(/#include "quickjs-opcode.h"/g, quickjs_opcode_h)
 source = source.replace(/#include "libregexp-opcode.h"/g, libregexp_opcode_h)
+source = source.replace(/#include "libregexp-rgi-emoji.h"/g, libregexp_rgi_emoji_h)
 source = source.replace(/#include "builtin-array-fromasync.h"/g,
                         gen_builtin_array_fromasync_h)
 source = source.replace(/#include "builtin-iterator-zip.h"/g,

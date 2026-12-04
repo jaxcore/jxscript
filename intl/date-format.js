@@ -1,0 +1,508 @@
+// Private factory. CLDR group numbers correspond to date-format.inc.
+(function (resolve, choice, field, supportedDates, selectNumberingSystem, digitSets, localizeDigits, wrapConstructor) {
+    "use strict";
+#ifdef JX_INTL_MAC_ZONES
+    const regionalZone = arguments[8];
+#endif
+    const slots = new WeakMap();
+    const DateClass = Date;
+    const styles = ["full","long","medium","short"];
+    const numeric = ["numeric","2-digit"];
+    const names = ["narrow","short","long"];
+    const widths = {narrow:5, short:3, long:4, numeric:1, "2-digit":2};
+    const dateKeys = ["weekday","year","month","day"];
+    const dateComponents = ["weekday","era","year","month","day"];
+    const timeKeys = ["hour","minute","second"];
+    const pieces = /'([^']|'')*'|G+|y+|[ML]+|d+|E+|[hHKk]+|m+|s+|S+|a+|B+|z+|[^a-zA-Z']+|./g;
+    const defaultFields = (o, keys) => { for (const k of keys) o[k] = "numeric"; };
+
+    function zoneOption(zone) {
+        const local = field();
+        const id = zone === undefined ? local : `${zone}`;
+        const lower = id.toLowerCase();
+        for (const alias of ["UTC","GMT","Etc/GMT","Etc/UTC"]) {
+            if (lower === alias.toLowerCase()) return {id:alias,offset:0,utc:true};
+        }
+        // IANA Etc/GMT names use the POSIX sign, opposite to a numeric offset.
+        const etc = /^etc\/gmt([+-])(0|[1-9][0-9]?)$/.exec(lower);
+        if (etc && +etc[2] <= (etc[1] === "+" ? 12 : 14))
+            return {id:"Etc/GMT"+etc[1]+etc[2],offset:(etc[1] === "+" ? -60 : 60)*etc[2]};
+        if (lower === "etc/gmt0") return {id:"Etc/GMT0",offset:0};
+        const fixed = /^([+-])(\d\d)(?::?(\d\d))?$/.exec(id);
+        if (fixed && +fixed[2]<24 && +(fixed[3] || 0)<60) {
+            const offset = (fixed[1] === "-" ? -1 : 1) * (+fixed[2]*60 + +(fixed[3] || 0));
+            return {id:(offset < 0 ? "-" : "+")+fixed[2]+":"+(fixed[3] || "00"),offset};
+        }
+#ifdef JX_INTL_MAC_ZONES
+        const region = /^[A-Za-z0-9_+/-]+$/.test(id) && regionalZone(lower);
+        if (region) return region;
+#endif
+        if (lower === local.toLowerCase()) return {id:local};
+        throw new RangeError("Unsupported time zone: " + id);
+    }
+
+    function eraPattern(o, patterns, m, key, french) {
+        const {year,day,weekday} = o;
+        if (!year) {
+            const fields = patterns[key] || [m, weekday && "E"].filter(Boolean).join(" ");
+            if (!fields) return "G";
+            return french ? "G " + fields : fields + " G";
+        }
+        if (!m && day) {
+            if (weekday) return french ? patterns.Gy + " " + patterns.Ed : patterns.Ed + " " + patterns.Gy;
+            return patterns.Gy + (french ? " ('jour': d)" : " ('day': d)");
+        }
+        const exact = patterns["G" + key];
+        if (exact) return exact;
+        if (m === "M" && day)
+            return patterns.GyMMMEd.replace(patterns.GyMMMd, patterns.GyMd);
+        if (m === "M") {
+            const yearMonth = patterns.GyMd.replace(/d+[/-]|[/-]d+/,"");
+            return yearMonth + (weekday ? " E" : "");
+        }
+        return (m ? patterns.GyMMM : patterns.Gy) + (weekday ? " E" : "");
+    }
+
+    function datePattern(o, patterns, french, external) {
+        const {year,month,day,weekday} = o;
+        const m = month && (widths[month] <= 2 ? "M" : "MMM");
+        let key = (year ? "y" : "") + (m || "") + (weekday ? "E" : "") + (day ? "d" : "");
+        let pattern = patterns[key];
+        if (key === "E") pattern = "E";
+        if (!pattern && year && day && weekday && !month)
+            pattern = french ? "y "+patterns.Ed : patterns.Ed+" y";
+        if (!pattern && year && day && !month)
+            pattern = "y (" + (french ? "'jour'" : "'day'") + ": d)";
+        if (!pattern) pattern = patterns[key.replace("E","")] || "";
+        if (weekday && !pattern.includes("E"))
+            pattern += " E";
+        if (o.era) pattern = eraPattern(o,patterns,m,key,french);
+        return pattern.replace(/'[^']*'|y+|[ML]+|d+|E+/g, token => {
+            switch (token[0]) {
+            case "'": return token;
+            case "y": return year === "2-digit" ? "yy" : "y";
+            case "L": case "M":
+                if (external && widths[month] >= 3 && token.length < 3) return token;
+                return "M".repeat(widths[month] >= 3 ? widths[month] : Math.max(token.length,widths[month]));
+            case "E": return "E".repeat(widths[weekday]);
+            case "d": return "d".repeat(Math.max(token.length,widths[day]));
+            }
+        });
+    }
+
+    const isoStyles = ["y MMMM d, EEEE","y MMMM d","y MMM d","y-MM-dd"];
+    function isoDatePattern(o,french) {
+        const {year,month,day,weekday} = o;
+        const named = widths[month] >= 3;
+        const y = year === "2-digit" ? "yy" : "y";
+        const m = named ? "M".repeat(widths[month]) : year || day || month === "2-digit" ? "MM" : "M";
+        const d = day === "2-digit" || (month && !named) ? "dd" : "d";
+        let pattern = [year && y, month && m, day && d].filter(Boolean).join(named || !month ? " " : "-");
+        if (year && day && !month && !weekday)
+            pattern = y + (french ? " ('jour': " : " ('day': ") + d + ")";
+        if (weekday) pattern += (day ? ", " : pattern ? " " : "") + "E".repeat(widths[weekday]);
+        return o.era ? ("G " + pattern).trim() : pattern;
+    }
+
+    function timePattern(o, patterns, cycle, french, numberingSystem, localeDecimal) {
+        const hour = cycle === "h11" || cycle === "h12" ? "h" : "H";
+        const fraction = "S".repeat(o.fractionalSecondDigits || 0);
+        const seconds = o.second || (fraction && o.minute);
+        const flexible = o.dayPeriod && (!o.hour || hour === "h");
+        let key = (o.hour ? hour : "") + (o.minute ? "m" : "") + (seconds ? "s" : "");
+        if (!key) return [fraction,flexible ? "B" : ""].filter(Boolean).join(" ");
+        if (flexible && patterns["B"+key]) key = "B"+key;
+        let pattern = patterns[key] || key;
+        if (key === "hs") pattern = patterns.h + (french ? " ('seconde': s)" : " ('second': s)");
+        if (key === "Hs") pattern = "s (" + (french ? "'heure'" : "'hour'") + ": " + patterns.H + ")";
+        if (key === "s" || key === "m") pattern = key;
+        if (o.hour === "2-digit") pattern = pattern.replace(/[hH]+/,hour.repeat(2));
+        if (flexible && !pattern.includes("B")) {
+            pattern = pattern.includes("a") ? pattern.replace("a","B") : pattern + " B";
+        }
+        if (fraction) {
+            const decimal = localeDecimal ?? (numberingSystem === "arab" || numberingSystem === "arabext" ? "٫" : french ? "," : ".");
+            if (seconds) pattern = pattern.replace(/'[^']*'|s+/g, token =>
+                token[0] === "s" ? token + decimal + fraction : token);
+            else pattern += " " + fraction;
+        }
+        return pattern;
+    }
+
+    function setup(locales, options, method) {
+        const [base,unicode,nu] = resolve(locales);
+        if (options === null) throw new TypeError("Invalid options");
+        const opts = options === undefined ? {__proto__: null} : Object(options);
+        choice(opts,"localeMatcher","best fit",["lookup","best fit"]);
+        let numberingOption, calendarOption;
+        for (const key of ["calendar","numberingSystem"]) {
+            const value = opts[key];
+            if (value === undefined) continue;
+            const id = `${value}`;
+            if (key === "numberingSystem") numberingOption = id;
+            else calendarOption = id.toLowerCase();
+            if (!/^[a-z0-9]{3,8}(?:-[a-z0-9]{3,8})*$/i.test(id))
+                throw new RangeError("Invalid " + key);
+        }
+        const ca = /(?:^|-)ca-(gregory|iso8601)(?=$|-[a-z0-9]{2}(?:-|$))/.exec(unicode)?.[1];
+        const calendar = calendarOption === "gregory" || calendarOption === "iso8601" ? calendarOption : ca || "gregory";
+        const iso = calendar === "iso8601";
+        const localeCycle = field(base,12,0);
+        const numberingSystem = selectNumberingSystem(numberingOption,nu,localeCycle ? field(base,13,0) : "latn");
+        const french = base.startsWith("fr");
+        const hour12 = opts.hour12;
+        const requestedCycle = choice(opts,"hourCycle",undefined,["h11","h12","h23","h24"]);
+        const zone = zoneOption(opts.timeZone);
+        const extension = /(?:^|-)hc-(h11|h12|h23|h24)(?=$|-[a-z0-9]{2}(?:-|$))/.exec(unicode)?.[1];
+        const defaultCycle = localeCycle ?? (french ? "h23" : "h12");
+        let cycle = requestedCycle || extension || defaultCycle;
+        if (hour12 !== undefined) cycle = hour12 ? ((base === "ja" || base.startsWith("ja-")) ? "h11" : "h12") : "h23";
+        const o = {__proto__: null};
+        for (const key of [...dateComponents,"dayPeriod",...timeKeys])
+            o[key] = choice(opts,key,undefined,key === "month" ? [...numeric,...names] : (key === "weekday" || key === "era" || key === "dayPeriod") ? names : numeric);
+        const fractional = opts.fractionalSecondDigits;
+        if (fractional !== undefined) {
+            const n = +fractional;
+            if (!(n >= 1 && n <= 3)) throw new RangeError("Invalid fractionalSecondDigits");
+            o.fractionalSecondDigits = Math.floor(n);
+        }
+        o.timeZoneName = choice(opts,"timeZoneName",undefined,["short","long","shortOffset","longOffset","shortGeneric","longGeneric"]);
+        choice(opts,"formatMatcher","best fit",["basic","best fit"]);
+        const ds = choice(opts,"dateStyle",undefined,styles), ts = choice(opts,"timeStyle",undefined,styles);
+        const styled = !!(ds || ts);
+        if (styled && Object.values(o).some(v => v !== undefined))
+            throw new TypeError("Date/time styles cannot be combined with individual fields");
+        if ((method === 1 && ts) || (method === 2 && ds)) throw new TypeError("Invalid style for Date method");
+        const needDate = method !== 2, needTime = method !== 1;
+        if (!styled && !(needDate && dateKeys.some(k=>o[k])) && !(needTime && (o.dayPeriod || o.fractionalSecondDigits || timeKeys.some(k=>o[k])))) {
+            if (method !== 2) defaultFields(o,["year","month","day"]);
+            if (method === 2 || method === 3) defaultFields(o,timeKeys);
+        }
+        // The resolver returns false when it falls back to the default locale.
+        if ((ts || o.hour) && unicode === false && hour12 === undefined && requestedCycle === undefined)
+            cycle = field("hourCycle") || defaultCycle;
+        const twelveHour = cycle === "h11" || cycle === "h12";
+        const overrideCycle = ts && twelveHour !== (defaultCycle === "h11" || defaultCycle === "h12");
+        const clockBase = iso ? "en" : base;
+        const patterns = !styled || (!iso && overrideCycle) ? JSON.parse(field(clockBase,0,0)) : {};
+
+        const d = iso ? (ds ? isoStyles[styles.indexOf(ds)] : isoDatePattern(o,french)) :
+            ds ? field(base,1,styles.indexOf(ds)) : datePattern(o,patterns,french,localeCycle);
+        const localeDecimal = localeCycle && (numberingSystem === "arab" || numberingSystem === "arabext" ? "٫" : field(base,14,0));
+        let t = ts ? field(base,2,styles.indexOf(ts)) : timePattern(o,patterns,cycle,french,numberingSystem,localeDecimal || undefined);
+        if (iso && ts) {
+            t = (twelveHour ? "hh:mm" : "HH:mm") + (ts === "short" ? "" : ":ss") +
+                (twelveHour ? " a" : "") + (ts === "full" ? " zzzz" : ts === "long" ? " z" : "");
+        } else if (overrideCycle) {
+            const z = t.match(/ z+$/);
+            t = timePattern({hour:"numeric",minute:"numeric",second:ts === "short" ? undefined : "numeric"},patterns,cycle,french) + (z ? z[0] : "");
+        }
+        if (o.timeZoneName) t += (t ? " " : "") + (o.timeZoneName.startsWith("long") ? "zzzz" : "z");
+        const join = ds || (o.month === "long" ? "long" : o.month === "short" ? "medium" : "short");
+        const pattern = d && t ? (d.match(/^E+$/) ? "{1} {0}" : field(base,3,styles.indexOf(join))).replace("{1}",d).replace("{0}",t) : d || t.trim();
+        const tokens = pattern.match(pieces) || [];
+        let suffix = ca === calendar ? "-ca-" + calendar : "";
+        if (hour12 === undefined && extension === cycle) suffix += "-hc-" + cycle;
+        if (nu === numberingSystem) suffix += "-nu-" + nu;
+        const locale = suffix ? base + "-u" + suffix : base;
+        const resolved = {__proto__: null, locale,calendar,numberingSystem,timeZone:zone.id};
+        if (ts || o.hour) Object.assign(resolved,{hourCycle:cycle,hour12:twelveHour});
+        if (ds) resolved.dateStyle = ds;
+        if (ts) resolved.timeStyle = ts;
+        if (!styled) {
+            for (const k of [...dateComponents,"dayPeriod",...timeKeys,"fractionalSecondDigits","timeZoneName"])
+                if (o[k] && (k !== "dayPeriod" || tokens.includes("B"))) resolved[k] = o[k];
+            for (const [k,re] of [["month",/^MM$/],["day",/^dd$/],["hour",/^[hH]{2}$/],["minute",/^mm$/],["second",/^ss$/]])
+                if (resolved[k] && tokens.some(t => re.test(t))) resolved[k] = "2-digit";
+            if (t === "m") resolved.minute = "numeric";
+            if (t === "s") resolved.second = "numeric";
+        }
+        const periodRules = localeCycle && tokens.some(t => t[0] === "B") && JSON.parse(field(base,12,5));
+        const periodHours = !periodRules && resolved.dayPeriod && field(base,7,0);
+        const digits = numberingSystem === "latn" ? null : digitSets[numberingSystem];
+        const zonePatterns = localeCycle && [field(base,12,1),field(base,12,2),field(base,12,3)];
+        return {base,digits,zone,tokens,cycle,resolved,french,periodHours,periodRules,zonePatterns,date:d,time:t};
+    }
+
+    function zoneName(s,offset,long) {
+        const zonePatterns = s.zonePatterns;
+        const prefix = s.french ? "UTC" : "GMT";
+        const offsetStyle = s.resolved.timeZoneName?.endsWith("Offset");
+        if (!offset && !offsetStyle) {
+            if (s.zone.utc && !s.resolved.timeZoneName?.endsWith("Generic"))
+                return long ? (zonePatterns?.[2] || (s.french ? "temps universel coordonné" : "Coordinated Universal Time")) : "UTC";
+            if (!s.zone.utc && s.zone.offset === 0) {
+                if (long) return s.french ? "heure moyenne de Greenwich" : "Greenwich Mean Time";
+                if (!s.french) return "GMT";
+            }
+        }
+        if (!offset && zonePatterns) return zonePatterns[1];
+#ifdef JX_INTL_MAC_ZONES
+        const absoluteSeconds = Math.round(Math.abs(offset)*60);
+        const n = Math.floor(absoluteSeconds/60);
+        const tail = absoluteSeconds%60;
+#else
+        const n = Math.abs(offset);
+#endif
+        const h = Math.floor(n/60), m = n%60;
+        const absolute = (offset < 0 ? (s.french ? "−" : "-") : "+") +
+            #ifdef JX_INTL_MAC_ZONES
+            String(h).padStart(long ? 2 : 1,"0") + (m || tail || long ? ":"+String(m).padStart(2,"0") : "") +
+            (tail ? ":"+String(tail).padStart(2,"0") : "");
+#else
+            String(h).padStart(long ? 2 : 1,"0") + (m || long ? ":"+String(m).padStart(2,"0") : "");
+#endif
+        return zonePatterns ? zonePatterns[0].replace("{0}",absolute) : prefix + absolute;
+    }
+
+    const partTypes = {__proto__:null,G:"era",y:"year",M:"month",L:"month",d:"day",E:"weekday",
+        h:"hour",H:"hour",k:"hour",K:"hour",m:"minute",s:"second",S:"fractionalSecond",B:"dayPeriod",a:"dayPeriod",z:"timeZoneName"};
+    function endpoint(s, value) {
+        const stamp = value === undefined ? DateClass.now() : +value;
+        const date = new DateClass(stamp);
+        if (!Number.isFinite(date.getTime())) throw new RangeError("Invalid time value");
+#ifdef JX_INTL_MAC_ZONES
+        const local = s.zone.offset === undefined && !s.zone.secondsAt;
+        const seconds = s.zone.secondsAt ? s.zone.secondsAt(date.getTime()) :
+            60 * (local ? -date.getTimezoneOffset() : s.zone.offset);
+        const offset = seconds / 60;
+#else
+        const local = s.zone.offset === undefined;
+        const offset = local ? -date.getTimezoneOffset() : s.zone.offset;
+#endif
+        let yearAdjustment = 0;
+        if (!local && offset) {
+#ifdef JX_INTL_MAC_ZONES
+            let shifted = date.getTime() + seconds*1000;
+#else
+            let shifted = date.getTime() + offset*60000;
+#endif
+            // At the TimeClip limits, move by a whole Gregorian cycle before
+            // extracting fields. Weekdays and leap days repeat every 400 years.
+            if (Math.abs(shifted) > 8640000000000000) {
+                const direction = Math.sign(shifted);
+                shifted -= direction * 146097 * 86400000;
+                yearAdjustment = direction * 400;
+            }
+            date.setTime(shifted);
+        }
+        const get = key => date[(local ? "get" : "getUTC") + key]();
+        const hour = get("Hours");
+        function tokenValue(t) {
+            const n = t.length;
+            let v;
+            switch(t[0]) {
+            case "'": return t === "''" ? "'" : t.slice(1,-1).replace(/''/g,"'");
+            case "G": return field(s.base,9,names.indexOf(s.resolved.era || "short")*2 + (get("FullYear")+yearAdjustment > 0));
+            case "y": v = get("FullYear")+yearAdjustment; if (v<=0) v=1-v; if(n===2) v%=100; break;
+            case "L": case "M":
+                v = get("Month");
+                if(n>=3) return field(s.base,4,(n===3 ? 12 : n===5 ? 24 : 0)+v);
+                v++; break;
+            case "d": v=get("Date"); break;
+            case "E": return field(s.base,5,(n<=3 ? 7 : n===5 ? 14 : 0)+get("Day"));
+            case "h": case "H": case "K": case "k":
+                v = s.cycle === "h12" ? hour%12 || 12 : s.cycle === "h11" ? hour%12 : s.cycle === "h24" ? hour || 24 : hour;
+                break;
+            case "m": v=get("Minutes"); break;
+            case "s": v=get("Seconds"); break;
+            case "S": return localizeDigits(String(get("Milliseconds")).padStart(3,"0").slice(0,n),s.digits);
+            case "B": {
+                if (s.periodRules) {
+                    const minute = hour*60 + get("Minutes");
+                    const rule = (s.resolved.dayPeriod && s.periodRules.exact.find(row => row[0] === minute && !get("Seconds"))) ||
+                        s.periodRules.ranges.find(([from,before]) => from < before ?
+                            minute >= from && minute < before : minute >= from || minute < before);
+                    const labels = rule?.at(-1) || s.periodRules.ampm[hour < 12 ? 0 : 1];
+                    return labels[Math.max(0,names.indexOf(s.resolved.dayPeriod || "short"))];
+                }
+                // Noon uses the precision displayed by the selected pattern.
+                const noon = hour === 12 && !(s.resolved.minute && get("Minutes")) &&
+                    !(s.resolved.second && get("Seconds"));
+                const period = noon ? 4 : +s.periodHours[hour];
+                return field(s.base,8,names.indexOf(s.resolved.dayPeriod)*5 + period);
+            }
+            case "a": return field(s.base,6,hour<12 ? 0 : 1);
+            case "z": return localizeDigits(zoneName(s,offset,n>=4),s.digits);
+            default: return t.replace(/\u202f/g," ");
+            }
+            return localizeDigits(String(v).padStart(n,"0"),s.digits);
+        }
+        return {tokenValue, year:get("FullYear")+yearAdjustment, month:get("Month"), day:get("Date"), hour};
+    }
+    function render(s, value, parts) {
+        const {tokenValue} = endpoint(s,value);
+        let text = "";
+        for (const token of s.tokens) {
+            const value = tokenValue(token);
+            if (parts) {
+                const type = partTypes[token[0]] ?? "literal";
+                const last = parts[parts.length-1];
+                if (type === "literal" && last?.type === "literal") last.value += value;
+                else parts.push({type,value});
+            } else text += value;
+        }
+        return parts || text;
+    }
+    // Locale fields follow the generator's sorted CLDR interval skeletons.
+    const intervalKeys = "Bh Bhm Gy GyM GyMEd GyMMM GyMMMEd GyMMMd GyMd H Hm Hmv Hv M MEd MMM MMMEd MMMd Md d h hm hmv hv y yM yMEd yMMM yMMMEd yMMMM yMMMd yMd".split(" ");
+    function appendParts(out,tokens,point,source) {
+        for (const token of tokens) {
+            const type = partTypes[token[0]] || "literal";
+            const value = token.includes("\u202f") && type === "literal" ? token : point.tokenValue(token);
+            const prev = out[out.length-1];
+            if (type === "literal" && prev?.type === type && prev.source === source) prev.value += value;
+            else out.push({type,value,source});
+        }
+    }
+    function intervalPattern(s,key,diff) {
+        const index = intervalKeys.indexOf(key);
+        if (index < 0) return;
+        const base = s.resolved.calendar === "iso8601" ? "en" : s.base;
+        const variants = JSON.parse(field(base,11,index));
+        for (const differences of Object.keys(variants))
+            if (differences.includes(diff)) return variants[differences];
+    }
+    function intervalParts(pattern,requested,start,end) {
+        const [left,separator,right] = pattern.split(/(\s*[–～〜至]\s*|\s+'à'\s+)/);
+        if (right === undefined) return;
+        const sides = [left,right].map(side => (side.match(pieces) || []).map(t => {
+            const orig = requested.find(v=>partTypes[v[0]] && partTypes[v[0]] === partTypes[t[0]]);
+            if (orig && ("Ey".includes(t[0]) || ("ML".includes(t[0]) && orig.length >= 3))) return orig;
+            return t;
+        }));
+        const out = [];
+        for (let i=0; i<2; i++) {
+            const side = sides[i], other = sides[1-i];
+            const repeated = side.map(t=>!!partTypes[t[0]] && other.some(v=>partTypes[t[0]] === partTypes[v[0]]));
+            const first = repeated.indexOf(true), last = repeated.lastIndexOf(true);
+            for (let j=0; j<side.length; j++) {
+                const source = j >= first && j <= last ? (i ? "endRange" : "startRange") : "shared";
+                appendParts(out,[side[j]],i ? end : start,source);
+            }
+            if (!i) appendParts(out,separator.match(pieces),start,"shared");
+        }
+        return out;
+    }
+    function range(s,start,end) {
+        if (start === undefined || end === undefined) throw new TypeError("Both range endpoints are required");
+        const x = +start, y = +end;
+        const a = endpoint(s,x), b = endpoint(s,y);
+        const date = s.date.match(pieces) || [], time = s.time.match(pieces) || [];
+        const first = c => s.tokens.find(t=>t[0] === c);
+        const month = first("M") || first("L");
+        const hour = first("h") ? "h" : first("H") ? "H" : "";
+        let key = (first("G") ? "G" : "") + (first("y") ? "y" : "") +
+            (month ? (month.length >= 3 ? "MMM" : "M") : "") + (first("E") ? "E" : "") + (first("d") ? "d" : "");
+        const eraChange = (a.year > 0) !== (b.year > 0);
+        const dateDiff = eraChange ? "G" : a.year !== b.year ? "y" : a.month !== b.month ? "M" : a.day !== b.day ? "d" : "";
+        const visibleDateDiff = dateDiff && (time.length || dateDiff === "G" || key.includes(dateDiff) ||
+            (dateDiff === "y" && month) || (dateDiff !== "d" && first("d")) || first("E"));
+        const timeDiff = time.find(t => partTypes[t[0]] && a.tokenValue(t) !== b.tokenValue(t));
+        const hiddenHourDiff = time.length && a.hour !== b.hour && !hour && !first("B");
+        if (!visibleDateDiff && !timeDiff && !hiddenHourDiff)
+            return render(s,x,[]).map(p=>({...p,source:"shared"}));
+
+        const iso = s.resolved.calendar === "iso8601";
+        let datePattern = s.date;
+        const patterns = () => JSON.parse(field(s.base,0,0));
+        if (visibleDateDiff && !date.length) datePattern = iso ? "y-MM-dd" : patterns().yMd;
+        if (eraChange && !first("G") && (first("y") || !date.length)) {
+            if (iso) datePattern = "G " + datePattern;
+            else if (!date.length || (time.length && key === "yMd")) {
+                datePattern = patterns().GyMd.replace(/y+|M+|d+/g,t => {
+                    const original = first(t[0]);
+                    return original && original.length > t.length ? original : t;
+                });
+            } else datePattern += " G";
+            key = "G" + key;
+        } else if (dateDiff === "y" && !first("y") && month && first("d")) {
+            key = "y" + key;
+            datePattern = iso ? "y" + (month.length >= 3 ? " " : "-") + datePattern : patterns()[key] || datePattern;
+        }
+        let pattern;
+        if (visibleDateDiff && !time.length) {
+            if (iso) {
+                // Year-first ISO patterns can share the leading year or year/month.
+                if (dateDiff === "y" && (key === "y" || key === "Gy")) pattern = "y–y";
+                if (!eraChange && month?.length >= 3 && first("d") && first("y")) {
+                    const rest = datePattern.slice(datePattern.indexOf(month));
+                    if (dateDiff === "M" || (dateDiff === "d" && first("E")))
+                        pattern = datePattern + " – " + rest;
+                    else if (dateDiff === "d") pattern = datePattern + "–" + first("d");
+                }
+            } else pattern = intervalPattern(s,key,dateDiff);
+            const parts = pattern && intervalParts(pattern,date,a,b);
+            if (parts) return parts;
+        }
+        if (!visibleDateDiff && time.length) {
+            const flex = first("B"), am = first("a");
+            const period = flex || am;
+            const timeKey = (flex ? "B" : "") + hour + (first("m") ? "m" : "") +
+                (first("s") ? "s" : "") + (first("S") ? "S" : "") + (first("z") ? "v" : "");
+            const diff = period && a.tokenValue(period) !== b.tokenValue(period) ? period[0] :
+                a.hour !== b.hour ? hour : timeDiff?.[0];
+            pattern = intervalPattern(s,timeKey,diff);
+#ifdef JX_INTL_MAC_ZONES
+            const zoneToken = first("z");
+            if (pattern && zoneToken && s.zone.secondsAt && a.tokenValue(zoneToken) !== b.tokenValue(zoneToken))
+                pattern = undefined;
+#endif
+            // Generic zone patterns use v. Keep the formatter's requested zone style.
+            if (pattern && first("z")) pattern = pattern.replace(/v+/g,first("z"));
+        }
+        const separator = iso ? " – " : field(s.base,10,0);
+        const out = [];
+        const join = s.french ? " " : ", ";
+        const tokens = datePattern.match(pieces) || [];
+        if (!visibleDateDiff && time.length) {
+            if (date.length) appendParts(out,[...date,", "],a,"shared");
+            const parts = pattern && intervalParts(pattern,time,a,b);
+            if (parts) return out.concat(parts);
+        }
+        // Cross-date intervals use the unpadded 12-hour range pattern.
+        const fields = visibleDateDiff && time.length ? [...tokens,join,...time.map(t=>t === "hh" ? "h" : t)] :
+            time.length ? time : tokens;
+        const lastField = fields.findLastIndex(t=>partTypes[t[0]]);
+        const core = fields.slice(0,lastField+1), suffix = fields.slice(lastField+1);
+        appendParts(out,core,a,"startRange");
+        appendParts(out,suffix,a,"shared");
+        appendParts(out,[separator],a,"shared");
+        appendParts(out,core,b,"endRange");
+        appendParts(out,suffix,b,"shared");
+        return out;
+    }
+    function initialize(instance, locales, options) {
+        slots.set(instance,setup(locales,options,0));
+    }
+    function state(receiver) {
+        const s = slots.get(receiver);
+        if (!s) throw new TypeError("Expected Intl.DateTimeFormat");
+        return s;
+    }
+    const methods = {
+        supportedLocalesOf(locales, options = undefined) { return supportedDates(locales,options,true); },
+        get format() {
+            const s=state(this);
+            return s.bound ??= value=>render(s,value);
+        },
+        formatToParts(value) { return render(state(this),value,[]); },
+        formatRange(start,end) { return range(state(this),start,end).map(p=>p.value).join(""); },
+        formatRangeToParts(start,end) { return range(state(this),start,end); },
+        resolvedOptions() { return {...state(this).resolved}; }
+    };
+    const DateTimeFormat = wrapConstructor(function DateTimeFormat() {}, initialize, undefined);
+    Object.defineProperties(DateTimeFormat,{
+        prototype:{writable:false},
+        supportedLocalesOf:{configurable:true,writable:true,value:methods.supportedLocalesOf}
+    });
+    Object.defineProperties(DateTimeFormat.prototype,{
+        format:{configurable:true,get:Object.getOwnPropertyDescriptor(methods,"format").get},
+        formatToParts:{configurable:true,writable:true,value:methods.formatToParts},
+        formatRange:{configurable:true,writable:true,value:methods.formatRange},
+        formatRangeToParts:{configurable:true,writable:true,value:methods.formatRangeToParts},
+        resolvedOptions:{configurable:true,writable:true,value:methods.resolvedOptions},
+        [Symbol.toStringTag]:{configurable:true,value:"Intl.DateTimeFormat"}
+    });
+    return {DateTimeFormat,formatDate(value,locales,options,method){return render(setup(locales,options,method),value);}};
+})

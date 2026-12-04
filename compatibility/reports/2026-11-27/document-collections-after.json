@@ -1,0 +1,276 @@
+{
+  "profile": "document-collections",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 41,
+    "fail": 1,
+    "blocked": 11,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "collections/HTMLCollection-supported-property-names.html",
+      "tests": [
+        {
+          "name": "Object.getOwnPropertyNames on HTMLCollection",
+          "status": "pass"
+        },
+        {
+          "name": "Object.getOwnPropertyNames on HTMLCollection with non-HTML namespace",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "Object.getOwnPropertyNames on HTMLCollection with expando object",
+          "status": "pass"
+        },
+        {
+          "name": "Trying to set an expando that would shadow an already-existing named property",
+          "status": "pass"
+        },
+        {
+          "name": "Trying to set an expando that shadows a named property that gets added later",
+          "status": "pass"
+        },
+        {
+          "name": "Trying to set a non-configurable expando that shadows a named property that gets added later",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-supported-property-indices.html",
+      "tests": [
+        {
+          "name": "Handling of property names that look like negative integers",
+          "status": "pass"
+        },
+        {
+          "name": "Handling of property names that look like small nonnegative integers",
+          "status": "pass"
+        },
+        {
+          "name": "Handling of property names that look like integers around 2^31",
+          "status": "pass"
+        },
+        {
+          "name": "Handling of property names that look like integers around 2^32",
+          "status": "pass"
+        },
+        {
+          "name": "Trying to set an expando that would shadow an already-existing indexed property",
+          "status": "pass"
+        },
+        {
+          "name": "Trying to set an expando with an indexed property name past the end of the list",
+          "status": "pass"
+        },
+        {
+          "name": "Trying to delete an indexed property name should never work",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-as-prototype.html",
+      "tests": [
+        {
+          "name": "HTMLCollection as a prototype should not allow getting .length on the base object",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLCollection as a prototype and setting own properties",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-delete.html",
+      "tests": [
+        {
+          "name": "Loose id",
+          "status": "pass"
+        },
+        {
+          "name": "Strict id",
+          "status": "pass"
+        },
+        {
+          "name": "Loose name",
+          "status": "pass"
+        },
+        {
+          "name": "Strict name",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-own-props.html",
+      "tests": [
+        {
+          "name": "Setting non-array index while named property exists (loose)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting non-array index while named property exists (strict)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting non-array index while named property doesn't exist (loose)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting non-array index while named property doesn't exist (strict)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting array index while indexed property exists (loose)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting array index while indexed property exists (strict)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting array index while indexed property doesn't exist (loose)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting array index while indexed property doesn't exist (strict)",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-iterator.html",
+      "tests": [
+        {
+          "name": "HTMLCollection has length method.",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLCollection does not have iterable's values method.",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLCollection does not have iterable's entries method.",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLCollection does not have iterable's forEach method.",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLCollection has Symbol.iterator.",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLCollection is iterable via for-of loop.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-live-item-removal.html",
+      "tests": [
+        {
+          "name": "getElementsByClassName collection should update live when removing item(0)",
+          "status": "pass"
+        },
+        {
+          "name": "document.body.getElementsByClassName collection should update live when removing item(0)",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.forms.html",
+      "tests": [
+        {
+          "name": "document.forms",
+          "status": "pass"
+        },
+        {
+          "name": "document.forms.item with string arg",
+          "status": "pass"
+        },
+        {
+          "name": "document.forms with empty string",
+          "status": "pass"
+        },
+        {
+          "name": "document.forms iteration",
+          "status": "pass"
+        },
+        {
+          "name": "document.forms getOwnPropertyNames",
+          "status": "pass"
+        },
+        {
+          "name": "Document.forms should be a live collection",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.images.html",
+      "tests": [
+        {
+          "name": "document.images should contain all HTML img elements",
+          "status": "blocked"
+        },
+        {
+          "name": "img with id",
+          "status": "blocked"
+        },
+        {
+          "name": "img with name",
+          "status": "blocked"
+        },
+        {
+          "name": "img with id and name",
+          "status": "blocked"
+        },
+        {
+          "name": "Two img elements with the same id",
+          "status": "blocked"
+        },
+        {
+          "name": "Two img elements with the same name",
+          "status": "blocked"
+        },
+        {
+          "name": "Unknown name should not be in the collection",
+          "status": "blocked"
+        },
+        {
+          "name": "Foreign element should not be in the collection",
+          "status": "blocked"
+        },
+        {
+          "name": "Input elements should not be in the collection",
+          "status": "blocked"
+        },
+        {
+          "name": "The empty string should not be in the collections",
+          "status": "blocked"
+        },
+        {
+          "name": "Document.images should be a live collection",
+          "status": "blocked"
+        }
+      ],
+      "setupError": "TypeError: Expected the HTML namespace"
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.links.html",
+      "tests": [
+        {
+          "name": "Document.links should be a live collection",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

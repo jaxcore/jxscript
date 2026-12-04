@@ -1,0 +1,461 @@
+{
+  "version": "20.3.0",
+  "revision": "9096d453779a584f9427efbc94138291679bc5f5",
+  "heapLimitMiB": 64,
+  "files": [
+    {
+      "file": "counter.ts",
+      "quickdraw": [
+        {
+          "name": "updates a counter on click and destroys its view",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/attributes_spec.ts",
+      "quickdraw": [
+        {
+          "name": "attribute creation > should create an element",
+          "status": "pass"
+        },
+        {
+          "name": "attribute creation > should allow for setting xlink namespaced attributes",
+          "status": "fail",
+          "error": "body: TypeError: undefined is not a function"
+        },
+        {
+          "name": "attribute binding > should set attribute values",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind multiple attribute values per element",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind multiple attributes in the presence of other bindings",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind attributes with interpolations",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind attributes both to parent and child nodes",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should sanitize attribute values",
+          "status": "pass"
+        },
+        {
+          "name": "attribute interpolation > should handle all varieties of interpolation",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/property_binding_spec.ts",
+      "quickdraw": [
+        {
+          "name": "property bindings > should support bindings to properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should update bindings when value changes",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not update bindings when value does not change",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind to properties whose names do not correspond to their attribute names",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not map properties whose names do not correspond to their attribute names, if they correspond to inputs",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind ARIA properties to their corresponding attributes",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind interpolated ARIA attributes",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind to ARIA attribute names > on HTML elements",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind to ARIA attribute names > on component elements",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should no bind to ARIA properties if they correspond to inputs",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not bind to ARIA properties by their corresponding attribute names, if they correspond to inputs",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should use the sanitizer in bound properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not stringify non-string values",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should support interpolation for properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should check input properties before setting (directives)",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should support mixed element properties and input properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should check that property is not an input property before setting (component)",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should support two input properties with the same name",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should set input property if there is an output first",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should support unrelated element properties at same index in if-else block",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should set input property based on attribute if existing",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should set input property and attribute if both defined",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should set two directive input properties based on same attribute",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process two attributes on same directive",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process attributes and outputs properly together",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process attributes properly for directives with later indices",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should support attributes at same index inside an if-else block",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process attributes properly inside a for loop",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not throw on synthetic property bindings when a directive on the same element injects ViewContainerRef",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should allow quoted binding syntax inside property binding",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should allow quoted binding syntax with escaped quotes inside property binding",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/listener_spec.ts",
+      "quickdraw": [
+        {
+          "name": "event listeners > even handling statements > should call function on event emit",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should call function chain on event emit",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should evaluate expression on event emit",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should support listeners with specified set of args",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should be able to access a property called $event using `this`",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should be able to use a keyed write on `this` from a listener inside an ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should reference the correct context object if it is swapped out",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should support local refs in listeners",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > prevent default > should call prevent default when a handler returns false",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should coalesce multiple event listeners for the same event on the same element",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should coalesce multiple event listeners in presence of queries",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should try to execute remaining coalesced listeners if one of the listeners throws",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should prevent default if any of the listeners returns false",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should not subscribe twice to the output when there are 2 coalesced listeners",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should maintain the order in which listeners are registered",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > destroy > should destroy listeners when view is removed",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > destroy > should destroy listeners when views generated using *ngFor are removed",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > destroy > should destroy listeners when nested view is removed",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support host listeners on components",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support global host listeners on components",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support host listeners on directives",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support global host listeners on directives",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > global host listeners on special element as directive hosts > should bind global event listeners on an ng-container directive host",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > global host listeners on special element as directive hosts > should bind global event listeners on an ng-template directive host",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > global host listeners on special element as directive hosts > should bind global event listeners on a structural directive host",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/control_flow_for_spec.ts",
+      "quickdraw": [
+        {
+          "name": "control flow - for > should create, remove and move views corresponding to items in a collection",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should loop over iterators that can be iterated over only once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should work correctly with trackBy index",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should support empty blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should be able to use pipes injecting ChangeDetectorRef in for loop blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should be able to access a directive property that is reassigned in a lifecycle hook",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should expose variables both under their real names and aliases",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should have access to the host context in the track function",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should be able to access component properties in the tracking function from a loop at the root of the template",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should be able to access component properties in the tracking function from a nested template",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should invoke method tracking function with the correct context",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about duplicated keys when using arrays",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about duplicated keys when using iterables",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about duplicate keys when keys are expressed as symbols",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should not warn about duplicate keys iterating over the new collection only",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about collection re-creation due to identity tracking",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should NOT warn about collection re-creation when a view is not considered expensive",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should NOT warn about collection re-creation when a trackBy function is not identity",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should delete views in the middle",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should insert views in the middle",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should replace different items",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should move and delete items",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should correctly attach and detach views with duplicated keys",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @empty block with a single root node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should allow @for and @empty blocks to be projected into different slots",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with multiple root nodes into the catch-all slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root node with a data binding",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with an ng-container root node",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with single root node and comments into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project the root node when preserveWhitespaces is enabled and there are no whitespace nodes",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should not project the root node when preserveWhitespaces is enabled and there are whitespace nodes",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should not project the root node across multiple layers of @for",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root template node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should invoke a projected attribute directive at the root of an @for once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should invoke a projected template directive at the root of an @for once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should invoke a directive on a projected ng-template at the root of an @for once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should not project an @for that has text followed by one element node at the root",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root node and @let declarations into the root node slot",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "quickdraw": {
+      "pass": 103,
+      "fail": 1,
+      "skip": 0,
+      "blockedFiles": 0
+    }
+  }
+}

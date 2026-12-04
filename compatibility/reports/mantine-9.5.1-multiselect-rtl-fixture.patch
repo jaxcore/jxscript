@@ -1,0 +1,56 @@
+--- a/packages/@mantine/core/src/components/MultiSelect/MultiSelect.test.tsx
++++ b/packages/@mantine/core/src/components/MultiSelect/MultiSelect.test.tsx
+@@ -380,14 +380,8 @@
+     });
+ 
+     it('flips bare arrow navigation in RTL layouts', async () => {
+-      const original = window.getComputedStyle.bind(window);
+-      const computedSpy = jest
+-        .spyOn(window, 'getComputedStyle')
+-        .mockImplementation((el, pseudo) => {
+-          const style = original(el as Element, pseudo ?? null);
+-          Object.defineProperty(style, 'direction', { value: 'rtl', configurable: true });
+-          return style;
+-        });
++      const originalDir = document.documentElement.getAttribute('dir');
++      document.documentElement.setAttribute('dir', 'rtl');
+       try {
+         render(<Controlled />);
+         const pills = getPills();
+@@ -397,7 +391,8 @@
+         await userEvent.keyboard('{ArrowLeft}');
+         expect(pills[2]).toHaveFocus();
+       } finally {
+-        computedSpy.mockRestore();
++        if (originalDir === null) document.documentElement.removeAttribute('dir');
++        else document.documentElement.setAttribute('dir', originalDir);
+       }
+     });
+ 
+@@ -496,14 +491,8 @@
+     });
+ 
+     it('flips horizontal direction in RTL layouts', async () => {
+-      const original = window.getComputedStyle.bind(window);
+-      const computedSpy = jest
+-        .spyOn(window, 'getComputedStyle')
+-        .mockImplementation((el, pseudo) => {
+-          const style = original(el as Element, pseudo ?? null);
+-          Object.defineProperty(style, 'direction', { value: 'rtl', configurable: true });
+-          return style;
+-        });
++      const originalDir = document.documentElement.getAttribute('dir');
++      document.documentElement.setAttribute('dir', 'rtl');
+ 
+       try {
+         const spy = jest.fn();
+@@ -513,7 +502,8 @@
+         expect(spy).toHaveBeenLastCalledWith(['b', 'a', 'c']);
+         expect(getPills()[1]).toHaveFocus();
+       } finally {
+-        computedSpy.mockRestore();
++        if (originalDir === null) document.documentElement.removeAttribute('dir');
++        else document.documentElement.setAttribute('dir', originalDir);
+       }
+     });
+   });

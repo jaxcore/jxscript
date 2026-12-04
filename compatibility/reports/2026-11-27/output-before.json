@@ -1,0 +1,61 @@
+{
+  "profile": "output",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 1,
+    "fail": 7,
+    "blocked": 0,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "../html/semantics/forms/the-output-element/output.html",
+      "tests": [
+        {
+          "name": "output value and defaultValue",
+          "status": "fail",
+          "error": "Error: type must return the string 'output' expected \"output\", got undefined"
+        },
+        {
+          "name": "output htmlFor reflects the for attribute",
+          "status": "fail",
+          "error": "Error:  expected \"[object DOMTokenList]\", got \"[object Undefined]\""
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-output-element/mutations.window.js",
+      "tests": [
+        {
+          "name": "Descendant mutations and output.value and .defaultValue",
+          "status": "fail",
+          "error": "Error: .value start expected \"\", got undefined"
+        },
+        {
+          "name": "output and output.form.reset()",
+          "status": "fail",
+          "error": "Error: .value after setting textContent expected \"value\", got undefined"
+        },
+        {
+          "name": "output.value setter replaces children with a text node",
+          "status": "fail",
+          "error": "Error: .defaultValue after setting value expected \"\", got undefined"
+        },
+        {
+          "name": "Child list mutations in default mode update output.value and .defaultValue",
+          "status": "fail",
+          "error": "Error: .value after setting innerHTML expected \"x y\", got undefined"
+        },
+        {
+          "name": "Child list mutations in value mode update output.value but not .defaultValue",
+          "status": "fail",
+          "error": "Error: .value after appending a child expected \"ab\", got \"a\""
+        },
+        {
+          "name": "Live collections are updated after removing a child of output",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

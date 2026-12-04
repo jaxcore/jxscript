@@ -1,0 +1,22 @@
+Jaxcore JS core Test262 profile, parser edge cases
+Command: run-test262 -m -c test262.conf -a
+Result: 6/79881 errors, 4957 excluded, 6314 skipped, 13 fixed
+All six remaining failures match the previous baseline.
+Focused parser and assignment suites: 1558 passed, 2 excluded, 1 skipped.
+Local parser and evaluation-order regressions and native host smoke test passed.
+Baseline verification rerun: 6/79881 errors, 4957 excluded, 6314 skipped (exit 0).
+Full S31 Control OS firmware built successfully (6681472 bytes).
+
+test262/test/annexB/language/expressions/assignmenttargettype/callexpression-in-prefix-update.js:27: OK, fixed error: SyntaxError: invalid increment/decrement operand
+test262/test/annexB/language/expressions/assignmenttargettype/callexpression-as-for-in-lhs.js:27: OK, fixed error: SyntaxError: invalid for in/of left hand-side
+test262/test/annexB/language/expressions/assignmenttargettype/callexpression-in-compound-assignment.js:33: OK, fixed error: SyntaxError: invalid assignment left-hand side
+test262/test/annexB/language/expressions/assignmenttargettype/cover-callexpression-and-asyncarrowhead.js:20: OK, fixed error: SyntaxError: invalid assignment left-hand side
+test262/test/annexB/language/expressions/assignmenttargettype/callexpression.js:33: OK, fixed error: SyntaxError: invalid assignment left-hand side
+test262/test/annexB/language/expressions/assignmenttargettype/callexpression-as-for-of-lhs.js:27: OK, fixed error: SyntaxError: invalid for in/of left hand-side
+test262/test/annexB/language/expressions/assignmenttargettype/callexpression-in-postfix-update.js:27: OK, fixed error: SyntaxError: invalid increment/decrement operand
+test262/test/language/expressions/in/private-field-invalid-assignment-target.js:29: OK, now has error SyntaxError: invalid assignment left-hand side
+test262/test/language/expressions/in/private-field-invalid-assignment-target.js:29: strict mode: OK, now has error SyntaxError: invalid assignment left-hand side
+test262/test/language/statements/class/elements/syntax/valid/grammar-field-named-set-followed-by-generator-asi.js:40: OK, fixed error: SyntaxError: invalid property name
+test262/test/language/statements/class/elements/syntax/valid/grammar-field-named-set-followed-by-generator-asi.js:40: strict mode: OK, fixed error: SyntaxError: invalid property name
+test262/test/language/statements/class/elements/syntax/valid/grammar-field-named-get-followed-by-generator-asi.js:40: OK, fixed error: SyntaxError: invalid property name
+test262/test/language/statements/class/elements/syntax/valid/grammar-field-named-get-followed-by-generator-asi.js:40: strict mode: OK, fixed error: SyntaxError: invalid property name

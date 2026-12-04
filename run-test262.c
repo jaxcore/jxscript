@@ -886,13 +886,25 @@ static JSValue js_new_agent(JSContext *ctx)
     return agent;
 }
 
+/* Load the same optional locale packs a desktop or firmware host can supply. */
+static JSContext *new_test_context(JSRuntime *rt)
+{
+    JSContext *ctx = JS_NewContext(rt);
+    const char *locale_directory = getenv("JAXCORE_TEST_LOCALE_DIR");
+    if (ctx && locale_directory && JS_SetFormatLocaleDirectory(ctx, locale_directory) < 0) {
+        JS_FreeContext(ctx);
+        return NULL;
+    }
+    return ctx;
+}
+
 static JSValue js_createRealm(JSContext *ctx, JSValueConst this_val,
                               int argc, JSValueConst *argv)
 {
     JSContext *ctx1;
     JSValue ret;
 
-    ctx1 = JS_NewContext(JS_GetRuntime(ctx));
+    ctx1 = new_test_context(JS_GetRuntime(ctx));
     if (!ctx1)
         return JS_ThrowOutOfMemory(ctx);
     ret = add_helpers1(ctx1);
@@ -1724,7 +1736,7 @@ JSContext *JS_NewCustomContext(JSRuntime *rt)
     JSContext *ctx;
     JSValue obj;
 
-    ctx = JS_NewContext(rt);
+    ctx = new_test_context(rt);
     if (ctx && local) {
         js_init_module_std(ctx, "qjs:std");
         js_init_module_os(ctx, "qjs:os");
@@ -2005,7 +2017,7 @@ int run_test262_harness_test(ThreadLocalStorage *tls, const char *filename,
     }
     JS_SetDumpFlags(rt, JS_DUMP_LEAKS);
     JS_SetRuntimeOpaque(rt, tls);
-    ctx = JS_NewContext(rt);
+    ctx = new_test_context(rt);
     if (ctx == NULL) {
         JS_FreeRuntime(rt);
         fatal(1, "JS_NewContext failure");

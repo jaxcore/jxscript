@@ -1696,10 +1696,9 @@ void build_script_table(FILE *f)
     fprintf(f, "    UNICODE_SCRIPT_COUNT,\n");
     fprintf(f, "} UnicodeScriptEnum;\n\n");
 
-    i = 1;
     dump_name_table(f, "unicode_script_name_table",
-                    unicode_script_name + i, SCRIPT_COUNT - i,
-                    unicode_script_short_name + i);
+                    unicode_script_name, SCRIPT_COUNT,
+                    unicode_script_short_name);
 
     dbuf_init(dbuf);
     cw_count = 0;
@@ -1711,6 +1710,7 @@ void build_script_table(FILE *f)
         while (j <= CHARCODE_MAX && unicode_db[j].script == v)
             j++;
         n = j - i;
+        // The runtime supplies the final Unknown range implicitly.
         if (v == 0 && j == (CHARCODE_MAX + 1))
             break;
         //        printf("%05x %05x %d\n", i, n, v);
