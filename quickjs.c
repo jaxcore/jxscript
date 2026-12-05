@@ -75,6 +75,9 @@
 #if !defined(JAXCORE_DISABLE_ATOMICS) && !defined(JAXCORE_NRF54) && !defined(__TINYC__) && !defined(EMSCRIPTEN) && !defined(__wasi__) && !__STDC_NO_ATOMICS__ && !defined(__DJGPP)
 #include "quickjs-c-atomics.h"
 #define CONFIG_ATOMICS
+#ifdef JAXCORE_ENABLE_WAIT_ASYNC
+#define CONFIG_WAIT_ASYNC
+#endif
 #endif
 
 #ifndef __GNUC__
@@ -322,6 +325,10 @@ struct JSRuntime {
     JSHostPromiseRejectionTracker *host_promise_rejection_tracker;
     void *host_promise_rejection_tracker_opaque;
 
+#ifdef CONFIG_WAIT_ASYNC
+    size_t async_wait_count; /* modified only by the runtime owner */
+    struct list_head async_waiters, ready_waiters;
+#endif
     struct list_head job_list; /* list of JSJobEntry.link */
 
     bool module_normalize_has_attr;
@@ -2011,6 +2018,10 @@ JSRuntime *JS_NewRuntime2(const JSMallocFunctions *mf, void *opaque)
     init_list_head(&rt->string_list);
 #endif
     init_list_head(&rt->job_list);
+#ifdef CONFIG_WAIT_ASYNC
+    init_list_head(&rt->async_waiters);
+    init_list_head(&rt->ready_waiters);
+#endif
 
     if (JS_InitAtoms(rt)) {
         goto fail;
@@ -2192,14 +2203,37 @@ int JS_EnqueueJob(JSContext *ctx, JSJobFunc *job_func,
     return 0;
 }
 
+#ifdef CONFIG_WAIT_ASYNC
+static JSContext *async_wait_job(JSRuntime *rt, bool execute, int *status);
+static void free_async_waiters(JSRuntime *rt);
+#endif
+
+bool JS_HasAsyncWaiters(JSRuntime *rt)
+{
+#ifdef CONFIG_WAIT_ASYNC
+    return rt->async_wait_count != 0;
+#else
+    return false;
+#endif
+}
+
 bool JS_IsJobPending(JSRuntime *rt)
 {
+#ifdef CONFIG_WAIT_ASYNC
+    if (async_wait_job(rt, false, NULL))
+        return true;
+#endif
     return !list_empty(&rt->job_list);
 }
 
 JSContext *JS_GetPendingJobContext(JSRuntime *rt)
 {
-    if (JS_IsJobPending(rt)) {
+#ifdef CONFIG_WAIT_ASYNC
+    JSContext *ctx = async_wait_job(rt, false, NULL);
+    if (ctx)
+        return ctx;
+#endif
+    if (!list_empty(&rt->job_list)) {
         return list_entry(rt->job_list.next, JSJobEntry, link)->ctx;
     }
     return NULL;
@@ -2214,6 +2248,10 @@ int JS_ExecutePendingJob(JSRuntime *rt, JSContext **pctx)
     JSValue res;
     int i, ret;
 
+#ifdef CONFIG_WAIT_ASYNC
+    if ((*pctx = async_wait_job(rt, true, &ret)))
+        return ret;
+#endif
     if (list_empty(&rt->job_list)) {
         *pctx = NULL;
         return 0;
@@ -2331,6 +2369,9 @@ void JS_FreeRuntime(JSRuntime *rt)
     int i;
 
     rt->in_free = true;
+#ifdef CONFIG_WAIT_ASYNC
+    free_async_waiters(rt);
+#endif
     JS_FreeValueRT(rt, rt->current_exception);
 
     list_for_each_safe(el, el1, &rt->job_list) {
@@ -64104,6 +64145,9 @@ static JSValue js_atomics_isLockFree(JSContext *ctx,
 typedef struct JSAtomicsWaiter {
     struct list_head link;
     bool linked;
+#ifdef CONFIG_WAIT_ASYNC
+    bool async;
+#endif
     js_cond_t cond;
     int32_t *ptr;
 } JSAtomicsWaiter;
@@ -64112,6 +64156,92 @@ static js_once_t js_atomics_once = JS_ONCE_INIT;
 static js_mutex_t js_atomics_mutex;
 static struct list_head js_atomics_waiter_list =
     LIST_HEAD_INIT(js_atomics_waiter_list);
+
+#ifdef CONFIG_WAIT_ASYNC
+typedef struct {
+    JSAtomicsWaiter base;
+    struct list_head runtime_link;
+    JSContext *ctx;
+    JSValue view, resolve;
+    uint64_t deadline;
+    JSAtom result;
+} JSAsyncWaiter;
+
+/* The runtime owner creates and releases JS values. Other agents only move
+   records between lists under the waiter mutex. */
+static void ready_async_waiter(JSAsyncWaiter *w, JSAtom result)
+{
+    list_del(&w->base.link);
+    list_del(&w->runtime_link);
+    list_add_tail(&w->runtime_link, &w->ctx->rt->ready_waiters);
+    w->result = result;
+}
+
+static void release_async_waiter(JSAsyncWaiter *w)
+{
+    JSContext *ctx = w->ctx;
+    JS_FreeValue(ctx, w->view);
+    JS_FreeValue(ctx, w->resolve);
+    js_free(ctx, w);
+    JS_FreeContext(ctx);
+}
+
+static void free_async_waiters(JSRuntime *rt)
+{
+    while (rt->async_wait_count) {
+        rt->async_wait_count--;
+        JSAsyncWaiter *w;
+        js_mutex_lock(&js_atomics_mutex);
+        if (!list_empty(&rt->async_waiters)) {
+            w = list_entry(rt->async_waiters.next, JSAsyncWaiter, runtime_link);
+            list_del(&w->base.link);
+        } else {
+            w = list_entry(rt->ready_waiters.next, JSAsyncWaiter, runtime_link);
+        }
+        list_del(&w->runtime_link);
+        js_mutex_unlock(&js_atomics_mutex);
+        release_async_waiter(w);
+    }
+}
+
+static JSContext *async_wait_job(JSRuntime *rt, bool execute, int *status)
+{
+    struct list_head *el, *next;
+    JSAsyncWaiter *w;
+    JSContext *ctx;
+    JSValue val, res;
+    uint64_t now;
+    if (!rt->async_wait_count)
+        return NULL;
+    js_mutex_lock(&js_atomics_mutex);
+    now = js__hrtime_ns();
+    list_for_each_safe(el, next, &rt->async_waiters) {
+        w = list_entry(el, JSAsyncWaiter, runtime_link);
+        if (now >= w->deadline)
+            ready_async_waiter(w, JS_ATOM_timed_out);
+    }
+    if (list_empty(&rt->ready_waiters)) {
+        js_mutex_unlock(&js_atomics_mutex);
+        return NULL;
+    }
+    w = list_entry(rt->ready_waiters.next, JSAsyncWaiter, runtime_link);
+    ctx = w->ctx;
+    if (execute) {
+        list_del(&w->runtime_link);
+        rt->async_wait_count--;
+    }
+    js_mutex_unlock(&js_atomics_mutex);
+    if (execute) {
+        val = JS_AtomToString(ctx, w->result);
+        res = JS_Call(ctx, w->resolve, JS_UNDEFINED, 1, vc(&val));
+        *status = JS_IsException(res) ? -1 : 1;
+        JS_FreeValue(ctx, val);
+        JS_FreeValue(ctx, res);
+        release_async_waiter(w);
+    }
+    return ctx;
+}
+#endif
 
 // no-op: Atomics.pause() is not allowed to block or yield to another
 // thread, only to hint the CPU that it should back off for a bit;
@@ -64142,8 +64272,15 @@ static JSValue js_atomics_pause(JSContext *ctx, JSValueConst this_obj,
 
 static JSValue js_atomics_wait(JSContext *ctx,
                                JSValueConst this_obj,
-                               int argc, JSValueConst *argv)
+                               int argc, JSValueConst *argv
+#ifdef CONFIG_WAIT_ASYNC
+                               , int async
+#endif
+                               )
 {
+#ifndef CONFIG_WAIT_ASYNC
+    const int async = 0;
+#endif
     int64_t v;
     int32_t v32;
     void *ptr;
@@ -64179,7 +64316,7 @@ static JSValue js_atomics_wait(JSContext *ctx,
     } else {
         timeout = (int64_t)d;
     }
-    if (!ctx->rt->can_block) {
+    if (!async && !ctx->rt->can_block) {
         return JS_ThrowTypeError(ctx, "cannot block in this thread");
     }
 
@@ -64189,6 +64326,65 @@ static JSValue js_atomics_wait(JSContext *ctx,
     }
 
     ptr = p->u.array.u.uint8_ptr + ((uintptr_t)idx << size_log2);
+
+#ifdef CONFIG_WAIT_ASYNC
+    if (async) {
+        JSValue obj = JS_NewObject(ctx), promise, funcs[2];
+        JSAsyncWaiter *w;
+        bool equal, pending;
+        if (JS_IsException(obj))
+            return obj;
+        /* Reserve the two own properties before registering a waiter. */
+        if (JS_DefinePropertyValue(ctx, obj, JS_ATOM_async, JS_FALSE, JS_PROP_C_W_E) < 0 ||
+            JS_DefinePropertyValue(ctx, obj, JS_ATOM_value, JS_UNDEFINED, JS_PROP_C_W_E) < 0)
+            goto fail_async;
+        equal = size_log2 == 3 ? atomic_load((_Atomic int64_t *)ptr) == v
+                               : atomic_load((_Atomic int32_t *)ptr) == v;
+        if (equal && !(d <= 0)) {
+            w = js_mallocz(ctx, sizeof(*w));
+            if (!w)
+                goto fail_async;
+            promise = JS_NewPromiseCapability(ctx, funcs);
+            if (JS_IsException(promise)) {
+                js_free(ctx, w);
+                goto fail_async;
+            }
+            w->base.ptr = ptr;
+            w->base.async = true;
+            w->view = JS_DupValue(ctx, argv[0]);
+            w->ctx = JS_DupContext(ctx);
+            w->resolve = funcs[0];
+            JS_FreeValue(ctx, funcs[1]);
+            js_mutex_lock(&js_atomics_mutex);
+            /* Compare and enqueue under the same lock as notify. */
+            pending = size_log2 == 3 ? atomic_load((_Atomic int64_t *)ptr) == v
+                                     : atomic_load((_Atomic int32_t *)ptr) == v;
+            if (pending) {
+                uint64_t now = js__hrtime_ns();
+                double ns = d * 1e6;
+                w->deadline = ns < (double)(UINT64_MAX - now) ? now + (uint64_t)ns : UINT64_MAX;
+                list_add_tail(&w->base.link, &js_atomics_waiter_list);
+                list_add_tail(&w->runtime_link, &ctx->rt->async_waiters);
+                ctx->rt->async_wait_count++;
+            }
+            js_mutex_unlock(&js_atomics_mutex);
+            if (pending) {
+                JS_SetProperty(ctx, obj, JS_ATOM_async, JS_TRUE);
+                JS_SetProperty(ctx, obj, JS_ATOM_value, promise);
+                return obj;
+            }
+            release_async_waiter(w);
+            JS_FreeValue(ctx, promise);
+            equal = false;
+        }
+        JS_SetProperty(ctx, obj, JS_ATOM_value,
+                       JS_AtomToString(ctx, equal ? JS_ATOM_timed_out : JS_ATOM_not_equal));
+        return obj;
+    fail_async:
+        JS_FreeValue(ctx, obj);
+        return JS_EXCEPTION;
+    }
+#endif
 
     /* XXX: inefficient if large number of waiters, should hash on
        'ptr' value */
@@ -64204,6 +64400,9 @@ static JSValue js_atomics_wait(JSContext *ctx,
     }
 
     waiter = &waiter_s;
+#ifdef CONFIG_WAIT_ASYNC
+    waiter->async = false;
+#endif
     waiter->ptr = ptr;
     js_cond_init(&waiter->cond);
     waiter->linked = true;
@@ -64268,6 +64467,16 @@ static JSValue js_atomics_notify(JSContext *ctx,
         list_for_each_safe(el, el1, &js_atomics_waiter_list) {
             waiter = list_entry(el, JSAtomicsWaiter, link);
             if (waiter->ptr == ptr) {
+#ifdef CONFIG_WAIT_ASYNC
+                if (waiter->async) {
+                    JSAsyncWaiter *w = (JSAsyncWaiter *)waiter;
+                    bool expired = js__hrtime_ns() >= w->deadline;
+                    ready_async_waiter(w, expired ? JS_ATOM_timed_out : JS_ATOM_ok);
+                    if (!expired && ++n == count)
+                        break;
+                    continue;
+                }
+#endif
                 list_del(&waiter->link);
                 waiter->linked = false;
                 list_add_tail(&waiter->link, &waiter_list);
@@ -64298,7 +64507,12 @@ static const JSCFunctionListEntry js_atomics_funcs[] = {
     JS_CFUNC_DEF("store", 3, js_atomics_store),
     JS_CFUNC_DEF("isLockFree", 1, js_atomics_isLockFree),
     JS_CFUNC_DEF("pause", 0, js_atomics_pause),
+#ifdef CONFIG_WAIT_ASYNC
+    JS_CFUNC_MAGIC_DEF("wait", 4, js_atomics_wait, 0),
+    JS_CFUNC_MAGIC_DEF("waitAsync", 4, js_atomics_wait, 1),
+#else
     JS_CFUNC_DEF("wait", 4, js_atomics_wait),
+#endif
     JS_CFUNC_DEF("notify", 3, js_atomics_notify),
     JS_PROP_STRING_DEF("[Symbol.toStringTag]", "Atomics", JS_PROP_CONFIGURABLE),
 };

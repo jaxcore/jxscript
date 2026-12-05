@@ -962,11 +962,34 @@ static void get_uint8array(void)
     JS_FreeRuntime(rt);
 }
 
+/* Teardown must unlink both a notified waiter and an indefinite waiter,
+   even when the embedder never pumps another job. */
+static void async_waiter_teardown(void)
+{
+    JSRuntime *rt = JS_NewRuntime();
+    JSContext *ctx = JS_NewContext(rt);
+    JSValue enabled = eval(ctx, "typeof globalThis.Atomics?.waitAsync === 'function'");
+    if (JS_ToBool(ctx, enabled)) {
+        JS_SetCanBlock(rt, false);
+        JSValue result = eval(ctx, "const a = new Int32Array(new SharedArrayBuffer(4));"
+                                   "Atomics.waitAsync(a, 0, 0); Atomics.waitAsync(a, 0, 0);"
+                                   "Atomics.notify(a, 0, 1)");
+        assert(JS_VALUE_GET_INT(result) == 1);
+        assert(JS_HasAsyncWaiters(rt));
+        assert(JS_GetPendingJobContext(rt) == ctx);
+        JS_FreeValue(ctx, result);
+    }
+    JS_FreeValue(ctx, enabled);
+    JS_FreeContext(ctx);
+    JS_FreeRuntime(rt);
+}
+
 int main(void)
 {
     cfunctions();
     sync_call();
     async_call();
+    async_waiter_teardown();
     async_call_stack_overflow();
     raw_context_global_var();
     is_array();
