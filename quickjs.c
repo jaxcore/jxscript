@@ -72,7 +72,7 @@
 // atomic_store etc. are completely busted in recent versions of tcc;
 // somehow the compiler forgets to load |ptr| into %rdi when calling
 // the __atomic_*() helpers in its lib/stdatomic.c and lib/atomic.S
-#if !defined(JAXCORE_NRF54) && !defined(__TINYC__) && !defined(EMSCRIPTEN) && !defined(__wasi__) && !__STDC_NO_ATOMICS__ && !defined(__DJGPP)
+#if !defined(JAXCORE_DISABLE_ATOMICS) && !defined(JAXCORE_NRF54) && !defined(__TINYC__) && !defined(EMSCRIPTEN) && !defined(__wasi__) && !__STDC_NO_ATOMICS__ && !defined(__DJGPP)
 #include "quickjs-c-atomics.h"
 #define CONFIG_ATOMICS
 #endif
@@ -63825,6 +63825,7 @@ static JSObject *js_atomics_get_buf(JSContext *ctx,
     JSTypedArray *ta;
     JSArrayBuffer *abuf;
     uint64_t idx;
+    uint32_t length;
     bool err;
 
     if (JS_VALUE_GET_TAG(obj) != JS_TAG_OBJECT) {
@@ -63854,11 +63855,16 @@ fail:
             return NULL;
         }
     }
+    if (typed_array_is_oob(p)) {
+        JS_ThrowTypeErrorArrayBufferOOB(ctx);
+        return NULL;
+    }
+    /* ValidateAtomicAccess snapshots the length before coercing the index. */
+    length = p->u.array.count;
     if (JS_ToIndex(ctx, &idx, idx_val)) {
         return NULL;
     }
-    /* if the array buffer is detached, p->u.array.count = 0 */
-    if (idx >= p->u.array.count) {
+    if (idx >= length) {
         JS_ThrowRangeError(ctx, "out-of-bound access");
         return NULL;
     }
@@ -64044,6 +64050,7 @@ static JSValue js_atomics_store(JSContext *ctx,
         }
         /* check if an evil .valueOf has resized or detached the array */
         if (idx >= p->u.array.count) {
+            JS_FreeValue(ctx, ret);
             return JS_ThrowRangeError(ctx, "out-of-bound access");
         }
         ptr = p->u.array.u.uint8_ptr + ((uintptr_t)idx << size_log2);
@@ -64061,6 +64068,7 @@ static JSValue js_atomics_store(JSContext *ctx,
         }
         /* check if an evil .valueOf has resized or detached the array */
         if (idx >= p->u.array.count) {
+            JS_FreeValue(ctx, ret);
             return JS_ThrowRangeError(ctx, "out-of-bound access");
         }
         ptr = p->u.array.u.uint8_ptr + ((uintptr_t)idx << size_log2);
@@ -64246,13 +64254,13 @@ static JSValue js_atomics_notify(JSContext *ctx,
         }
     }
 
-    /* check if an evil .valueOf has resized or detached the array */
-    if (idx >= p->u.array.count) {
-        return JS_ThrowRangeError(ctx, "out-of-bound access");
-    }
+    /* Notify on an ordinary buffer returns zero after argument coercion,
+       even when coercion resized or detached that buffer. */
+    if (!abuf->shared)
+        return js_int32(0);
 
     n = 0;
-    if (abuf->shared && count > 0) {
+    if (count > 0) {
         ptr = p->u.array.u.uint8_ptr + ((uintptr_t)idx << size_log2);
 
         js_mutex_lock(&js_atomics_mutex);

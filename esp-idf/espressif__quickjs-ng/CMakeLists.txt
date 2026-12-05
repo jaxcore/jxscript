@@ -20,6 +20,11 @@ idf_component_register(
         vfs
 )
 
+option(JAXCORE_JS_ATOMICS "Include the ECMAScript Atomics object on supported targets" OFF)
+if(NOT JAXCORE_JS_ATOMICS)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE JAXCORE_DISABLE_ATOMICS)
+endif()
+
 target_compile_definitions(${COMPONENT_LIB} PRIVATE
     QUICKJS_NG_BUILD
     _GNU_SOURCE

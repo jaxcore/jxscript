@@ -1219,6 +1219,10 @@ void load_config(const char *filename, const char *ignore)
             namelist_add(&exclude_list, base_name, p);
             break;
         case SECTION_FEATURES:
+#ifdef JAXCORE_DISABLE_ATOMICS
+            if (str_equal(p, "Atomics") || !strncmp(p, "Atomics.", 8))
+                q = "skip";
+#endif
             if (!q || str_equal(q, "yes") || (!CC_IS_TCC && str_equal(q, "!tcc")))
                 str_append(&harness_features, " ", p);
             else
