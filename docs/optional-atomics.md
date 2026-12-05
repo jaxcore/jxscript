@@ -1,6 +1,6 @@
 # Optional JavaScript Atomics
 
-`JAXCORE_JS_ATOMICS` selects the whole JavaScript `Atomics` object at compile time. The engine CMake build defaults to ON on supported hosts. The ESP-IDF component defaults to OFF. Hosts that compile `quickjs.c` directly can define `JAXCORE_DISABLE_ATOMICS` to omit it. Existing platform restrictions still apply. Both configurations retain `SharedArrayBuffer`. Test feature availability with `typeof globalThis.Atomics`.
+`JAXCORE_JS_ATOMICS` selects the whole JavaScript `Atomics` object at compile time. Supported desktop and ESP-IDF builds, including S31, default to ON. For a smaller firmware image, configure with `-DJAXCORE_JS_ATOMICS=OFF`. Hosts that compile `quickjs.c` directly can define `JAXCORE_DISABLE_ATOMICS` to omit it. Existing platform restrictions still apply. Both configurations retain `SharedArrayBuffer`. Test feature availability with `typeof globalThis.Atomics`.
 
 ## Original S31 Atomics baseline
 
