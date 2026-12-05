@@ -6,7 +6,7 @@ The fork adds embedded build profiles, compact international formatting, a lazy 
 
 ## ECMAScript and Test262
 
-On the optional-Atomics branch, the full desktop profile passes 80,972 executions with Atomics enabled and 80,410 with it disabled. Enabling the object adds 5,088 bytes to the minimal S31 application image. [Configuration, firmware measurements and Test262 reports](docs/optional-atomics.md)
+On the optional-Atomics branch, the default portable profile includes Atomics and `waitAsync` and passes 81,174 Test262 executions. Enabling `-DJAXCORE_JS_UINT8ARRAY_BASE64=ON` adds six Uint8Array Base64 and hex methods and brings the total to 81,310. The codec flag defaults to OFF on desktop and ESP-IDF. [Atomics configuration](docs/optional-atomics.md) · [Uint8Array codec measurements and reproduction](docs/uint8array-codecs.md)
 
 On December 4, 2026, Jaxcore JS passed **80,422 of 80,422 executions** in its pinned portable core Test262 profile. The run skipped 6,033 files and excluded 4,943. It includes proper tail calls, fixes to assignment evaluation order, and the ES2025 RegExp additions for inline modifiers and duplicate named capture groups. The separate ECMA-402 survey measures [international formatting](#international-formatting). [Test262 profile, runner output and reproduction commands](compatibility/STATUS.md#core-ecmascript-test262-baseline)
 

@@ -63832,6 +63832,9 @@ JSValue JS_NewUint8ArrayCopy(JSContext *ctx, const uint8_t *buf, size_t len)
 }
 
 #include "jaxcore-buffer.inc"
+#ifdef JAXCORE_JS_UINT8ARRAY_BASE64
+#include "jaxcore-uint8array-codecs.inc"
+#endif
 
 int JS_GetTypedArrayType(JSValueConst obj)
 {
@@ -64613,6 +64616,14 @@ fail:
             JS_FreeValue(ctx, typed_array_base_func);
             return -1;
         }
+#ifdef JAXCORE_JS_UINT8ARRAY_BASE64
+        if (i == JS_CLASS_UINT8_ARRAY &&
+            (JS_SetPropertyFunctionList(ctx, obj, uint8_codec_static, countof(uint8_codec_static)) < 0 ||
+             JS_SetPropertyFunctionList(ctx, ctx->class_proto[i], uint8_codec_proto, countof(uint8_codec_proto)) < 0)) {
+            JS_FreeValue(ctx, obj);
+            goto fail;
+        }
+#endif
         JS_FreeValue(ctx, obj);
     }
     JS_FreeValue(ctx, typed_array_base_func);

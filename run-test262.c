@@ -1241,6 +1241,9 @@ void load_config(const char *filename, const char *ignore)
             namelist_add(&exclude_list, base_name, p);
             break;
         case SECTION_FEATURES:
+#ifndef JAXCORE_JS_UINT8ARRAY_BASE64
+            if (str_equal(p, "uint8array-base64")) q = "skip";
+#endif
 #ifndef JAXCORE_ENABLE_WAIT_ASYNC
             if (str_equal(p, "Atomics.waitAsync")) q = "skip";
 #endif

@@ -579,6 +579,26 @@ function test_eval()
     test_eval2();
 }
 
+function test_uint8_codecs() {
+    if (!Uint8Array.fromBase64) return;
+    const buf = new ArrayBuffer(2, { maxByteLength: 8 });
+    const view = new Uint8Array(buf);
+    const result = view.setFromBase64("AQID", {
+        get alphabet() { buf.resize(3); }
+    });
+    assert(result.written, 3);
+    assert(view.toHex(), "010203");
+    assert(view.toBase64({ get omitPadding() { buf.resize(1); return true; } }), "AQ");
+    buf.resize(0);
+    assert(view.setFromHex("ab").written, 0);
+    assert(view.toHex(), "");
+
+    const immutable = new Uint8Array(new ArrayBuffer(1).transferToImmutable());
+    assertThrows(TypeError, () => immutable.setFromHex("ff"));
+    assertThrows(TypeError, () => immutable.setFromBase64("/w=="));
+    assert(immutable.toHex(), "00");
+}
+
 function test_typed_array()
 {
     var buffer, a, i, str, b;
@@ -1302,6 +1322,7 @@ test_math();
 test_number();
 test_eval();
 test_typed_array();
+test_uint8_codecs();
 test_json();
 test_date();
 test_regexp();
