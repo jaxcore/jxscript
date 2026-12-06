@@ -1,8 +1,8 @@
 # Optional explicit resource management
 
-Set `-DJAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT=ON` for `using`, `await using`, `Symbol.dispose`, `Symbol.asyncDispose`, iterator disposal, `DisposableStack`, `AsyncDisposableStack` and `SuppressedError`. Fresh desktop and ESP-IDF CMake builds default to OFF. The Uint8Array codec and Atomics flags are independent and default to ON on these targets.
+Set `-DJAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT=ON` for `using`, `await using`, `Symbol.dispose`, `Symbol.asyncDispose`, iterator disposal, `DisposableStack`, `AsyncDisposableStack` and `SuppressedError`. Fresh desktop and ESP-IDF CMake builds default to ON. Set `-DJAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT=OFF` to omit the feature. The Uint8Array codec and Atomics flags are independent and default to ON on these targets.
 
-The port adapts the [QuickJS-NG implementation](https://github.com/quickjs-ng/quickjs/commit/440883bda568394be2c3313ab91b7b38c36288aa) and upstream fixes `d0c2272`, `05b2db9` and `010d0fb`. Enabled builds accept existing Jaxcore bytecode, including the bundled Buffer and iterator implementations. They emit version 29 for serialized bytecode. Use a compiler with the feature disabled when producing bytecode for a default-off runtime.
+The port adapts the [QuickJS-NG implementation](https://github.com/quickjs-ng/quickjs/commit/440883bda568394be2c3313ab91b7b38c36288aa) and upstream fixes `d0c2272`, `05b2db9` and `010d0fb`. Enabled builds accept existing Jaxcore bytecode, including the bundled Buffer and iterator implementations. They emit version 29 for serialized bytecode. Use a compiler with the feature disabled when producing bytecode for a runtime built with the feature disabled.
 
 ## Desktop Test262
 
@@ -11,8 +11,8 @@ The arm64 macOS runs used Test262 revision `a6f387de323eb9ae56448bdb71c5d315df63
 | Run | Passed executions | Failed | Skipped files | Excluded files |
 | --- | ---: | ---: | ---: | ---: |
 | [Focused, ON](../compatibility/reports/test262-erm-focused.txt) | 836 | 0 | 0 | 0 |
-| [Full portable, default OFF](../compatibility/reports/test262-erm-off.txt) | 81,310 | 0 | 5,589 | 4,943 |
-| [Full portable, ON](../compatibility/reports/test262-erm-on.txt) | 82,146 | 0 | 5,165 | 4,943 |
+| [Full portable, OFF](../compatibility/reports/test262-erm-off.txt) | 81,310 | 0 | 5,589 | 4,943 |
+| [Full portable, default ON](../compatibility/reports/test262-erm-on.txt) | 82,146 | 0 | 5,165 | 4,943 |
 
 The focused run covers all 424 portable files tagged `explicit-resource-management`. It runs each applicable strict and non-strict variant. The disabled build skips all 424. The full runs retain the portable profile's existing Intl and staging exclusions.
 
@@ -34,7 +34,7 @@ build/erm/run-test262 -m -c test262.conf -a
 
 Both builds used the same source, build directory, ESP-IDF 6.1.1 toolchain and generated SDK configuration. All 555 compiler commands matched after accounting for the single feature definition. Atomics, waitAsync and the Uint8Array codecs were enabled in both.
 
-| Measure (bytes) | Default OFF | ON | Change |
+| Measure (bytes) | OFF | Default ON | Change |
 | --- | ---: | ---: | ---: |
 | Application firmware (.bin) | 845,248 | 855,056 | +9,808 |
 | Linked image before padding | 844,898 | 854,706 | +9,808 |
