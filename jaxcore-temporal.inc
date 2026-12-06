@@ -535,6 +535,21 @@ static JSValue js_instant_string(JSContext *ctx, JSValueConst self,
     return JS_NewString(ctx, text);
 }
 
+#if JX_INTL_LEVEL
+static JSValue js_temporal_locale_string(JSContext *ctx, JSValueConst receiver,
+                                          int argc, JSValueConst *argv, int type)
+{
+    if (JS_GetClassID(receiver) != type)
+        return JS_ThrowTypeError(ctx, "incompatible Temporal receiver");
+    JSValueConst args[] = {receiver, argc > 0 ? argv[0] : JS_UNDEFINED,
+                            argc > 1 ? argv[1] : JS_UNDEFINED, js_int32(4)};
+    return js_call_number_formatter(ctx, countof(args), args);
+}
+#define TEMPORAL_LOCALE(type) JS_CFUNC_MAGIC_DEF("toLocaleString", 0, js_temporal_locale_string, type),
+#else
+#define TEMPORAL_LOCALE(type)
+#endif
+
 #include "jaxcore-temporal-duration.inc"
 #include "jaxcore-temporal-plain.inc"
 #include "jaxcore-temporal-zoned.inc"
@@ -547,6 +562,7 @@ static const JSCFunctionListEntry instant_static[] = {
 };
 
 static const JSCFunctionListEntry instant_proto[] = {
+    TEMPORAL_LOCALE(JS_CLASS_TEMPORAL_INSTANT)
     JS_CGETSET_MAGIC_DEF("epochMilliseconds", js_instant_epoch, NULL, 0),
     JS_CGETSET_MAGIC_DEF("epochNanoseconds", js_instant_epoch, NULL, 1),
     JS_CFUNC_MAGIC_DEF("add", 1, js_instant_arithmetic, 0),
@@ -593,3 +609,95 @@ static int js_add_temporal(JSContext *ctx)
     return JS_DefinePropertyValueStr(ctx, ctx->global_obj, "Temporal", ns,
                                      JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE) < 0 ? -1 : 0;
 }
+
+#if JX_INTL_LEVEL
+#ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
+#include "jaxcore-temporal-calendar-labels.inc"
+#endif
+static JSValue js_temporal_calendar_ids(JSContext *ctx)
+{
+    JSValue array = JS_NewArray(ctx);
+    if (JS_IsException(array))
+        return array;
+    for (int i = 0; i < countof(calendar_ids); i++) {
+        if (JS_DefinePropertyValueUint32(ctx, array, i, JS_NewString(ctx, calendar_ids[i]), JS_PROP_C_W_E) < 0) {
+            JS_FreeValue(ctx, array);
+            return JS_EXCEPTION;
+        }
+    }
+    return array;
+}
+
+static JSValue js_temporal_intl(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)
+{
+    if (argc == 0)
+        return js_temporal_calendar_ids(ctx);
+#ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
+    if (argc == 4) {
+        size_t len;
+        const char *id = JS_ToCStringLen(ctx, &len, argv[0]);
+        if (!id)
+            return JS_EXCEPTION;
+        int cal = calendar_lookup(id, len);
+        JS_FreeCString(ctx, id);
+        int32_t month, width;
+        if (JS_ToInt32(ctx, &month, argv[1]) || JS_ToInt32(ctx, &width, argv[3]))
+            return JS_EXCEPTION;
+        if (cal < CAL_ISLAMIC_CIVIL || month < 0 || month >= calendar_month_count(cal))
+            return JS_ThrowRangeError(ctx, "invalid localized calendar month");
+        int family = calendar_islamic(cal) ? 0 : cal == CAL_COPTIC ? 1 : 2;
+        return JS_NewString(ctx, calendar_month_labels[family][JS_ToBool(ctx, argv[2])]
+                             [width == 3 ? 1 : width == 5 ? 2 : 0][month]);
+    }
+#endif
+    if (argc > 1) {
+        /* Numeric Gregorian epoch day -> calendar projection for DateTimeFormat. */
+        int64_t day;
+        int32_t cal;
+        if (JS_ToInt64(ctx, &day, argv[0]) || JS_ToInt32(ctx, &cal, argv[1]))
+            return JS_EXCEPTION;
+        if (day < -100001000 || day > 100001000 || (unsigned)cal >= CAL_COUNT)
+            return JS_ThrowRangeError(ctx, "invalid calendar formatting date");
+        ISOPlain p = iso_from_day(day, 0);
+        p.calendar = cal;
+        CalendarFields fields = calendar_project(p);
+        JSValue values[] = {js_int32(fields.year), js_int32(fields.month),
+                            js_int32(fields.day), fields.era ? js_int32(fields.era_year) : JS_UNDEFINED,
+                            fields.era ? JS_NewString(ctx, fields.era) : JS_UNDEFINED};
+        if (JS_IsException(values[4]))
+            return JS_EXCEPTION;
+        return JS_NewArrayFrom(ctx, countof(values), values);
+    }
+    int type;
+    double ms;
+    const char *calendar = NULL;
+    const char *zone = NULL;
+    char zone_buffer[12];
+    ISOPlain *plain = plain_opaque(argv[0], &type);
+    TemporalZoned *zoned = JS_GetOpaque(argv[0], JS_CLASS_TEMPORAL_ZONED);
+    JSTemporalInstant *instant = JS_GetOpaque(argv[0], JS_CLASS_TEMPORAL_INSTANT);
+    if (plain) {
+        calendar = calendar_ids[plain->calendar];
+        ms = iso_day(plain) * 86400000 + plain->time / 1000000;
+    } else if (zoned) {
+        type = P_COUNT + 1;
+        ms = zoned->instant.seconds * 1000 + zoned->instant.nanos / 1000000;
+        calendar = calendar_ids[zoned->calendar];
+        zone = temporal_zone_id(&zoned->zone, zone_buffer);
+    } else if (instant) {
+        type = P_COUNT;
+        ms = instant->seconds * 1000 + instant->nanos / 1000000;
+    } else {
+        return JS_UNDEFINED;
+    }
+    JSValue values[] = {js_int32(type), js_float64(ms),
+                        calendar ? JS_NewString(ctx, calendar) : JS_UNDEFINED,
+                        zone ? JS_NewString(ctx, zone) : JS_UNDEFINED};
+    if (JS_IsException(values[2]) || JS_IsException(values[3])) {
+        JS_FreeValue(ctx, values[2]);
+        JS_FreeValue(ctx, values[3]);
+        return JS_EXCEPTION;
+    }
+    return JS_NewArrayFrom(ctx, countof(values), values);
+}
+#endif

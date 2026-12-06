@@ -528,11 +528,13 @@ static JSValue js_instant_difference(JSContext *ctx, JSValueConst self, int argc
 typedef struct {
     int year, month, day;
     int64_t time; /* nanoseconds since midnight */
+    int calendar;
 } ISOPlain;
 
 typedef struct {
     JSTemporalInstant instant;
     TemporalZone zone;
+    int calendar;
 } TemporalZoned;
 
 typedef struct {
@@ -866,6 +868,7 @@ static const JSCFunctionListEntry duration_proto[] = {
     JS_CFUNC_DEF("total", 1, js_duration_total),
     JS_CFUNC_MAGIC_DEF("toString", 0, js_duration_string, 0),
     JS_CFUNC_MAGIC_DEF("toJSON", 0, js_duration_string, 1),
+    JS_CFUNC_MAGIC_DEF("toLocaleString", 0, js_duration_string, 1),
     JS_CFUNC_DEF("valueOf", 0, js_instant_value_of),
     JS_PROP_STRING_DEF("[Symbol.toStringTag]", "Temporal.Duration", JS_PROP_CONFIGURABLE),
 };

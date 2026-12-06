@@ -79,6 +79,14 @@ date-codegen: $(QJSC)
 	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-mac.js
 	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-mac.h $(BUILD_DIR)/date-format-mac.js
 
+temporal-intl-codegen: $(QJSC)
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL intl/date-format.js -o $(BUILD_DIR)/date-format-temporal.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-temporal.h $(BUILD_DIR)/date-format-temporal.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-temporal-mac.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-temporal-mac.h $(BUILD_DIR)/date-format-temporal-mac.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL intl/number-format.js -o $(BUILD_DIR)/number-format-temporal.js
+	$(QJSC) -C -ss -N qjsc_number_format -o intl/number-format-temporal.h $(BUILD_DIR)/number-format-temporal.js
+
 codegen: $(QJSC) date-codegen
 	$(QJSC) -ss -o gen/repl.c -m repl.js
 	$(QJSC) -ss -o gen/standalone.c -m standalone.js
@@ -88,7 +96,8 @@ codegen: $(QJSC) date-codegen
 	$(QJSC) -e -o gen/test_fib.c -m examples/test_fib.js
 	$(QJSC) -C -ss -o builtin-array-fromasync.h builtin-array-fromasync.js
 	$(QJSC) -C -ss -N qjsc_collator -o intl/collator.h intl/collator.js
-	$(QJSC) -C -ss -N qjsc_number_format -o intl/number-format.h intl/number-format.js
+	$(CC) -E -P -x assembler-with-cpp intl/number-format.js -o $(BUILD_DIR)/number-format.js
+	$(QJSC) -C -ss -N qjsc_number_format -o intl/number-format.h $(BUILD_DIR)/number-format.js
 	$(QJSC) -C -ss -o builtin-jaxcore-buffer.h builtin-jaxcore-buffer.js
 	$(QJSC) -C -ss -o builtin-iterator-zip.h builtin-iterator-zip.js
 	$(QJSC) -C -ss -o builtin-iterator-zip-keyed.h builtin-iterator-zip-keyed.js
@@ -167,4 +176,4 @@ unicode_gen: $(BUILD_DIR)
 libunicode-table.h: unicode_gen
 	$(BUILD_DIR)/unicode_gen unicode $@
 
-.PHONY: all amalgam ctest cxxtest debug fuzz jscheck install clean codegen distclean stats test test262 test262-intl test262-update test262-check microbench unicode_gen $(QJS) $(QJSC)
+.PHONY: all amalgam ctest cxxtest debug fuzz jscheck install clean codegen distclean stats test test262 test262-intl temporal-intl-codegen test262-update test262-check microbench unicode_gen $(QJS) $(QJSC)

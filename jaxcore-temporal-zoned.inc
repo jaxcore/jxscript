@@ -195,7 +195,9 @@ static ISOPlain zoned_local(const TemporalZoned *z)
 {
     int64_t seconds = z->instant.seconds + temporal_zone_offset(&z->zone, z->instant.seconds);
     int64_t day = floor_div_int64(seconds, 86400);
-    return iso_from_day(day, (seconds - day * 86400) * INSTANT_NS_PER_SECOND + z->instant.nanos);
+    ISOPlain local = iso_from_day(day, (seconds - day * 86400) * INSTANT_NS_PER_SECOND + z->instant.nanos);
+    local.calendar = z->calendar;
+    return local;
 }
 
 static JSTemporalInstant zoned_from_wall(const ISOPlain *p, int offset_seconds)
@@ -416,7 +418,7 @@ static int zoned_read(JSContext *ctx, JSValueConst value, JSValueConst opts, Tem
         ZonedSuffix parts;
         bool valid = strlen(text) == len && zoned_suffix(text, &parts) && parts.zone &&
                      temporal_zone_parse_id(parts.zone, parts.zone_length, &z->zone) &&
-                     iso_annotations(parts.annotations, false);
+                     iso_annotations(parts.annotations, false, &z->calendar);
         if (valid) {
             zulu = parts.zulu;
             has_offset = parts.offset != NULL;
@@ -432,6 +434,7 @@ static int zoned_read(JSContext *ctx, JSValueConst value, JSValueConst opts, Tem
                 if (valid) {
                     int64_t day = floor_div_int64(x.seconds, 86400);
                     local = iso_from_day(day, (x.seconds - day * 86400) * INSTANT_NS_PER_SECOND + x.nanos);
+                    local.calendar = z->calendar;
                 }
             } else {
                 valid = iso_parse_plain(text, P_DATETIME, &local);
@@ -480,6 +483,7 @@ static int zoned_read(JSContext *ctx, JSValueConst value, JSValueConst opts, Tem
     } else if (iso_overflow(ctx, opts) < 0) {
         return -1;
     }
+    z->calendar = local.calendar;
     return zoned_apply_offset(ctx, z, &local, zulu, has_offset, offset, policy, disambiguation, match_minute);
 }
 
@@ -498,18 +502,9 @@ static JSValue js_zoned_constructor(JSContext *ctx, JSValueConst target, int arg
     if (instant_read_ns(ctx, argv[0], &z.instant) ||
         temporal_zone_read(ctx, argv[1], false, &z.zone))
         return JS_EXCEPTION;
-    if (argc > 2 && !JS_IsUndefined(argv[2])) {
-        if (!JS_IsString(argv[2]))
-            return JS_ThrowTypeError(ctx, "expected a calendar identifier");
-        size_t length;
-        const char *id = JS_ToCStringLen(ctx, &length, argv[2]);
-        if (!id)
-            return JS_EXCEPTION;
-        bool valid = iso_id(id, length);
-        JS_FreeCString(ctx, id);
-        if (!valid)
-            return JS_ThrowRangeError(ctx, "only the ISO 8601 calendar is available");
-    }
+    z.calendar = CAL_ISO;
+    if (argc > 2 && temporal_calendar_read(ctx, argv[2], true, &z.calendar))
+        return JS_EXCEPTION;
     return zoned_new(ctx, target, &z);
 }
 
@@ -535,7 +530,7 @@ static JSValue js_zoned_equals(JSContext *ctx, JSValueConst self, int argc, JSVa
     if (!a || zoned_read(ctx, argv[0], JS_UNDEFINED, &b))
         return JS_EXCEPTION;
     return js_bool(!instant_compare(a->instant, b.instant) &&
-                   temporal_zone_equals(&a->zone, &b.zone));
+                   temporal_zone_equals(&a->zone, &b.zone) && a->calendar == b.calendar);
 }
 
 static JSValue js_instant_to_zoned(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)
@@ -585,6 +580,7 @@ static JSValue js_plain_to_zoned(JSContext *ctx, JSValueConst self, int argc,
     JS_FreeValue(ctx, zone);
     if (result < 0)
         return JS_EXCEPTION;
+    z.calendar = local.calendar;
     int disambiguation = 0;
     if (type == P_DATETIME && argc > 1 && !JS_IsUndefined(argv[1])) {
         if (!JS_IsObject(argv[1]))
@@ -664,7 +660,7 @@ static JSValue js_zoned_with(JSContext *ctx, JSValueConst self, int argc,
     } else if (operation == 2) {
         if (JS_IsUndefined(argv[0]))
             return JS_ThrowTypeError(ctx, "calendar is required");
-        if (iso_calendar(ctx, argv[0]))
+        if (temporal_calendar_read(ctx, argv[0], false, &z.calendar))
             return JS_EXCEPTION;
     } else {
         ISOPlain local = zoned_local(data), clock;
@@ -776,7 +772,7 @@ static int zoned_anchor(JSContext *ctx, const TemporalZoned *a, ISOPlain local, 
                          int64_t count, JSTemporalInstant *instant)
 {
     if (unit <= DUR_MONTH) {
-        if (iso_add_months(ctx, &local, count * (unit == DUR_YEAR ? 12 : 1), false))
+        if (iso_add_months(ctx, &local, count * (unit == DUR_YEAR ? calendar_month_count(local.calendar) : 1), false))
             return -1;
     } else {
         int64_t day = iso_day(&local) + count * (unit == DUR_WEEK ? 7 : 1);
@@ -784,7 +780,9 @@ static int zoned_anchor(JSContext *ctx, const TemporalZoned *a, ISOPlain local, 
             JS_ThrowRangeError(ctx, "calendar anchor outside supported range");
             return -1;
         }
+        int cal = local.calendar;
         local = iso_from_day(day, local.time);
+        local.calendar = cal;
     }
     if (!count) {
         *instant = a->instant;
@@ -796,10 +794,13 @@ static int zoned_anchor(JSContext *ctx, const TemporalZoned *a, ISOPlain local, 
 static int zoned_count(JSContext *ctx, const TemporalZoned *a, JSTemporalInstant b,
                         int unit, int increment, int64_t *count, JSTemporalInstant *near)
 {
-    TemporalZoned end = {.instant = b, .zone = a->zone};
+    TemporalZoned end = {.instant = b, .zone = a->zone, .calendar = a->calendar};
     ISOPlain x = zoned_local(a), y = zoned_local(&end);
     if (unit <= DUR_MONTH) {
-        *count = ((int64_t)(y.year - x.year) * 12 + y.month - x.month) / (unit == DUR_YEAR ? 12 : 1);
+        CalendarFields first = calendar_project(x), last = calendar_project(y);
+        int months = calendar_month_count(x.calendar);
+        *count = ((int64_t)(last.year - first.year) * months + last.month - first.month) /
+                 (unit == DUR_YEAR ? months : 1);
     } else {
         *count = (iso_day(&y) - iso_day(&x)) / (unit == DUR_WEEK ? 7 : 1);
     }
@@ -850,8 +851,9 @@ static JSValue zoned_calendar_difference(JSContext *ctx, const TemporalZoned *a,
         }
         JSTemporalDuration d = {0};
         if (smallest == DUR_MONTH && largest == DUR_YEAR) {
-            d.field[DUR_YEAR] = count / 12;
-            count %= 12;
+            int months = calendar_month_count(a->calendar);
+            d.field[DUR_YEAR] = count / months;
+            count %= months;
         } else if (smallest == DUR_DAY && largest == DUR_WEEK) {
             d.field[DUR_WEEK] = count / 7;
             count %= 7;
@@ -876,7 +878,7 @@ static JSValue zoned_calendar_difference(JSContext *ctx, const TemporalZoned *a,
         d->field[DUR_DAY] = days;
         return duration;
     }
-    TemporalZoned end = {.instant = b, .zone = a->zone};
+    TemporalZoned end = {.instant = b, .zone = a->zone, .calendar = a->calendar};
     ISOPlain x = zoned_local(a), y = zoned_local(&end);
     return iso_difference(ctx, &x, &y, largest, smallest, increment, mode);
 }
@@ -921,6 +923,8 @@ static JSValue js_zoned_difference(JSContext *ctx, JSValueConst self, int argc,
     } else if (increment != 1 && largest != smallest) {
         return JS_ThrowRangeError(ctx, "calendar increments require matching units");
     }
+    if (data->calendar != other.calendar)
+        return JS_ThrowRangeError(ctx, "dates use different calendars");
     if (largest < DUR_HOUR) {
         if (!temporal_zone_equals(&a->zone, &b->zone))
             return JS_ThrowRangeError(ctx, "calendar differences require the same time zone");
@@ -999,7 +1003,7 @@ static JSValue js_zoned_transition(JSContext *ctx, JSValueConst self, int argc, 
     int64_t transition;
     if (!temporal_zone_transition(&data->zone, data->instant, direction == 1, &transition))
         return JS_NULL;
-    TemporalZoned z = {.instant = {transition, 0}, .zone = data->zone};
+    TemporalZoned z = {.instant = {transition, 0}, .zone = data->zone, .calendar = data->calendar};
     return zoned_new(ctx, JS_UNDEFINED, &z);
 }
 
@@ -1021,6 +1025,7 @@ static const JSCFunctionListEntry zoned_static[] = {
     JS_CFUNC_DEF("compare", 2, js_zoned_compare),
 };
 static const JSCFunctionListEntry zoned_proto[] = {
+    TEMPORAL_LOCALE(JS_CLASS_TEMPORAL_ZONED)
     ZGET("epochMilliseconds", Z_EPOCH_MS), ZGET("epochNanoseconds", Z_EPOCH_NS),
     ZGET("calendarId", F_CALENDAR), ZGET("timeZoneId", Z_ZONE),
     ZGET("offset", Z_OFFSET), ZGET("offsetNanoseconds", Z_OFFSET_NS), ZGET("hoursInDay", Z_HOURS_IN_DAY),

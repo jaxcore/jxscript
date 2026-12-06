@@ -1,6 +1,6 @@
 # Experimental Temporal.Instant
 
-`JAXCORE_JS_TEMPORAL` defaults to OFF in desktop CMake and ESP-IDF builds. Turn it ON to expose the experimental Temporal profile. Milestone 1 covers the constructor, epoch factories and getters, ISO timestamp parsing, comparison, equality, UTC and fixed-offset formatting, and JSON serialization. The engine stores seconds and a nonnegative nanosecond remainder and uses BigInt at the JavaScript boundary.
+`JAXCORE_JS_TEMPORAL` defaults to OFF in standalone engine CMake and ESP-IDF builds. Turn it ON to expose the experimental Temporal profile. Browse and jxnode select desktop defaults when built against this engine branch, as described in milestone 6. Milestone 1 covers the constructor, epoch factories and getters, ISO timestamp parsing, comparison, equality, UTC and fixed-offset formatting, and JSON serialization. The engine stores seconds and a nonnegative nanosecond remainder and uses BigInt at the JavaScript boundary.
 
 Milestone 1 covers precise timestamps. Milestone 2 adds Duration and instant arithmetic below. The portable runner skips the full Temporal feature tag in both builds.
 
@@ -159,3 +159,51 @@ Run `build/temporal/qjs tests/temporal-named-zones.js` after building the `qjs_e
 | Static DIRAM | 61,702 B | 61,702 B | 61,702 B | 0 B |
 
 The S31 increase comes from shared Temporal logic. The macOS provider was excluded from compilation. The matched ESP-IDF builds used identical SDK settings and 555 matching compiler commands after accounting for the Temporal flag. S31 validation measured cross-compiled images. Runtime memory and on-device execution remain unmeasured.
+
+## Milestone 6. Calendars and Intl
+
+The first batch adds `gregory`, `buddhist`, and `roc` alongside `iso8601`. It connects Temporal to `Intl.DateTimeFormat` formatting, parts, and ranges, and adds calendar-aware `toLocaleString` for Instant, the Plain types, and ZonedDateTime. ZonedDateTime formats in its own zone through `toLocaleString`. `Intl.supportedValuesOf("calendar")` reflects the compiled calendar set.
+
+The second batch adds `islamic-civil`, `islamic-tbla`, `coptic`, `ethiopic`, and `ethioaa`. It includes calendar field projection, month and year arithmetic, and compact English and French month labels. Set `JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS=OFF` to build the first batch alone. This option defaults to ON when the master feature is enabled. The engine still has gaps in calendar resolution and arithmetic edge cases. Hebrew, Chinese, Dangi, Japanese, Persian, Indian, and observational Islamic calendars are outstanding. Duration locale formatting currently falls back to ISO duration text. `Intl.DurationFormat` is outstanding.
+
+### Desktop builds
+
+Browse's JXQuickDraw renderer and jxnode enable Temporal by default when built against a checkout containing the feature. Use `-DQUICKJS_SOURCE=/absolute/path/to/jaxcore-js-optional-atomics` when configuring `jaxcore-browse/macos`, or `-DQJSNAPI_QUICKJS_DIR=/absolute/path/to/jaxcore-js-optional-atomics` when configuring jxnode. `-DJAXCORE_JS_TEMPORAL=OFF` overrides either desktop default. Browse's WKWebView uses the system WebKit engine. Control OS on S31 keeps Temporal OFF by default.
+
+### Test262 and Intl results
+
+Both enabled batches passed 4,471 focused Temporal files, with 91 failures and 10 skips. The ten skipped files also require `Intl.Era-monthcode`. The matching portable runs with Temporal OFF and with each enabled batch passed 82,146 executions with zero failures, 5,165 skips and 4,943 exclusions. The full portable profile still gates Temporal.
+
+| Focused Test262 directory | Files passed | Files failed | Files skipped |
+| --- | ---: | ---: | ---: |
+| Instant | 465 | 0 | 0 |
+| Duration | 521 | 12 | 0 |
+| PlainDate | 633 | 9 | 4 |
+| PlainTime | 487 | 6 | 0 |
+| PlainDateTime | 754 | 10 | 3 |
+| PlainYearMonth | 487 | 18 | 0 |
+| PlainMonthDay | 190 | 9 | 0 |
+| ZonedDateTime | 868 | 27 | 3 |
+| Now | 66 | 0 | 0 |
+
+| Intl survey with Temporal cases selected | Passed | Failed |
+| --- | ---: | ---: |
+| Milestone 5 | 597 | 66 |
+| Era calendars and Intl | 648 | 15 |
+| Arithmetic calendars | 649 | 14 |
+
+The standard Intl survey selection on milestone 5 passed 588 of 598 cases and skipped the 65 Temporal cases. The comparable 663-case selection above enables that tag on all three builds. Remaining failures include Chinese and Dangi calendar parts, era formatting, and Arabic-Indic numerals. The same Test262 revision and Browse locale packs were used across the survey. [Test262 diagnostics and measurements](../compatibility/reports/test262-temporal-m6.txt)
+
+The separate Test262 `intl402/Temporal` directory exercises non-ISO calendars directly. It passed 562 of 2,001 executions after the first batch and 819 of 2,001 after the second, with three additional skips in each run. Unsupported calendars and gaps in the implemented calendars both contribute to the remaining failures.
+
+Use the existing focused Test262 command for all nine directories above. Run the Intl selection with `TZ=UTC JAXCORE_TEST_LOCALE_DIR=/path/to/browse/locales build/temporal/run-test262 -t 1 -c test262-intl.conf -c "$focus"`. Append `-d test262/test/intl402/Temporal` for the separate calendar run. Run `build/temporal/qjs tests/temporal-calendars.js` against each batch to check calendar projection, month arithmetic, era rollover, and formatter dispatch.
+
+### Control OS minimal on ESP32-S31
+
+| Measurement | Temporal OFF | Era calendars and Intl | Arithmetic calendars |
+| --- | ---: | ---: | ---: |
+| Application `.bin` | 855,088 B | 905,344 B | 909,200 B |
+| Linked image before padding | 854,738 B | 904,998 B | 908,858 B |
+| Static DIRAM | 61,702 B | 61,702 B | 61,702 B |
+
+The first batch adds 6,752 B to the milestone 5 application image of 898,592 B. The second adds another 3,856 B. The fully enabled image is 54,112 B larger than the matched OFF build. The current OFF image is 32 B larger than the historical milestone 5 OFF image. All three milestone 6 builds used byte-identical SDK settings and 555 compiler commands that match after accounting for the two flags. Reproduce with the S31 commands above, using an ON build with `-D JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS=OFF` for the first batch and ON for the second. S31 verification covered cross-compilation and image size.

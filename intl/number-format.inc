@@ -1,5 +1,10 @@
 /* Private bridge used by the lazy Intl factory. */
+#ifdef JAXCORE_JS_TEMPORAL
+#include "number-format-temporal.h"
+static JSValue js_temporal_calendar_ids(JSContext *ctx);
+#else
 #include "number-format.h"
+#endif
 #include "date-format.inc"
 
 static JSValue js_currency_field(JSContext *ctx, const JSFormatLocale *locale,
@@ -275,6 +280,10 @@ static JSValue js_intl_enumeration_data(JSContext *ctx, JSValueConst self,
 #endif
     if (key == 2)
         return JS_NewArray(ctx);
+#ifdef JAXCORE_JS_TEMPORAL
+    if (key == 3)
+        return js_temporal_calendar_ids(ctx);
+#endif
     if (key == 0)
         return js_intl_currency_codes(ctx);
     return JS_NewString(ctx, JS_FormatLocaleField(&format_locales[0], JS_LOCALE_unitNames));

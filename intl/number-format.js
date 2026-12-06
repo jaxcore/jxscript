@@ -763,7 +763,12 @@
     const {supportedValuesOf} = {
         supportedValuesOf(key) {
             switch (`${key}`) {
-            case "calendar": return ["gregory", "iso8601"];
+            case "calendar":
+#ifdef JX_INTL_TEMPORAL
+                return enumerationData(3).sort();
+#else
+                return ["gregory", "iso8601"];
+#endif
             case "collation": return ["eor", "phonebk"];
             case "currency": return enumerationData(0);
             case "numberingSystem": return Object.keys(digitSets).sort();

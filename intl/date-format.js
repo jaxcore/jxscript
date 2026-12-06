@@ -4,6 +4,12 @@
 #ifdef JX_INTL_MAC_ZONES
     const regionalZone = arguments[8];
 #endif
+#ifdef JX_INTL_TEMPORAL
+    const temporal = arguments[9];
+    const calendars = temporal();
+    const plainDate = 0, plainTime = 1, plainDateTime = 2, yearMonth = 3, monthDay = 4;
+    const temporalInstant = 5, zonedDateTime = 6;
+#endif
     const slots = new WeakMap();
     const DateClass = Date;
     const styles = ["full","long","medium","short"];
@@ -144,15 +150,24 @@
             if (!/^[a-z0-9]{3,8}(?:-[a-z0-9]{3,8})*$/i.test(id))
                 throw new RangeError("Invalid " + key);
         }
+#ifdef JX_INTL_TEMPORAL
+        const extensionCalendar = /(?:^|-)ca-([a-z0-9]{3,8}(?:-[a-z0-9]{3,8})*)/.exec(unicode)?.[1];
+        const ca = calendars.includes(extensionCalendar) ? extensionCalendar : undefined;
+        const aliases = {islamicc:"islamic-civil", "ethiopic-amete-alem":"ethioaa"};
+        calendarOption = aliases[calendarOption] || calendarOption;
+        const calendar = calendars.includes(calendarOption) ? calendarOption : ca || "gregory";
+#else
         const ca = /(?:^|-)ca-(gregory|iso8601)(?=$|-[a-z0-9]{2}(?:-|$))/.exec(unicode)?.[1];
         const calendar = calendarOption === "gregory" || calendarOption === "iso8601" ? calendarOption : ca || "gregory";
+#endif
         const iso = calendar === "iso8601";
         const localeCycle = field(base,12,0);
         const numberingSystem = selectNumberingSystem(numberingOption,nu,localeCycle ? field(base,13,0) : "latn");
         const french = base.startsWith("fr");
         const hour12 = opts.hour12;
         const requestedCycle = choice(opts,"hourCycle",undefined,["h11","h12","h23","h24"]);
-        const zone = zoneOption(opts.timeZone);
+        const zoneInput = opts.timeZone;
+        const zone = zoneOption(zoneInput);
         const extension = /(?:^|-)hc-(h11|h12|h23|h24)(?=$|-[a-z0-9]{2}(?:-|$))/.exec(unicode)?.[1];
         const defaultCycle = localeCycle ?? (french ? "h23" : "h12");
         let cycle = requestedCycle || extension || defaultCycle;
@@ -173,6 +188,11 @@
         if (styled && Object.values(o).some(v => v !== undefined))
             throw new TypeError("Date/time styles cannot be combined with individual fields");
         if ((method === 1 && ts) || (method === 2 && ds)) throw new TypeError("Invalid style for Date method");
+#ifdef JX_INTL_TEMPORAL
+        const requestedFields = {...o};
+        const explicitZone = zoneInput !== undefined;
+        const explicitCalendar = calendarOption !== undefined || ca !== undefined;
+#endif
         const needDate = method !== 2, needTime = method !== 1;
         if (!styled && !(needDate && dateKeys.some(k=>o[k])) && !(needTime && (o.dayPeriod || o.fractionalSecondDigits || timeKeys.some(k=>o[k])))) {
             if (method !== 2) defaultFields(o,["year","month","day"]);
@@ -221,7 +241,11 @@
         const periodHours = !periodRules && resolved.dayPeriod && field(base,7,0);
         const digits = numberingSystem === "latn" ? null : digitSets[numberingSystem];
         const zonePatterns = localeCycle && [field(base,12,1),field(base,12,2),field(base,12,3)];
-        return {base,digits,zone,tokens,cycle,resolved,french,periodHours,periodRules,zonePatterns,date:d,time:t};
+        return {base,digits,zone,tokens,cycle,resolved,french,periodHours,periodRules,zonePatterns,date:d,time:t
+#ifdef JX_INTL_TEMPORAL
+                ,requestedFields,explicitZone,explicitCalendar
+#endif
+        };
     }
 
     function zoneName(s,offset,long) {
@@ -259,7 +283,17 @@
         h:"hour",H:"hour",k:"hour",K:"hour",m:"minute",s:"second",S:"fractionalSecond",B:"dayPeriod",a:"dayPeriod",z:"timeZoneName"};
     function endpoint(s, value) {
         const stamp = value === undefined ? DateClass.now() : +value;
+#ifdef JX_INTL_TEMPORAL
+        let initialYearAdjustment = 0;
+        let dateValue = stamp;
+        if (s.temporalPlain && Math.abs(stamp) > 8640000000000000) {
+            initialYearAdjustment = Math.sign(stamp) * 400;
+            dateValue -= Math.sign(stamp) * 146097 * 86400000;
+        }
+        const date = new DateClass(dateValue);
+#else
         const date = new DateClass(stamp);
+#endif
         if (!Number.isFinite(date.getTime())) throw new RangeError("Invalid time value");
 #ifdef JX_INTL_MAC_ZONES
         const local = s.zone.offset === undefined && !s.zone.secondsAt;
@@ -271,6 +305,9 @@
         const offset = local ? -date.getTimezoneOffset() : s.zone.offset;
 #endif
         let yearAdjustment = 0;
+#ifdef JX_INTL_TEMPORAL
+        yearAdjustment = initialYearAdjustment;
+#endif
         if (!local && offset) {
 #ifdef JX_INTL_MAC_ZONES
             let shifted = date.getTime() + seconds*1000;
@@ -282,24 +319,62 @@
             if (Math.abs(shifted) > 8640000000000000) {
                 const direction = Math.sign(shifted);
                 shifted -= direction * 146097 * 86400000;
-                yearAdjustment = direction * 400;
+                yearAdjustment += direction * 400;
             }
             date.setTime(shifted);
         }
         const get = key => date[(local ? "get" : "getUTC") + key]();
         const hour = get("Hours");
+#ifdef JX_INTL_TEMPORAL
+        let calendarFields;
+        const calendarId = s.resolved.calendar;
+        if (calendarId !== "iso8601" && calendarId !== "gregory") {
+            const day = Math.floor((local ? date.getTime() + offset*60000 : date.getTime()) / 86400000)
+                + yearAdjustment / 400 * 146097;
+            calendarFields = temporal(day, calendars.indexOf(calendarId));
+        }
+#endif
         function tokenValue(t) {
             const n = t.length;
             let v;
             switch(t[0]) {
             case "'": return t === "''" ? "'" : t.slice(1,-1).replace(/''/g,"'");
-            case "G": return field(s.base,9,names.indexOf(s.resolved.era || "short")*2 + (get("FullYear")+yearAdjustment > 0));
-            case "y": v = get("FullYear")+yearAdjustment; if (v<=0) v=1-v; if(n===2) v%=100; break;
+            case "G":
+#ifdef JX_INTL_TEMPORAL
+                if (calendarFields) {
+                    const [year,,,,era] = calendarFields;
+                    if (calendarId === "buddhist") return s.french ? "E. B." : "BE";
+                    if (calendarId === "roc") return era === "broc" ? (s.french ? "av. RdC" : "B.R.O.C.") : (s.french ? "RdC" : "Minguo");
+                    if (calendarId.startsWith("islamic-")) return "AH";
+                    if (calendarId === "ethioaa" || era === "aa") return "AA";
+                    return year > 0 ? (s.french && calendarId === "coptic" ? "ap. D." : "AM") : "";
+                }
+#endif
+                return field(s.base,9,names.indexOf(s.resolved.era || "short")*2 + (get("FullYear")+yearAdjustment > 0));
+            case "y":
+#ifdef JX_INTL_TEMPORAL
+                if (calendarFields) v = calendarFields[3] ?? calendarFields[0];
+                else
+#endif
+                { v = get("FullYear")+yearAdjustment; if (v<=0) v=1-v; }
+                if(n===2) v%=100; break;
             case "L": case "M":
+#ifdef JX_INTL_TEMPORAL
+                v = calendarFields ? calendarFields[1] - 1 : get("Month");
+                if (n>=3 && calendarFields && calendarId !== "buddhist" && calendarId !== "roc")
+                    return temporal(calendarId, v, s.french, n);
+#else
                 v = get("Month");
+#endif
                 if(n>=3) return field(s.base,4,(n===3 ? 12 : n===5 ? 24 : 0)+v);
                 v++; break;
-            case "d": v=get("Date"); break;
+            case "d":
+#ifdef JX_INTL_TEMPORAL
+                v = calendarFields ? calendarFields[2] : get("Date");
+#else
+                v=get("Date");
+#endif
+                break;
             case "E": return field(s.base,5,(n<=3 ? 7 : n===5 ? 14 : 0)+get("Day"));
             case "h": case "H": case "K": case "k":
                 v = s.cycle === "h12" ? hour%12 || 12 : s.cycle === "h11" ? hour%12 : s.cycle === "h24" ? hour || 24 : hour;
@@ -328,9 +403,75 @@
             }
             return localizeDigits(String(v).padStart(n,"0"),s.digits);
         }
+#ifdef JX_INTL_TEMPORAL
+        if (calendarFields)
+            return {tokenValue, year:calendarFields[0], month:calendarFields[1]-1, day:calendarFields[2], hour};
+#endif
         return {tokenValue, year:get("FullYear")+yearAdjustment, month:get("Month"), day:get("Date"), hour};
     }
-    function render(s, value, parts) {
+#ifdef JX_INTL_TEMPORAL
+    function prepare(s, record, localeMethod) {
+        const [type, stamp, calendar, zone] = record;
+        if (type === zonedDateTime && !localeMethod)
+            throw new TypeError("Use ZonedDateTime.toLocaleString");
+        if (type === zonedDateTime && s.explicitZone)
+            throw new TypeError("ZonedDateTime supplies its own time zone");
+        if (calendar && calendar !== s.resolved.calendar &&
+            (s.explicitCalendar && calendar !== "iso8601" || type === yearMonth || type === monthDay) &&
+            !(localeMethod && !s.explicitCalendar))
+            throw new RangeError("Temporal and formatter calendars differ");
+        if (type === temporalInstant)
+            return [s, stamp];
+        const source = s.requestedFields;
+        const resolved = s.resolved;
+        const options = {__proto__: null, calendar: localeMethod && !s.explicitCalendar && calendar ? calendar : resolved.calendar,
+            numberingSystem: resolved.numberingSystem, hourCycle: resolved.hourCycle,
+            timeZone: type === zonedDateTime ? zone : "UTC"};
+        const dateAllowed = type !== plainTime;
+        const timeAllowed = type === plainTime || type === plainDateTime || type === zonedDateTime;
+        const dateFields = type === yearMonth ? ["year","month","era"] : type === monthDay ? ["month","day"] : dateComponents;
+        const timeFields = [...timeKeys,"dayPeriod","fractionalSecondDigits"];
+        if (type === zonedDateTime) timeFields.push("timeZoneName");
+        const fields = [...(dateAllowed ? dateFields : []), ...(timeAllowed ? timeFields : [])];
+        const hasStyle = resolved.dateStyle || resolved.timeStyle;
+        if (hasStyle) {
+            if (dateAllowed) options.dateStyle = resolved.dateStyle;
+            if (timeAllowed) options.timeStyle = resolved.timeStyle;
+            if (options.dateStyle && (type === yearMonth || type === monthDay)) {
+                const width = ["full","long"].includes(options.dateStyle) ? "long" : options.dateStyle === "medium" ? "short" : "numeric";
+                for (const key of dateFields)
+                    if (key !== "era") options[key] = key === "month" ? width : "numeric";
+                options.dateStyle = undefined;
+            } else if (!options.dateStyle && !options.timeStyle) {
+                throw new TypeError("No formatting style for Temporal type");
+            }
+        } else {
+            for (const key of fields)
+                options[key] = source[key];
+            const substantive = key => key !== "era" && key !== "timeZoneName";
+            if (!fields.some(key => substantive(key) && options[key] !== undefined)) {
+                if (Object.keys(source).some(key => substantive(key) && source[key] !== undefined))
+                    throw new TypeError("No formatting fields for Temporal type");
+                if (dateAllowed) for (const key of dateFields)
+                    if (key !== "era" && key !== "weekday") options[key] = "numeric";
+                if (timeAllowed) defaultFields(options,timeKeys);
+            }
+        }
+        const selected = setup(resolved.locale,options,0);
+        if (type !== zonedDateTime) {
+            selected.temporalPlain = true;
+            selected.time = selected.time.replace(/\s*z+$/, "");
+            selected.tokens = selected.tokens.filter((t,i,list) => t[0] !== "z" &&
+                !(i+1 === list.length-1 && list[i+1][0] === "z" && /^\s+$/.test(t)));
+        }
+        return [selected,stamp];
+    }
+#endif
+    function render(s, value, parts, localeMethod) {
+#ifdef JX_INTL_TEMPORAL
+        const record = temporal(value);
+        if (record) [s,value] = prepare(s,record,localeMethod);
+#endif
         const {tokenValue} = endpoint(s,value);
         let text = "";
         for (const token of s.tokens) {
@@ -386,6 +527,19 @@
     }
     function range(s,start,end) {
         if (start === undefined || end === undefined) throw new TypeError("Both range endpoints are required");
+#ifdef JX_INTL_TEMPORAL
+        const xRecord = temporal(start), yRecord = temporal(end);
+        if (xRecord || yRecord) {
+            if (!xRecord) start = +start;
+            if (!yRecord) end = +end;
+            if (!xRecord || !yRecord || xRecord[0] !== yRecord[0])
+                throw new TypeError("Range endpoints must have the same Temporal type");
+            if (xRecord[2] !== yRecord[2])
+                throw new RangeError("Range endpoints must have the same calendar");
+            [s,start] = prepare(s,xRecord,false);
+            end = yRecord[1];
+        }
+#endif
         const x = +start, y = +end;
         const a = endpoint(s,x), b = endpoint(s,y);
         const date = s.date.match(pieces) || [], time = s.time.match(pieces) || [];
@@ -504,5 +658,10 @@
         resolvedOptions:{configurable:true,writable:true,value:methods.resolvedOptions},
         [Symbol.toStringTag]:{configurable:true,value:"Intl.DateTimeFormat"}
     });
-    return {DateTimeFormat,formatDate(value,locales,options,method){return render(setup(locales,options,method),value);}};
+    return {DateTimeFormat,formatDate(value,locales,options,method){
+#ifdef JX_INTL_TEMPORAL
+        if (method === 4) return render(setup(locales,options,0),value,undefined,true);
+#endif
+        return render(setup(locales,options,method),value);
+    }};
 })
