@@ -455,7 +455,9 @@ static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
 static bool zoned_get_local(JSValueConst value, ISOPlain *local);
 static JSValue js_plain_to_zoned(JSContext *ctx, JSValueConst self, int argc,
                                  JSValueConst *argv, int type);
-static int zoned_relative_read(JSContext *ctx, JSValueConst value, ISOPlain *local);
+static int zoned_relative_read(JSContext *ctx, JSValueConst value, TemporalRelative *ref);
+static int zoned_relative_add(JSContext *ctx, const TemporalZoned *ref,
+                              const JSTemporalDuration *d, ISOPlain *end, JSTemporalInstant *span);
 
 static int plain_read(JSContext *ctx, JSValueConst arg, int type, JSValueConst opts, ISOPlain *p)
 {
@@ -834,8 +836,9 @@ static JSValue js_plain_difference(JSContext *ctx, JSValueConst self, int argc,
     return out;
 }
 
-static int iso_round_record(JSContext *ctx, const ISOPlain *data, int type, JSValueConst options,
-                            const int *fixed_offset, ISOPlain *out)
+typedef struct { int unit, increment, mode; } ISORound;
+
+static int iso_round_options(JSContext *ctx, int type, JSValueConst options, ISORound *out)
 {
     bool shorthand = JS_IsString(options);
     if (!shorthand && !JS_IsObject(options)) {
@@ -865,26 +868,26 @@ static int iso_round_record(JSContext *ctx, const ISOPlain *data, int type, JSVa
         JS_ThrowRangeError(ctx, "invalid rounding increment");
         return -1;
     }
-    if (fixed_offset && unit == DUR_DAY) {
-        int64_t start = iso_day(data) * 86400 - *fixed_offset * 60;
-        if (start < -INSTANT_LIMIT_SECONDS || start + 86400 > INSTANT_LIMIT_SECONDS) {
-            JS_ThrowRangeError(ctx, "day boundary outside instant range");
-            return -1;
-        }
-    }
-    JSTemporalInstant r = temporal_round(instant_normalize(0, data->time),
-                                         duration_unit_ns[unit] * increment, mode);
-    int64_t time = (r.seconds % 86400) * INSTANT_NS_PER_SECOND + r.nanos;
-    *out = type == P_TIME ? (ISOPlain){1972, 1, 1, time} :
-           iso_from_day(iso_day(data) + r.seconds / 86400, time);
+    *out = (ISORound){unit, increment, mode};
     return 0;
+}
+
+static ISOPlain iso_round_record(const ISOPlain *data, int type, ISORound options)
+{
+    JSTemporalInstant r = temporal_round(instant_normalize(0, data->time),
+                                         duration_unit_ns[options.unit] * options.increment, options.mode);
+    int64_t time = (r.seconds % 86400) * INSTANT_NS_PER_SECOND + r.nanos;
+    return type == P_TIME ? (ISOPlain){1972, 1, 1, time} :
+           iso_from_day(iso_day(data) + r.seconds / 86400, time);
 }
 
 static JSValue js_plain_round(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv, int type)
 {
-    ISOPlain *data = plain_receiver(ctx, self, type), out;
-    if (!data || iso_round_record(ctx, data, type, argv[0], NULL, &out))
+    ISOPlain *data = plain_receiver(ctx, self, type);
+    ISORound options;
+    if (!data || iso_round_options(ctx, type, argv[0], &options))
         return JS_EXCEPTION;
+    ISOPlain out = iso_round_record(data, type, options);
     return plain_new(ctx, JS_UNDEFINED, type, &out);
 }
 
@@ -936,8 +939,9 @@ static JSValue js_plain_convert(JSContext *ctx, JSValueConst self, int argc,
 }
 
 typedef struct {
-    const char *offset;
-    const char *zone;
+    JSTemporalInstant instant;
+    const TemporalZone *zone;
+    const char *id;
 } ISOZoneText;
 
 static JSValue iso_format(JSContext *ctx, ISOPlain p, int type, JSValueConst opts,
@@ -1003,6 +1007,7 @@ static JSValue iso_format(JSContext *ctx, ISOPlain p, int type, JSValueConst opt
         if (zone_display == -2)
             return JS_EXCEPTION;
     }
+    JSTemporalInstant display = zone_text ? zone_text->instant : (JSTemporalInstant){0};
     if (clock && digits >= 0) {
         int64_t step = 1;
         if (unit == DUR_MINUTE)
@@ -1010,14 +1015,30 @@ static JSValue iso_format(JSContext *ctx, ISOPlain p, int type, JSValueConst opt
         else
             for (int i = digits; i < 9; i++)
                 step *= 10;
-        JSTemporalInstant r = temporal_round(instant_normalize(0, p.time), step, mode);
-        if (type == P_DATETIME && r.seconds >= 86400)
-            p = iso_from_day(iso_day(&p) + 1, 0);
-        p.time = (r.seconds % 86400) * INSTANT_NS_PER_SECOND + r.nanos;
+        if (zone_text) {
+            int64_t base = floor_div_int64(display.seconds, 86400) * 86400;
+            JSTemporalInstant remainder = {display.seconds - base, display.nanos};
+            display = temporal_round(remainder, step, mode);
+            display.seconds += base;
+            if (!instant_in_range(display))
+                return JS_ThrowRangeError(ctx, "rounded instant outside supported range");
+            int64_t local_seconds = display.seconds + temporal_zone_offset(zone_text->zone, display.seconds);
+            int64_t day = floor_div_int64(local_seconds, 86400);
+            p = iso_from_day(day, (local_seconds - day * 86400) * INSTANT_NS_PER_SECOND + display.nanos);
+        } else {
+            JSTemporalInstant r = temporal_round(instant_normalize(0, p.time), step, mode);
+            if (type == P_DATETIME && r.seconds >= 86400)
+                p = iso_from_day(iso_day(&p) + 1, 0);
+            p.time = (r.seconds % 86400) * INSTANT_NS_PER_SECOND + r.nanos;
+        }
         if (!plain_valid(&p, type))
             return JS_ThrowRangeError(ctx, "rounded ISO time outside supported range");
     }
+#ifdef JAXCORE_JS_TEMPORAL_NAMED_ZONES
+    char text[336], *out = text;
+#else
     char text[80], *out = text;
+#endif
     bool show_calendar = calendar == 1 || calendar == 3;
     if (type != P_TIME) {
         if (type != P_MONTHDAY || show_calendar) {
@@ -1050,16 +1071,18 @@ static JSValue iso_format(JSContext *ctx, ISOPlain p, int type, JSValueConst opt
     }
     if (zone_text) {
         if (offset_display != 1) {
-            size_t length = strlen(zone_text->offset);
-            memcpy(out, zone_text->offset, length);
+            char offset[12];
+            temporal_offset_text(temporal_zone_offset(zone_text->zone, display.seconds), true, offset);
+            size_t length = strlen(offset);
+            memcpy(out, offset, length);
             out += length;
         }
         if (zone_display != 1) {
             *out++ = '[';
             if (zone_display == 2)
                 *out++ = '!';
-            size_t length = strlen(zone_text->zone);
-            memcpy(out, zone_text->zone, length);
+            size_t length = strlen(zone_text->id);
+            memcpy(out, zone_text->id, length);
             out += length;
             *out++ = ']';
         }
@@ -1194,7 +1217,7 @@ static int js_add_temporal_plain(JSContext *ctx, JSValueConst ns)
     return 0;
 }
 
-static int iso_relative_read(JSContext *ctx, JSValueConst options, ISOPlain *ref)
+static int iso_relative_read(JSContext *ctx, JSValueConst options, TemporalRelative *ref)
 {
     if (JS_IsUndefined(options))
         return 0;
@@ -1236,24 +1259,28 @@ static int iso_relative_read(JSContext *ctx, JSValueConst options, ISOPlain *ref
         JS_FreeValue(ctx, val);
         return result;
     }
-    int err = plain_read(ctx, val, P_DATETIME, JS_UNDEFINED, ref);
-    if (!err)
-        ref->time = 0;
+    int err = plain_read(ctx, val, P_DATETIME, JS_UNDEFINED, &ref->local);
+    if (!err) {
+        ref->local.time = 0;
+        ref->has_zone = false;
+    }
     JS_FreeValue(ctx, val);
     return err ? -1 : 1;
 }
 
-static int iso_relative_span(JSContext *ctx, const ISOPlain *ref, const JSTemporalDuration *d,
+static int iso_relative_span(JSContext *ctx, const TemporalRelative *ref, const JSTemporalDuration *d,
                              ISOPlain *end, JSTemporalInstant *span)
 {
-    *end = *ref;
+    if (ref->has_zone)
+        return zoned_relative_add(ctx, &ref->zoned, d, end, span);
+    *end = ref->local;
     if (iso_add_duration(ctx, end, d, P_DATETIME, false))
         return -1;
     if (!plain_valid(end, P_DATETIME)) {
         JS_ThrowRangeError(ctx, "relative duration ends outside supported ISO range");
         return -1;
     }
-    *span = iso_span(ref, end);
+    *span = iso_span(&ref->local, end);
     return 0;
 }
 

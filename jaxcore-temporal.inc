@@ -247,8 +247,17 @@ static bool instant_parse(const char *p, JSTemporalInstant *result)
 }
 
 static bool zoned_get_instant(JSValueConst value, JSTemporalInstant *out);
-static int fixed_zone_read(JSContext *ctx, JSValueConst value, bool allow_iso,
-                           int *minutes, bool *utc);
+typedef struct {
+    int seconds;
+    bool utc;
+#ifdef JAXCORE_JS_TEMPORAL_NAMED_ZONES
+    struct JXTemporalMacZone *named;
+#endif
+} TemporalZone;
+
+static int temporal_zone_read(JSContext *ctx, JSValueConst value, bool allow_iso, TemporalZone *zone);
+static int temporal_zone_offset(const TemporalZone *zone, int64_t second);
+static void temporal_offset_text(int seconds, bool round_minute, char out[12]);
 
 static int instant_to_record(JSContext *ctx, JSValueConst value, JSTemporalInstant *out)
 {
@@ -400,7 +409,8 @@ static JSValue js_instant_string(JSContext *ctx, JSValueConst self,
     if (!p)
         return JS_EXCEPTION;
     JSTemporalInstant instant = *p;
-    int precision = -1, mode = -1, unit = -1, offset_minutes = 0;
+    int precision = -1, mode = -1, unit = -1;
+    TemporalZone zone_spec = { .utc = true };
     bool offset_output = false;
     enum { CEIL, FLOOR, EXPAND, TRUNC, HALF_CEIL, HALF_FLOOR, HALF_EXPAND, HALF_TRUNC, HALF_EVEN };
     if (!json && argc && !JS_IsUndefined(argv[0])) {
@@ -444,8 +454,7 @@ static JSValue js_instant_string(JSContext *ctx, JSValueConst self,
         if (JS_IsException(tz))
             return JS_EXCEPTION;
         if (!JS_IsUndefined(tz)) {
-            bool utc;
-            int status = fixed_zone_read(ctx, tz, true, &offset_minutes, &utc);
+            int status = temporal_zone_read(ctx, tz, true, &zone_spec);
             JS_FreeValue(ctx, tz);
             if (status < 0)
                 return JS_EXCEPTION;
@@ -490,7 +499,8 @@ static JSValue js_instant_string(JSContext *ctx, JSValueConst self,
         if (!instant_in_range(instant))
             return JS_ThrowRangeError(ctx, "rounded instant outside supported range");
     }
-    int64_t local = instant.seconds + offset_minutes * 60;
+    int offset = temporal_zone_offset(&zone_spec, instant.seconds);
+    int64_t local = instant.seconds + offset;
     int64_t days = floor_div_int64(local, 86400);
     int seconds = local - days * 86400;
     int year = year_from_days(&days), month = 0;
@@ -501,7 +511,7 @@ static JSValue js_instant_string(JSContext *ctx, JSValueConst self,
         days -= length;
         month++;
     }
-    char text[48], fraction[12], zone[8] = "Z";
+    char text[48], fraction[12], zone[12] = "Z";
     char *out = text;
     out += (year >= 0 && year <= 9999) ? sprintf(out, "%04d", year) : sprintf(out, "%+07d", year);
     out += sprintf(out, "-%02d-%02dT%02d:%02d", month + 1, (int)days + 1,
@@ -519,11 +529,8 @@ static JSValue js_instant_string(JSContext *ctx, JSValueConst self,
         memcpy(out, fraction, precision);
         out += precision;
     }
-    if (offset_output) {
-        unsigned magnitude = abs(offset_minutes);
-        snprintf(zone, sizeof(zone), "%c%02u:%02u", offset_minutes < 0 ? '-' : '+',
-                 magnitude / 60, magnitude % 60);
-    }
+    if (offset_output)
+        temporal_offset_text(offset, true, zone);
     strcpy(out, zone);
     return JS_NewString(ctx, text);
 }

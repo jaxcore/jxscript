@@ -128,3 +128,34 @@ Both portable profiles passed 82,146 executions with 5,165 skipped and 4,943 exc
 | Static DIRAM | 61,702 B | 61,702 B | 61,702 B | 0 B |
 
 Temporal now adds 40,336 bytes to the application image in this profile. The build commands above reproduce the pair. The SDK configurations and all 555 compiler commands match across the three builds after accounting for the Temporal flag. S31 verification covered cross-compilation and image size, and execution tests ran on macOS.
+
+## Milestone 5. Named time zones on macOS
+
+`JAXCORE_JS_TEMPORAL` remains OFF by default. When Temporal is enabled in a native macOS CMake build, `JAXCORE_JS_TEMPORAL_NAMED_ZONES` defaults to ON. Set the second option to OFF for the UTC and fixed-offset profile. The provider uses the existing macOS catalog and CoreFoundation time-zone rules. Lookup is case-insensitive, display preserves the catalog spelling of recognized aliases, and equality compares their primary identifiers. `Temporal.Now` uses the host default zone when available. The test machine reported time-zone data version 2026f. S31 retains UTC and fixed offsets. The build ships zero bytes of named-zone data. [Temporal time-zone specification](https://tc39.es/proposal-temporal/#sec-time-zones)
+
+Named zones support DST gap and overlap disambiguation, forward and backward offset transitions, variable-length civil days, and calendar addition across offset changes. `Duration.compare`, `total`, and `round` use zoned relative references. The focused runs still expose gaps in evaluation order, locale formatting, and calendar difference and rounding edge cases. Month and year differences with smaller time-unit remainders still have cases that use the local ISO calculation.
+
+| Focused Test262 directory | Files passed | Files failed | Files skipped |
+| --- | ---: | ---: | ---: |
+| [ZonedDateTime](../compatibility/reports/test262-temporal-m5-zoneddatetime.txt) | 866 | 29 | 3 |
+| [Now](../compatibility/reports/test262-temporal-m5-now.txt) | 66 | 0 | 0 |
+| [Duration](../compatibility/reports/test262-temporal-m5-duration.txt) | 519 | 14 | 0 |
+| [Instant](../compatibility/reports/test262-temporal-m5-instant.txt) | 463 | 2 | 0 |
+| Five Plain types | 2,539 | 64 | 7 |
+
+The ten skips also require `Intl.Era-monthcode`. Both portable profiles passed 82,146 executions with 5,165 skipped and 4,943 excluded. The full Temporal tag remains gated in the portable profile. [Portable ON report](../compatibility/reports/test262-temporal-m5-portable-on.txt) · [Portable OFF report](../compatibility/reports/test262-temporal-m5-portable-off.txt)
+
+Run `build/temporal/qjs tests/temporal-named-zones.js` after building the `qjs_exe` target with Temporal enabled on macOS. The test covers New York's spring gap and autumn overlap, day versus hour arithmetic, zoned relative duration totals, historical Paris offsets, Samoa's date-line jump, alias identity, and future rules. The focused Test262 reproduction commands above still apply.
+
+| Measurement | Without provider | With provider | Difference |
+| --- | ---: | ---: | ---: |
+| Release arm64 macOS `qjs` executable | 1,533,232 B | 1,550,768 B | +17,536 B |
+| Zone data bundled by Jaxcore | 0 B | 0 B | 0 B |
+
+| S31 measurement | Temporal OFF | Milestone 4 ON | Milestone 5 ON | Milestone 5 increment |
+| --- | ---: | ---: | ---: | ---: |
+| Application `.bin` | 855,056 B | 895,392 B | 898,592 B | +3,200 B |
+| Linked image before padding | 854,710 B | 895,050 B | 898,250 B | +3,200 B |
+| Static DIRAM | 61,702 B | 61,702 B | 61,702 B | 0 B |
+
+The S31 increase comes from shared Temporal logic. The macOS provider was excluded from compilation. The matched ESP-IDF builds used identical SDK settings and 555 matching compiler commands after accounting for the Temporal flag. S31 validation measured cross-compiled images. Runtime memory and on-device execution remain unmeasured.

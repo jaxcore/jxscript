@@ -530,19 +530,36 @@ typedef struct {
     int64_t time; /* nanoseconds since midnight */
 } ISOPlain;
 
-static int iso_relative_read(JSContext *ctx, JSValueConst options, ISOPlain *ref);
-static int iso_relative_span(JSContext *ctx, const ISOPlain *ref, const JSTemporalDuration *d,
+typedef struct {
+    JSTemporalInstant instant;
+    TemporalZone zone;
+} TemporalZoned;
+
+typedef struct {
+    ISOPlain local;
+    bool has_zone;
+    TemporalZoned zoned;
+} TemporalRelative;
+
+static int iso_relative_read(JSContext *ctx, JSValueConst options, TemporalRelative *ref);
+static int iso_relative_span(JSContext *ctx, const TemporalRelative *ref, const JSTemporalDuration *d,
                              ISOPlain *end, JSTemporalInstant *span);
 static JSValue iso_relative_total(JSContext *ctx, const ISOPlain *ref, const ISOPlain *end, int unit);
 static JSValue iso_difference(JSContext *ctx, const ISOPlain *a, const ISOPlain *b,
                               int largest, int smallest, int increment, int mode);
+static JSValue zoned_calendar_total(JSContext *ctx, const TemporalZoned *a,
+                                    JSTemporalInstant b, int unit);
+static JSValue zoned_calendar_difference(JSContext *ctx, const TemporalZoned *a,
+                                         JSTemporalInstant b, int largest, int smallest,
+                                         int increment, int mode);
 
 static JSValue js_duration_compare(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)
 {
     JSTemporalDuration a, b;
     if (duration_read(ctx, argv[0], &a) || duration_read(ctx, argv[1], &b))
         return JS_EXCEPTION;
-    ISOPlain ref, end;
+    TemporalRelative ref;
+    ISOPlain end;
     int relative = iso_relative_read(ctx, argc > 2 ? argv[2] : JS_UNDEFINED, &ref);
     if (relative < 0)
         return JS_EXCEPTION;
@@ -587,7 +604,8 @@ static JSValue js_duration_total(JSContext *ctx, JSValueConst self, int argc, JS
     bool shorthand = JS_IsString(opts);
     if (!shorthand && !JS_IsObject(opts))
         return JS_ThrowTypeError(ctx, "expected total options");
-    ISOPlain ref, end;
+    TemporalRelative ref;
+    ISOPlain end;
     int relative = shorthand ? 0 : iso_relative_read(ctx, opts, &ref);
     if (relative < 0)
         return JS_EXCEPTION;
@@ -602,8 +620,13 @@ static JSValue js_duration_total(JSContext *ctx, JSValueConst self, int argc, JS
     if (relative) {
         if (iso_relative_span(ctx, &ref, d, &end, &value))
             return JS_EXCEPTION;
+        if (unit <= DUR_DAY && ref.has_zone) {
+            JSTemporalInstant target = instant_normalize(ref.zoned.instant.seconds + value.seconds,
+                                                         ref.zoned.instant.nanos + value.nanos);
+            return zoned_calendar_total(ctx, &ref.zoned, target, unit);
+        }
         if (unit < DUR_WEEK)
-            return iso_relative_total(ctx, &ref, &end, unit);
+            return iso_relative_total(ctx, &ref.local, &end, unit);
     } else {
         if (unit < DUR_DAY || duration_largest(d) < DUR_DAY)
             return JS_ThrowRangeError(ctx, "calendar units require relativeTo");
@@ -651,7 +674,8 @@ static JSValue js_duration_round(JSContext *ctx, JSValueConst self, int argc, JS
     if (!shorthand && !JS_IsObject(opts))
         return JS_ThrowTypeError(ctx, "expected rounding options");
     int largest = -1, mode = TEMP_HALF_EXPAND, increment = 1, relative = 0;
-    ISOPlain ref, end;
+    TemporalRelative ref;
+    ISOPlain end;
     if (!shorthand) {
         largest = temporal_unit(ctx, opts, "largestUnit", false);
         if (largest == -2)
@@ -692,7 +716,15 @@ static JSValue js_duration_round(JSContext *ctx, JSValueConst self, int argc, JS
         JSTemporalInstant span;
         if (iso_relative_span(ctx, &ref, d, &end, &span))
             return JS_EXCEPTION;
-        return iso_difference(ctx, &ref, &end, largest, smallest, increment, mode);
+        if (ref.has_zone) {
+            if (largest >= DUR_HOUR)
+                return temporal_duration_result(ctx,
+                    temporal_round(span, duration_unit_ns[smallest] * increment, mode), largest);
+            JSTemporalInstant target = instant_normalize(ref.zoned.instant.seconds + span.seconds,
+                                                         ref.zoned.instant.nanos + span.nanos);
+            return zoned_calendar_difference(ctx, &ref.zoned, target, largest, smallest, increment, mode);
+        }
+        return iso_difference(ctx, &ref.local, &end, largest, smallest, increment, mode);
     }
     JSTemporalInstant span = duration_fixed(d);
     span = smallest == DUR_DAY ? temporal_round_seconds(span, 86400LL * increment, mode) :
