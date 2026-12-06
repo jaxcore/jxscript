@@ -201,6 +201,9 @@ enum {
     JS_CLASS_DOM_EXCEPTION,
     JS_CLASS_CALL_SITE,
     JS_CLASS_RAWJSON,
+#ifdef JAXCORE_JS_TEMPORAL
+    JS_CLASS_TEMPORAL_INSTANT,
+#endif
 
     JS_CLASS_INIT_COUNT, /* last entry for predefined classes */
 };
@@ -2649,6 +2652,10 @@ JSContext *JS_NewContextRaw(JSRuntime *rt)
 
 static int js_add_lazy_property(JSContext *ctx, JSValueConst obj, const char *name, int builtin);
 
+#ifdef JAXCORE_JS_TEMPORAL
+static int js_add_temporal(JSContext *ctx);
+#endif
+
 JSContext *JS_NewContext(JSRuntime *rt)
 {
     JSContext *ctx;
@@ -2660,6 +2667,9 @@ JSContext *JS_NewContext(JSRuntime *rt)
 
     if (JS_AddIntrinsicBaseObjects(ctx) ||
             JS_AddIntrinsicDate(ctx) ||
+#ifdef JAXCORE_JS_TEMPORAL
+            js_add_temporal(ctx) ||
+#endif
             JS_AddIntrinsicEval(ctx) ||
             JS_AddIntrinsicRegExp(ctx) ||
             JS_AddIntrinsicJSON(ctx) ||
@@ -60825,6 +60835,10 @@ int JS_AddIntrinsicDate(JSContext *ctx)
     JS_FreeValue(ctx, obj);
     return 0;
 }
+
+#ifdef JAXCORE_JS_TEMPORAL
+#include "jaxcore-temporal.inc"
+#endif
 
 /* eval */
 
