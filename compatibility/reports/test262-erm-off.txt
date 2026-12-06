@@ -1,0 +1,21 @@
+Result: 0/81310 errors, 4943 excluded, 5589 skipped
+
+Average memory statistics for 81310 tests:
+
+QuickJS-ng memory usage -- 0.14.0 version, 64-bit, malloc limit: 0
+
+NAME                    COUNT     SIZE
+memory allocated         1288   164029  (127.4 per block)
+memory used              1305   104182  (0 overhead, 45.9 average slack)
+atoms                     677    32052  (47.3 per atom)
+strings                     1       90  (90.0 per string)
+objects                   211    15256  (72.3 per object)
+  properties             1111    19238  (5.3 per object)
+  shapes                  113    20436  (180.8 per shape)
+bytecode functions         19     9827
+  bytecode                 19     1506  (79.3 per function)
+  pc2line                  18      308  (17.1 per function)
+C functions               123
+arrays                      1
+  fast arrays               1
+  elements                  3       48  (3.0 per fast array)

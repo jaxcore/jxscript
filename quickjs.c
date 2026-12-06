@@ -180,6 +180,9 @@ enum {
     JS_CLASS_STRING_ITERATOR,   /* u.array_iterator_data */
     JS_CLASS_REGEXP_STRING_ITERATOR,   /* u.regexp_string_iterator_data */
     JS_CLASS_GENERATOR,         /* u.generator_data */
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  JS_CLASS_DISPOSABLE_STACK,
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     JS_CLASS_PROXY,             /* u.proxy_data */
     JS_CLASS_PROMISE,           /* u.promise_data */
     JS_CLASS_PROMISE_RESOLVE_FUNCTION,  /* u.promise_function_data */
@@ -190,6 +193,9 @@ enum {
     JS_CLASS_ASYNC_FROM_SYNC_ITERATOR,  /* u.async_from_sync_iterator_data */
     JS_CLASS_ASYNC_GENERATOR_FUNCTION,  /* u.func */
     JS_CLASS_ASYNC_GENERATOR,   /* u.async_generator_data */
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  JS_CLASS_ASYNC_DISPOSABLE_STACK,
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     JS_CLASS_WEAK_REF,
     JS_CLASS_FINALIZATION_REGISTRY,
     JS_CLASS_DOM_EXCEPTION,
@@ -213,6 +219,9 @@ typedef enum JSErrorEnum {
     JS_URI_ERROR,
     JS_INTERNAL_ERROR,
     JS_AGGREGATE_ERROR,
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  JS_SUPPRESSED_ERROR,
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
     JS_NATIVE_ERROR_COUNT, /* number of different NativeError objects */
     JS_PLAIN_ERROR = JS_NATIVE_ERROR_COUNT
@@ -734,6 +743,12 @@ typedef struct JSClosureVar {
 typedef struct JSVarScope {
     int parent;  /* index into fd->scopes of the enclosing scope */
     int first;   /* index into fd->vars of the last variable in this scope */
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  uint8_t has_using : 1;      /* scope has using declarations */
+  uint8_t is_await_using : 1; /* scope has await using declarations */
+  int using_label_catch;      /* label for catch handler (-1 if none) */
+  int using_label_end;        /* label for end of disposal block (-1 if none) */
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 } JSVarScope;
 
 typedef enum {
@@ -749,6 +764,12 @@ typedef enum {
     JS_VAR_PRIVATE_GETTER,
     JS_VAR_PRIVATE_SETTER, /* must come after JS_VAR_PRIVATE_GETTER */
     JS_VAR_PRIVATE_GETTER_SETTER, /* must come after JS_VAR_PRIVATE_SETTER */
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  JS_VAR_USING,                 /* using declaration variable */
+  JS_VAR_USING_METHOD,          /* hidden local holding the cached dispose method
+                                   for the preceding JS_VAR_USING var (always
+                                   allocated immediately after it). */
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 } JSVarKindEnum;
 
 /* XXX: could use a different structure in bytecode functions to save
@@ -1169,7 +1190,11 @@ enum {
 #undef DEF
     JS_ATOM_END,
 };
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
 #define JS_ATOM_LAST_KEYWORD JS_ATOM_super
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+#define JS_ATOM_LAST_KEYWORD JS_ATOM_using
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 #define JS_ATOM_LAST_STRICT_KEYWORD JS_ATOM_yield
 
 static const char js_atom_init[] =
@@ -1234,6 +1259,9 @@ static __exception int JS_ToArrayLengthFree(JSContext *ctx, uint32_t *plen,
                                             JSValue val, bool is_array_ctor);
 static JSValue JS_EvalObject(JSContext *ctx, JSValueConst this_obj,
                              JSValueConst val, int flags, int scope_idx);
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+static JSValue js_new_suppressed_error(JSContext *ctx, JSValueConst error, JSValueConst suppressed);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 static __maybe_unused void JS_DumpString(JSRuntime *rt, JSString *p);
 static __maybe_unused void JS_DumpObjectHeader(JSRuntime *rt);
 static __maybe_unused void JS_DumpObject(JSRuntime *rt, JSObject *p);
@@ -1304,6 +1332,10 @@ static void js_promise_mark(JSRuntime *rt, JSValueConst val,
 static void js_promise_resolve_function_finalizer(JSRuntime *rt, JSValueConst val);
 static void js_promise_resolve_function_mark(JSRuntime *rt, JSValueConst val,
                                              JS_MarkFunc *mark_func);
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+static void js_disposable_stack_finalizer(JSRuntime *rt, JSValueConst val);
+static void js_disposable_stack_mark(JSRuntime *rt, JSValueConst val, JS_MarkFunc *mark_func);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
 #define HINT_STRING  0
 #define HINT_NUMBER  1
@@ -1939,6 +1971,9 @@ static JSClassShortDef const js_std_class_def[] = {
     { JS_ATOM_String_Iterator, js_array_iterator_finalizer, js_array_iterator_mark }, /* JS_CLASS_STRING_ITERATOR */
     { JS_ATOM_RegExp_String_Iterator, js_regexp_string_iterator_finalizer, js_regexp_string_iterator_mark }, /* JS_CLASS_REGEXP_STRING_ITERATOR */
     { JS_ATOM_Generator, js_generator_finalizer, js_generator_mark }, /* JS_CLASS_GENERATOR */
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    {JS_ATOM_DisposableStack, js_disposable_stack_finalizer, js_disposable_stack_mark}, /* JS_CLASS_DISPOSABLE_STACK */
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 };
 
 static int init_class_range(JSRuntime *rt, JSClassShortDef const *tab,
@@ -17549,6 +17584,65 @@ fail:
     return JS_EXCEPTION;
 }
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+static JSValue js_sync_dispose_wrapper(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv, int magic,
+                                       JSValueConst *func_data);
+
+static __exception int js_op_using_check(JSContext *ctx, JSValueConst val, int hint, JSValue *pmethod) {
+  JSValue method;
+  bool is_sync_fallback = false;
+
+  *pmethod = JS_UNDEFINED;
+  if (JS_IsNull(val) || JS_IsUndefined(val)) {
+    return 0;
+  }
+  if (!JS_IsObject(val)) {
+    JS_ThrowTypeErrorNotAnObject(ctx);
+    return -1;
+  }
+  if (hint == 1) {
+    method = JS_GetProperty(ctx, val, JS_ATOM_Symbol_asyncDispose);
+    if (JS_IsException(method)) {
+      return -1;
+    }
+    if (JS_IsUndefined(method) || JS_IsNull(method)) {
+      JS_FreeValue(ctx, method);
+      method = JS_GetProperty(ctx, val, JS_ATOM_Symbol_dispose);
+      if (JS_IsException(method)) {
+        return -1;
+      }
+      is_sync_fallback = true;
+    }
+  } else {
+    method = JS_GetProperty(ctx, val, JS_ATOM_Symbol_dispose);
+    if (JS_IsException(method)) {
+      return -1;
+    }
+  }
+  if (JS_IsUndefined(method) || JS_IsNull(method)) {
+    JS_ThrowTypeError(ctx, "value is not disposable");
+    return -1;
+  }
+  if (!JS_IsFunction(ctx, method)) {
+    JS_FreeValue(ctx, method);
+    JS_ThrowTypeError(ctx, "dispose method is not a function");
+    return -1;
+  }
+  if (is_sync_fallback) {
+    JSValueConst data[1];
+    JSValue wrapped;
+    data[0] = method;
+    wrapped = JS_NewCFunctionData(ctx, js_sync_dispose_wrapper, 0, 0, 1, data);
+    JS_FreeValue(ctx, method);
+    if (JS_IsException(wrapped)) {
+      return -1;
+    }
+    method = wrapped;
+  }
+  *pmethod = method;
+  return 0;
+}
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 static __exception int js_iterator_get_value_done(JSContext *ctx, JSValue *sp)
 {
     JSValue obj, done_val, value = JS_UNDEFINED;
@@ -19827,7 +19921,11 @@ ret_fail:
             BREAK;
             CASE(OP_iterator_check_object):
                 if (unlikely(!JS_IsObject(sp[-1]))) {
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
                 JS_ThrowTypeError(ctx, "iterator must return an object");
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+        JS_ThrowTypeErrorNotAnObject(ctx);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
                 goto exception;
             }
             BREAK;
@@ -19863,6 +19961,117 @@ ret_fail:
             }
             BREAK;
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+      CASE(OP_using_dispose_init) : sp[0] = JS_UNINITIALIZED;
+      sp++;
+      BREAK;
+
+      CASE(OP_using_dispose) : {
+        int idx;
+        JSValueConst val, method;
+        JSValue ret, error_state;
+
+        idx = get_u16(pc);
+        pc += 2;
+        val = var_buf[idx];
+        method = var_buf[idx + 1];
+        error_state = sp[-1];
+
+        if (JS_IsNull(val) || JS_IsUndefined(val) || JS_IsUninitialized(val)) {
+          /* null/undefined (spec-permitted) or uninitialized
+             (declaration threw before assignment). */
+          BREAK;
+        }
+        sf->cur_pc = pc;
+        ret = JS_Call(ctx, method, val, 0, NULL);
+        if (JS_IsException(ret)) {
+          JSValue new_error = JS_GetException(ctx);
+          if (!JS_IsUninitialized(error_state)) {
+            JSValue se;
+            se = js_new_suppressed_error(ctx, new_error, error_state);
+            JS_FreeValue(ctx, new_error);
+            JS_FreeValue(ctx, error_state);
+            if (JS_IsException(se)) {
+              sp[-1] = JS_GetException(ctx);
+            } else {
+              sp[-1] = se;
+            }
+          } else {
+            sp[-1] = new_error;
+          }
+        } else {
+          JS_FreeValue(ctx, ret);
+        }
+      }
+      BREAK;
+
+      CASE(OP_using_dispose_async) : {
+        int idx;
+        JSValueConst val, method;
+        JSValue ret;
+
+        idx = get_u16(pc);
+        pc += 2;
+        val = var_buf[idx];
+        method = var_buf[idx + 1];
+
+        if (JS_IsNull(val) || JS_IsUndefined(val) || JS_IsUninitialized(val)) {
+          sp[0] = JS_UNDEFINED;
+          sp++;
+          BREAK;
+        }
+        sf->cur_pc = pc;
+        ret = JS_Call(ctx, method, val, 0, NULL);
+        if (JS_IsException(ret)) {
+          goto exception;
+        }
+        sp[0] = ret;
+        sp++;
+      }
+      BREAK;
+
+      CASE(OP_using_dispose_merge) : {
+        JSValue new_error = sp[-1];
+        JSValue error_state = sp[-2];
+        sp--;
+        if (!JS_IsUninitialized(error_state)) {
+          JSValue se = js_new_suppressed_error(ctx, new_error, error_state);
+          JS_FreeValue(ctx, new_error);
+          JS_FreeValue(ctx, error_state);
+          if (JS_IsException(se)) {
+            sp[-1] = JS_GetException(ctx);
+          } else {
+            sp[-1] = se;
+          }
+        } else {
+          sp[-1] = new_error;
+        }
+      }
+      BREAK;
+
+      CASE(OP_using_dispose_end) : {
+        JSValue error_state = sp[-1];
+        sp--;
+        if (!JS_IsUninitialized(error_state)) {
+          JS_Throw(ctx, error_state);
+          goto exception;
+        }
+      }
+      BREAK;
+
+      CASE(OP_using_check) : {
+        int hint = pc[0];
+        JSValue method;
+        pc += 1;
+        sf->cur_pc = pc;
+        if (js_op_using_check(ctx, sp[-1], hint, &method)) {
+          goto exception;
+        }
+        sp[0] = method;
+        sp++;
+      }
+      BREAK;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             CASE(OP_iterator_next):
                 /* stack: iter_obj next catch_offset val */
             {
@@ -22545,6 +22754,9 @@ enum {
     TOK_EXTENDS,
     TOK_IMPORT,
     TOK_SUPER,
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  TOK_USING,
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     /* FutureReservedWords when parsing strict mode code */
     TOK_IMPLEMENTS,
     TOK_INTERFACE,
@@ -22579,6 +22791,10 @@ typedef struct BlockEnv {
     int scope_level;
     uint8_t has_iterator : 1;
     uint8_t is_regular_stmt : 1; // i.e. not a loop statement
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  uint8_t has_using : 1;       /* scope has using declarations needing disposal */
+  int using_scope_level;       /* scope level for OP_dispose_scope (-1 if none) */
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 } BlockEnv;
 
 typedef struct JSGlobalVar {
@@ -23386,6 +23602,15 @@ static __exception int ident_realloc(JSContext *ctx, char **pbuf, size_t *psize,
 /* convert a TOK_IDENT to a keyword when needed */
 static void update_token_ident(JSParseState *s)
 {
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  /* `using` is contextually reserved, not a true keyword. Leave it as
+     TOK_IDENT so it can be used as a regular identifier in expressions.
+     Using declarations are detected explicitly at statement and
+     for-loop head parsing via token_is_pseudo_keyword. */
+  if (s->token.u.ident.atom == JS_ATOM_using) {
+    return;
+  }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     if (s->token.u.ident.atom <= JS_ATOM_LAST_KEYWORD ||
             (s->token.u.ident.atom <= JS_ATOM_LAST_STRICT_KEYWORD &&
              s->cur_func->is_strict_mode) ||
@@ -24364,6 +24589,11 @@ static int simple_next_token(const uint8_t **pp, bool no_line_terminator)
                 } else if (c == 'a' && p[0] == 'w' && p[1] == 'a' &&
                            p[2] == 'i' && p[3] == 't' && !lre_js_is_ident_next(p[4])) {
                     return TOK_AWAIT;
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+        } else if (c == 'u' && p[0] == 's' && p[1] == 'i' && p[2] == 'n' && p[3] == 'g' &&
+                   !lre_js_is_ident_next(p[4])) {
+          return TOK_USING;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
                 }
                 return TOK_IDENT;
             }
@@ -24828,6 +25058,12 @@ static int push_scope(JSParseState *s)
         fd->scope_count++;
         fd->scopes[scope].parent = fd->scope_level;
         fd->scopes[scope].first = fd->scope_first;
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    fd->scopes[scope].has_using = 0;
+    fd->scopes[scope].is_await_using = 0;
+    fd->scopes[scope].using_label_catch = -1;
+    fd->scopes[scope].using_label_end = -1;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         emit_op(s, OP_enter_scope);
         emit_u16(s, scope);
         return fd->scope_level = scope;
@@ -25009,6 +25245,9 @@ typedef enum {
     JS_VAR_DEF_NEW_FUNCTION_DECL, /* async/generator function declaration */
     JS_VAR_DEF_CATCH,
     JS_VAR_DEF_VAR,
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  JS_VAR_DEF_USING,
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 } JSVarDefEnum;
 
 static int define_var(JSParseState *s, JSFunctionDef *fd, JSAtom name,
@@ -25025,6 +25264,9 @@ static int define_var(JSParseState *s, JSFunctionDef *fd, JSAtom name,
 
     case JS_VAR_DEF_LET:
     case JS_VAR_DEF_CONST:
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  case JS_VAR_DEF_USING:
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     case JS_VAR_DEF_FUNCTION_DECL:
     case JS_VAR_DEF_NEW_FUNCTION_DECL:
         idx = find_lexical_decl(ctx, fd, name, fd->scope_first, true);
@@ -25073,7 +25315,11 @@ redef_lex_error:
         if (fd->is_eval &&
                 (fd->eval_type == JS_EVAL_TYPE_GLOBAL ||
                  fd->eval_type == JS_EVAL_TYPE_MODULE) &&
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
                 fd->scope_level == fd->body_scope) {
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+        fd->scope_level == fd->body_scope && var_def_type != JS_VAR_DEF_USING) {
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             JSGlobalVar *hf;
             hf = add_global_var(s->ctx, fd, name);
             if (!hf) {
@@ -25088,6 +25334,10 @@ redef_lex_error:
                 var_kind = JS_VAR_FUNCTION_DECL;
             } else if (var_def_type == JS_VAR_DEF_NEW_FUNCTION_DECL) {
                 var_kind = JS_VAR_NEW_FUNCTION_DECL;
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+      } else if (var_def_type == JS_VAR_DEF_USING) {
+        var_kind = JS_VAR_USING;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             } else {
                 var_kind = JS_VAR_NORMAL;
             }
@@ -25095,7 +25345,11 @@ redef_lex_error:
             if (idx >= 0) {
                 vd = &fd->vars[idx];
                 vd->is_lexical = 1;
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
                 vd->is_const = (var_def_type == JS_VAR_DEF_CONST);
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+        vd->is_const = (var_def_type == JS_VAR_DEF_CONST || var_def_type == JS_VAR_DEF_USING);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             }
         }
         break;
@@ -25859,6 +26113,9 @@ fail:
 #define PF_POW_ALLOWED  (1 << 2)
 /* forbid the exponentiation operator in js_parse_unary() */
 #define PF_POW_FORBIDDEN (1 << 3)
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+#define PF_AWAIT_USING (1 << 4)
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
 static __exception int js_parse_postfix_expr(JSParseState *s, int parse_flags);
 
@@ -27081,6 +27338,11 @@ static __exception int js_define_var(JSParseState *s, JSAtom name, int tok)
     case TOK_VAR:
         var_def_type = JS_VAR_DEF_VAR;
         break;
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  case TOK_USING:
+    var_def_type = JS_VAR_DEF_USING;
+    break;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     case TOK_CATCH:
         var_def_type = JS_VAR_DEF_CATCH;
         break;
@@ -28473,6 +28735,10 @@ ret_true:
     return 0;
 }
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+static __exception int js_parse_var(JSParseState *s, int parse_flags, int tok, bool export_flag);
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 /* allowed parse_flags: PF_POW_ALLOWED, PF_POW_FORBIDDEN */
 static __exception int js_parse_unary(JSParseState *s, int parse_flags)
 {
@@ -28571,8 +28837,13 @@ static __exception int js_parse_unary(JSParseState *s, int parse_flags)
         if (js_parse_unary(s, PF_POW_FORBIDDEN)) {
             return -1;
         }
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
         s->cur_func->has_await = true;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         emit_op(s, OP_await);
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    s->cur_func->has_await = true;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         parse_flags = 0;
         break;
     default:
@@ -29263,6 +29534,10 @@ static void push_break_entry(JSFunctionDef *fd, BlockEnv *be,
     be->scope_level = fd->scope_level;
     be->has_iterator = false;
     be->is_regular_stmt = false;
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  be->has_using = false;
+  be->using_scope_level = -1;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 }
 
 static void pop_break_entry(JSFunctionDef *fd)
@@ -29304,6 +29579,14 @@ static __exception int emit_break(JSParseState *s, JSAtom name, int is_cont)
         for (; i < top->drop_count; i++) {
             emit_op(s, OP_drop);
         }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    if (top->has_using) {
+      emit_op(s, OP_using_dispose_init);
+      emit_op(s, OP_dispose_scope);
+      emit_u16(s, top->using_scope_level);
+      emit_op(s, OP_using_dispose_end);
+    }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         if (top->label_finally != -1) {
             /* must push dummy value to keep same stack depth */
             emit_op(s, OP_undefined);
@@ -29342,7 +29625,11 @@ static void emit_return(JSParseState *s, bool hasval)
 
     top = s->cur_func->top_break;
     while (top != NULL) {
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
         if (top->has_iterator || top->label_finally != -1) {
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+    if (top->has_iterator || top->label_finally != -1 || top->has_using) {
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             if (!hasval) {
                 emit_op(s, OP_undefined);
                 hasval = true;
@@ -29378,6 +29665,16 @@ static void emit_return(JSParseState *s, bool hasval)
                     emit_op(s, OP_undefined); /* dummy catch offset */
                     emit_op(s, OP_iterator_close);
                 }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+      } else if (top->has_using) {
+        /* Dispose using variables. The return value is on TOS.
+           stack: ret_val */
+        emit_op(s, OP_using_dispose_init); /* initial error_state */
+        emit_op(s, OP_dispose_scope);
+        emit_u16(s, top->using_scope_level);
+        emit_op(s, OP_using_dispose_end);
+        /* stack: ret_val */
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             } else {
                 /* execute the "finally" block */
                 emit_goto(s, OP_gosub, top->label_finally);
@@ -29429,19 +29726,66 @@ static __exception int js_parse_statement(JSParseState *s)
 
 static __exception int js_parse_block(JSParseState *s)
 {
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  JSFunctionDef *fd = s->cur_func;
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     if (js_parse_expect(s, '{')) {
         return -1;
     }
     if (s->token.val != '}') {
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    BlockEnv using_be;
+    int has_using_be = 0;
+    int scope_level;
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         push_scope(s);
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    scope_level = fd->scope_level;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         for (;;) {
             if (js_parse_statement_or_decl(s, DECL_MASK_ALL)) {
                 return -1;
             }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+      if (!has_using_be && fd->scopes[scope_level].has_using) {
+        has_using_be = 1;
+        push_break_entry(fd, &using_be, JS_ATOM_NULL, -1, -1, 1);
+        using_be.has_using = true;
+        using_be.using_scope_level = scope_level;
+      }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             if (s->token.val == '}') {
                 break;
             }
         }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    if (has_using_be) {
+      int label_catch = fd->scopes[scope_level].using_label_catch;
+      int label_end = fd->scopes[scope_level].using_label_end;
+
+      pop_break_entry(fd);
+
+      if (js_is_live_code(s)) {
+        emit_op(s, OP_drop);               /* drop catch_offset */
+        emit_op(s, OP_using_dispose_init); /* initial error_state: no error */
+        emit_op(s, OP_dispose_scope);
+        emit_u16(s, scope_level);
+        emit_op(s, OP_using_dispose_end);
+        emit_goto(s, OP_goto, label_end);
+      }
+
+      emit_label(s, label_catch);
+      /* Stack: exception_value (= initial error_state) */
+      emit_op(s, OP_dispose_scope);
+      emit_u16(s, scope_level);
+      /* Stack: final_error_state (original or SuppressedError) */
+      emit_op(s, OP_throw);
+
+      emit_label(s, label_end);
+    }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         pop_scope(s);
     }
     if (next_token(s)) {
@@ -29464,16 +29808,37 @@ static __exception int js_parse_var(JSParseState *s, int parse_flags, int tok,
                 return js_parse_error_reserved_identifier(s);
             }
             name = JS_DupAtom(ctx, s->token.u.ident.atom);
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
             if (name == JS_ATOM_let && (tok == TOK_LET || tok == TOK_CONST)) {
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+      if (name == JS_ATOM_let && (tok == TOK_LET || tok == TOK_CONST || tok == TOK_USING)) {
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
                 js_parse_error(s, "'let' is not a valid lexical identifier");
                 goto var_error;
             }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+      int using_method_idx = -1;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             if (next_token(s)) {
                 goto var_error;
             }
             if (js_define_var(s, name, tok)) {
                 goto var_error;
             }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+      if (tok == TOK_USING) {
+        /* Allocate a paired hidden local for the cached dispose
+           method. Must be allocated immediately after the value
+           var so OP_using_dispose can locate it at value_idx + 1.
+        */
+        using_method_idx = add_scope_var(ctx, fd, JS_ATOM__using_dispose_, JS_VAR_USING_METHOD);
+        if (using_method_idx < 0) {
+          goto var_error;
+        }
+        fd->vars[using_method_idx].is_lexical = 1;
+        fd->vars[using_method_idx].is_const = 1;
+      }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             if (export_flag) {
                 if (!add_export_entry(s, s->cur_func->module, name, name,
                                       JS_EXPORT_TYPE_LOCAL)) {
@@ -29504,18 +29869,65 @@ static __exception int js_parse_var(JSParseState *s, int parse_flags, int tok,
                     put_lvalue(s, opcode, scope, name1, label,
                                PUT_LVALUE_NOKEEP, false);
                 } else {
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+          bool init;
+
+          if (tok == TOK_USING) {
+            bool is_await = (parse_flags & PF_AWAIT_USING) != 0;
+
+            if (!fd->scopes[fd->scope_level].has_using) {
+              /* First 'using' in this scope: set up labels
+                 for the catch handler and end of disposal */
+              fd->scopes[fd->scope_level].has_using = 1;
+              fd->scopes[fd->scope_level].using_label_catch = new_label(s);
+              fd->scopes[fd->scope_level].using_label_end = new_label(s);
+
+              /* Emit OP_catch: push catch_offset on the value
+                 stack. If an exception occurs, control jumps
+                 to catch_label with the exception value on the
+                 stack instead of catch_offset. */
+              emit_goto(s, OP_catch, fd->scopes[fd->scope_level].using_label_catch);
+            }
+            if (is_await) {
+              fd->scopes[fd->scope_level].is_await_using = 1;
+            }
+          }
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
                     if (js_parse_assign_expr2(s, parse_flags)) {
                         goto var_error;
                     }
                     set_object_name(s, name);
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
                     emit_op(s, (tok == TOK_CONST || tok == TOK_LET) ?
                             OP_scope_put_var_init : OP_scope_put_var);
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+
+          if (tok == TOK_USING) {
+            emit_op(s, OP_using_check);
+            emit_u8(s, (parse_flags & PF_AWAIT_USING) != 0);
+            /* Stack: value, method. Store the method first.
+               Emit OP_put_loc directly (bypasses atom lookup)
+               so multiple using decls with the shared hidden
+               atom name don't collide. */
+            emit_op(s, OP_put_loc);
+            emit_u16(s, using_method_idx);
+          }
+
+          init = (tok == TOK_CONST || tok == TOK_LET || tok == TOK_USING);
+          emit_op(s, init ? OP_scope_put_var_init : OP_scope_put_var);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
                     emit_atom(s, name);
                     emit_u16(s, fd->scope_level);
                 }
             } else {
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
                 if (tok == TOK_CONST) {
                     js_parse_error(s, "missing initializer for const variable");
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+        if (tok == TOK_CONST || tok == TOK_USING) {
+          js_parse_error(s, "missing initializer for variable");
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
                     goto var_error;
                 }
                 if (tok == TOK_LET) {
@@ -29531,6 +29943,12 @@ static __exception int js_parse_var(JSParseState *s, int parse_flags, int tok,
             int skip_bits;
             if ((s->token.val == '[' || s->token.val == '{')
                     &&  js_parse_skip_parens_token(s, &skip_bits, false) == '=') {
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+        /* using declarations do not allow binding patterns */
+        if (tok == TOK_USING) {
+          return js_parse_error(s, "binding patterns are not allowed in using declarations");
+        }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
                 emit_op(s, OP_undefined);
                 if (js_parse_destructuring_element(s, tok, false, true, skip_bits & SKIP_HAS_ELLIPSIS, true, export_flag, parse_flags) < 0) {
                     return -1;
@@ -29602,6 +30020,35 @@ static int is_let(JSParseState *s, int decl_mask)
     return res;
 }
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+/* Return 1 if the current token is `using` introducing a UsingDeclaration,
+   0 if it is a plain identifier usage, or -1 on error.
+   If `is_for_of` is true, `using of` is specifically treated as identifier
+   per the for-of lookahead restriction. */
+static int is_using(JSParseState *s, bool is_for_of) {
+  int res = false;
+  if (token_is_pseudo_keyword(s, JS_ATOM_using)) {
+    JSParsePos pos;
+    js_parse_get_pos(s, &pos);
+    if (next_token(s)) {
+      return -1;
+    }
+    /* No line terminator allowed between `using` and the binding */
+    if (s->last_line_num == s->token.line_num) {
+      if (s->token.val == TOK_IDENT && !s->token.u.ident.is_reserved) {
+        if (!(is_for_of && s->token.u.ident.atom == JS_ATOM_of)) {
+          res = true;
+        }
+      }
+    }
+    if (js_parse_seek_token(s, &pos)) {
+      res = -1;
+    }
+  }
+  return res;
+}
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 /* XXX: handle IteratorClose when exiting the loop before the
    enumeration is done */
 static __exception int js_parse_for_in_of(JSParseState *s, int label_name,
@@ -29651,10 +30098,43 @@ static __exception int js_parse_for_in_of(JSParseState *s, int label_name,
     default:
         return -1;
     }
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
     if (tok == TOK_VAR || tok == TOK_LET || tok == TOK_CONST) {
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+  bool is_await_using = false;
+  if (tok == TOK_AWAIT) {
+    int u;
+    if (!(s->cur_func->func_kind & JS_FUNC_ASYNC))
+      return js_parse_error(s, "unexpected 'await' keyword");
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         if (next_token(s)) {
             return -1;
         }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    u = is_using(s, false);
+    if (u < 0) {
+      return -1;
+    }
+    if (!u) {
+      return js_parse_error(s, "'using' expected");
+    }
+    tok = TOK_USING;
+    is_await_using = true;
+    s->cur_func->has_await = true;
+  } else if (token_is_pseudo_keyword(s, JS_ATOM_using)) {
+    int u = is_using(s, true);
+    if (u < 0) {
+      return -1;
+    }
+    if (u) {
+      tok = TOK_USING;
+    }
+  }
+  if (tok == TOK_VAR || tok == TOK_LET || tok == TOK_CONST || tok == TOK_USING) {
+        if (next_token(s)) {
+            return -1;
+        }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
         if (!(s->token.val == TOK_IDENT && !s->token.u.ident.is_reserved)) {
             if (s->token.val == '[' || s->token.val == '{') {
@@ -29667,7 +30147,16 @@ static __exception int js_parse_for_in_of(JSParseState *s, int label_name,
             }
             var_name = JS_ATOM_NULL;
         } else {
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+      bool init;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             var_name = JS_DupAtom(ctx, s->token.u.ident.atom);
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+      if (var_name == JS_ATOM_let && (tok == TOK_LET || tok == TOK_CONST || tok == TOK_USING)) {
+        JS_FreeAtom(s->ctx, var_name);
+        return js_parse_error(s, "'let' is not a valid lexical identifier");
+      }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             if (next_token(s)) {
                 JS_FreeAtom(s->ctx, var_name);
                 return -1;
@@ -29676,11 +30165,43 @@ static __exception int js_parse_for_in_of(JSParseState *s, int label_name,
                 JS_FreeAtom(s->ctx, var_name);
                 return -1;
             }
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
             emit_op(s, (tok == TOK_CONST || tok == TOK_LET) ?
                     OP_scope_put_var_init : OP_scope_put_var);
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+      if (tok == TOK_USING) {
+        int mi = add_scope_var(ctx, fd, JS_ATOM__using_dispose_, JS_VAR_USING_METHOD);
+        if (mi < 0) {
+          JS_FreeAtom(s->ctx, var_name);
+          return -1;
+        }
+        fd->vars[mi].is_lexical = 1;
+        fd->vars[mi].is_const = 1;
+        emit_op(s, OP_using_check);
+        emit_u8(s, is_await_using);
+        emit_op(s, OP_put_loc);
+        emit_u16(s, mi);
+      }
+      init = (tok == TOK_CONST || tok == TOK_LET || tok == TOK_USING);
+      emit_op(s, init ? OP_scope_put_var_init : OP_scope_put_var);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             emit_atom(s, var_name);
             emit_u16(s, fd->scope_level);
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+      if (tok == TOK_USING) {
+        if (!fd->scopes[fd->scope_level].has_using) {
+          fd->scopes[fd->scope_level].has_using = 1;
+          fd->scopes[fd->scope_level].using_label_catch = new_label(s);
+          fd->scopes[fd->scope_level].using_label_end = new_label(s);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+        if (is_await_using) {
+          fd->scopes[fd->scope_level].is_await_using = 1;
+        }
+      }
+        }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     } else if (!is_async && token_is_pseudo_keyword(s, JS_ATOM_async) && peek_token(s, false) == TOK_OF) {
         return js_parse_error(s, "'for of' expression cannot start with 'async'");
     } else {
@@ -29737,6 +30258,11 @@ static __exception int js_parse_for_in_of(JSParseState *s, int label_name,
         if (is_async) {
             return js_parse_error(s, "'for await' loop should be used with 'of'");
         }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    if (tok == TOK_USING) {
+      return js_parse_error(s, "using declaration not allowed in for-in");
+    }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         if (has_initializer &&
                 (tok != TOK_VAR || fd->is_strict_mode || has_destructuring)) {
 initializer_error:
@@ -29806,10 +30332,51 @@ initializer_error:
     }
 
     emit_label(s, label_body);
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  {
+    bool scope_has_using = fd->scopes[fd->scope_level].has_using;
+    int using_scope_level = fd->scope_level;
+    BlockEnv using_be;
+    int had_using_be = 0;
+
+    if (scope_has_using) {
+      emit_goto(s, OP_catch, fd->scopes[using_scope_level].using_label_catch);
+      push_break_entry(fd, &using_be, JS_ATOM_NULL, -1, -1, 1);
+      using_be.has_using = true;
+      using_be.using_scope_level = using_scope_level;
+      had_using_be = 1;
+    }
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     if (js_parse_statement(s)) {
         return -1;
     }
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    if (had_using_be) {
+      pop_break_entry(fd);
+    }
+
+    if (scope_has_using && js_is_live_code(s)) {
+      emit_op(s, OP_drop);
+      emit_op(s, OP_using_dispose_init);
+      emit_op(s, OP_dispose_scope);
+      emit_u16(s, using_scope_level);
+      emit_op(s, OP_using_dispose_end);
+      emit_goto(s, OP_goto, fd->scopes[using_scope_level].using_label_end);
+    }
+
+    if (scope_has_using) {
+      emit_label(s, fd->scopes[using_scope_level].using_label_catch);
+      emit_op(s, OP_dispose_scope);
+      emit_u16(s, using_scope_level);
+      emit_op(s, OP_throw);
+
+      emit_label(s, fd->scopes[using_scope_level].using_label_end);
+    }
+  }
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     close_scopes(s, s->cur_func->scope_level, block_scope_level);
 
     emit_label(s, label_cont);
@@ -29964,6 +30531,44 @@ static __exception int js_parse_statement_or_decl(JSParseState *s,
             goto fail;
         }
         break;
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  case TOK_AWAIT:
+    /* Check for 'await using' declaration */
+    if (s->cur_func->func_kind & JS_FUNC_ASYNC) {
+      JSParsePos pos;
+      int u;
+      js_parse_get_pos(s, &pos);
+      if (next_token(s)) { /* skip 'await' */
+        goto fail;
+      }
+      u = is_using(s, false);
+      if (u < 0) {
+        goto fail;
+      }
+      if (u) {
+        if (!(decl_mask & DECL_MASK_OTHER)) {
+          js_parse_error(s, "lexical declarations can't appear in single-statement context");
+          goto fail;
+        }
+        s->cur_func->has_await = true;
+        if (next_token(s)) { /* skip 'using' */
+          goto fail;
+        }
+        if (js_parse_var(s, PF_IN_ACCEPTED | PF_AWAIT_USING, TOK_USING, /*export_flag*/ false)) {
+          goto fail;
+        }
+        if (js_parse_expect_semi(s)) {
+          goto fail;
+        }
+        break;
+      }
+      /* Not 'await using': restore to parse as expression */
+      if (js_parse_seek_token(s, &pos)) {
+        goto fail;
+      }
+    }
+    goto hasexpr;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     case TOK_LET:
     case TOK_CONST:
 haslet:
@@ -30100,6 +30705,9 @@ haslet:
     case TOK_FOR: {
         int label_cont, label_break, label_body, label_test;
         int pos_cont, pos_body, block_scope_level;
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    int for_scope_level;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         BlockEnv break_entry;
         int tok, bits;
         bool is_async;
@@ -30140,6 +30748,9 @@ haslet:
         /* create scope for the lexical variables declared in the initial,
            test and increment expressions */
         push_scope(s);
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    for_scope_level = s->cur_func->scope_level;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         /* initial expression */
         tok = s->token.val;
         if (tok != ';') {
@@ -30152,11 +30763,59 @@ haslet:
             default:
                 goto fail;
             }
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
             if (tok == TOK_VAR || tok == TOK_LET || tok == TOK_CONST) {
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+      if (tok != TOK_VAR && tok != TOK_LET && tok != TOK_CONST && token_is_pseudo_keyword(s, JS_ATOM_using)) {
+        int u = is_using(s, false);
+        if (u < 0) {
+          goto fail;
+        }
+        if (u) {
+          tok = TOK_USING;
+        }
+      }
+      if (tok == TOK_AWAIT && (s->cur_func->func_kind & JS_FUNC_ASYNC)) {
+        /* Check for `await using` declaration head */
+        JSParsePos pos;
+        int u;
+        js_parse_get_pos(s, &pos);
+        if (next_token(s)) { /* skip 'await' */
+          goto fail;
+        }
+        u = is_using(s, false);
+        if (u < 0) {
+          goto fail;
+        }
+        if (u) {
+          s->cur_func->has_await = true;
+          tok = TOK_USING;
+          if (next_token(s)) { /* skip 'using' */
+            goto fail;
+          }
+          if (js_parse_var(s, PF_IN_ACCEPTED | PF_AWAIT_USING, TOK_USING, false)) {
+            goto fail;
+          }
+          goto for_init_done;
+        }
+        if (js_parse_seek_token(s, &pos)) {
+          goto fail;
+        }
+      }
+      if (tok == TOK_VAR || tok == TOK_LET || tok == TOK_CONST || tok == TOK_USING) {
+        int pf = 0;
+        if (tok == TOK_USING && is_async) {
+          pf |= PF_AWAIT_USING;
+        }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
                 if (next_token(s)) {
                     goto fail;
                 }
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
                 if (js_parse_var(s, 0, tok, /*export_flag*/false)) {
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+        if (js_parse_var(s, pf, tok, /*export_flag*/ false)) {
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
                     goto fail;
                 }
             } else {
@@ -30166,6 +30825,9 @@ haslet:
                 emit_op(s, OP_drop);
             }
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    for_init_done:
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             /* close the closures before the first iteration */
             close_scopes(s, s->cur_func->scope_level, block_scope_level);
         }
@@ -30180,6 +30842,13 @@ haslet:
 
         push_break_entry(s->cur_func, &break_entry,
                          label_name, label_break, label_cont, 0);
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    if (s->cur_func->scopes[for_scope_level].has_using) {
+      break_entry.has_using = true;
+      break_entry.using_scope_level = for_scope_level;
+      break_entry.drop_count = 1; /* catch_offset from OP_catch */
+    }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
         /* test expression */
         if (s->token.val == ';') {
@@ -30255,6 +30924,29 @@ haslet:
         emit_label(s, label_break);
 
         pop_break_entry(s->cur_func);
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+
+    if (s->cur_func->scopes[for_scope_level].has_using) {
+      int label_catch = s->cur_func->scopes[for_scope_level].using_label_catch;
+      int label_end = s->cur_func->scopes[for_scope_level].using_label_end;
+
+      /* Normal exit: drop catch_offset, dispose */
+      emit_op(s, OP_drop);
+      emit_op(s, OP_using_dispose_init);
+      emit_op(s, OP_dispose_scope);
+      emit_u16(s, for_scope_level);
+      emit_op(s, OP_using_dispose_end);
+      emit_goto(s, OP_goto, label_end);
+
+      /* Catch handler: exception on stack */
+      emit_label(s, label_catch);
+      emit_op(s, OP_dispose_scope);
+      emit_u16(s, for_scope_level);
+      emit_op(s, OP_throw);
+
+      emit_label(s, label_end);
+    }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         pop_scope(s);
     }
     break;
@@ -30368,6 +31060,40 @@ haslet:
                     js_parse_error(s, "invalid switch statement");
                     goto fail;
                 }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+        /* `using` / `await using` declarations are not allowed
+           directly within a CaseClause or DefaultClause
+           (early error per spec). */
+        if (token_is_pseudo_keyword(s, JS_ATOM_using)) {
+          int u = is_using(s, false);
+          if (u < 0) {
+            goto fail;
+          }
+          if (u) {
+            js_parse_error(s, "using declaration is not allowed in this context");
+            goto fail;
+          }
+        }
+        if (s->token.val == TOK_AWAIT && (s->cur_func->func_kind & JS_FUNC_ASYNC)) {
+          JSParsePos pos;
+          int u;
+          js_parse_get_pos(s, &pos);
+          if (next_token(s)) {
+            goto fail;
+          }
+          u = is_using(s, false);
+          if (u < 0) {
+            goto fail;
+          }
+          if (js_parse_seek_token(s, &pos)) {
+            goto fail;
+          }
+          if (u) {
+            js_parse_error(s, "await using declaration is not allowed in this context");
+            goto fail;
+          }
+        }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
                 if (js_parse_statement_or_decl(s, DECL_MASK_ALL)) {
                     goto fail;
                 }
@@ -30626,9 +31352,45 @@ haslet:
         default:
             goto fail;
         }
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
         if (token_is_pseudo_keyword(s, JS_ATOM_async) &&
                 peek_token(s, true) == TOK_FUNCTION) {
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+    if (token_is_pseudo_keyword(s, JS_ATOM_using)) {
+      int u = is_using(s, false);
+      if (u < 0) {
+        goto fail;
+      }
+      if (u) {
+        JSFunctionDef *fd = s->cur_func;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             if (!(decl_mask & DECL_MASK_OTHER)) {
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+          js_parse_error(s, "lexical declarations can't appear in single-statement context");
+          goto fail;
+        }
+        if (fd->is_eval &&
+            (fd->eval_type == JS_EVAL_TYPE_GLOBAL || fd->eval_type == JS_EVAL_TYPE_DIRECT ||
+             fd->eval_type == JS_EVAL_TYPE_INDIRECT) &&
+            fd->scope_level == fd->body_scope) {
+          js_parse_error(s, "using declaration is not allowed at the top level of a script");
+          goto fail;
+        }
+        if (next_token(s)) {
+          goto fail;
+        }
+        if (js_parse_var(s, PF_IN_ACCEPTED, TOK_USING, /*export_flag*/ false)) {
+          goto fail;
+        }
+        if (js_parse_expect_semi(s)) {
+          goto fail;
+        }
+        break;
+      }
+    }
+    if (token_is_pseudo_keyword(s, JS_ATOM_async) && peek_token(s, true) == TOK_FUNCTION) {
+            if (!(decl_mask & DECL_MASK_OTHER)) {
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 func_decl_error:
                 js_parse_error(s, "function declarations can't appear in single-statement context");
                 goto fail;
@@ -33157,6 +33919,9 @@ fail1:
     case TOK_VAR:
     case TOK_LET:
     case TOK_CONST:
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  case TOK_USING:
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         return js_parse_var(s, PF_IN_ACCEPTED, tok, /*export_flag*/true);
     default:
         return js_parse_error(s, "invalid export syntax");
@@ -33429,6 +34194,12 @@ static JSFunctionDef *js_new_function_def(JSContext *ctx,
     fd->scope_count = 1;
     fd->scopes[0].first = -1;
     fd->scopes[0].parent = -1;
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  fd->scopes[0].has_using = 0;
+  fd->scopes[0].is_await_using = 0;
+  fd->scopes[0].using_label_catch = -1;
+  fd->scopes[0].using_label_end = -1;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     fd->scope_level = 0;  /* 0: var/arg scope */
     fd->scope_first = -1;
     fd->body_scope = -1;
@@ -35884,6 +36655,62 @@ next: ;
         }
         break;
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    case OP_dispose_scope: {
+      int scope_idx, scope = get_u16(bc_buf + pos + 1);
+      bool is_async = s->scopes[scope].is_await_using;
+
+      for (scope_idx = s->scopes[scope].first; scope_idx >= 0;) {
+        JSVarDef *vd = &s->vars[scope_idx];
+        if (vd->scope_level == scope) {
+          if (vd->var_kind == JS_VAR_USING) {
+            if (is_async) {
+              int label_catch = new_label_fd(s);
+              int label_end = new_label_fd(s);
+              if (label_catch < 0 || label_end < 0) {
+                dbuf_set_error(&bc_out);
+                break;
+              }
+
+              dbuf_putc(&bc_out, OP_catch);
+              dbuf_put_u32(&bc_out, label_catch);
+              update_label(s, label_catch, 1);
+              s->jump_size++;
+
+              dbuf_putc(&bc_out, OP_using_dispose_async);
+              dbuf_put_u16(&bc_out, scope_idx);
+
+              dbuf_putc(&bc_out, OP_await);
+              dbuf_putc(&bc_out, OP_drop);
+              dbuf_putc(&bc_out, OP_drop);
+
+              dbuf_putc(&bc_out, OP_goto);
+              dbuf_put_u32(&bc_out, label_end);
+              update_label(s, label_end, 1);
+              s->jump_size++;
+
+              dbuf_putc(&bc_out, OP_label);
+              dbuf_put_u32(&bc_out, label_catch);
+              s->label_slots[label_catch].pos2 = bc_out.size;
+
+              dbuf_putc(&bc_out, OP_using_dispose_merge);
+
+              dbuf_putc(&bc_out, OP_label);
+              dbuf_put_u32(&bc_out, label_end);
+              s->label_slots[label_end].pos2 = bc_out.size;
+            } else {
+              dbuf_putc(&bc_out, OP_using_dispose);
+              dbuf_put_u16(&bc_out, scope_idx);
+            }
+          }
+          scope_idx = vd->scope_next;
+        } else {
+          break;
+        }
+      }
+    } break;
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         case OP_set_name: {
             /* remove dummy set_name opcodes */
             JSAtom name = get_u32(bc_buf + pos + 1);
@@ -37912,6 +38739,9 @@ static __exception int js_parse_directives(JSParseState *s)
         case TOK_IF:
         case TOK_RETURN:
         case TOK_VAR:
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    case TOK_USING:
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         case TOK_THIS:
         case TOK_DELETE:
         case TOK_TYPEOF:
@@ -38517,11 +39347,28 @@ static __exception int js_parse_function_decl2(JSParseState *s,
         goto fail;
     }
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  {
+    BlockEnv using_be;
+    int has_using_be = 0;
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     while (s->token.val != '}') {
         if (js_parse_source_element(s)) {
             goto fail;
         }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+      /* Check if a 'using' was encountered in the body scope */
+      if (!has_using_be && fd->scopes[fd->body_scope].has_using) {
+        has_using_be = 1;
+        push_break_entry(fd, &using_be, JS_ATOM_NULL, -1, -1, 1);
+        using_be.has_using = true;
+        using_be.using_scope_level = fd->body_scope;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
     /* save the function source code */
     if (!fd->strip_source) {
@@ -38531,16 +39378,49 @@ static __exception int js_parse_function_decl2(JSParseState *s,
             goto fail;
         }
     }
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
 
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     if (next_token(s)) {
         /* consume the '}' */
         goto fail;
     }
 
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
     /* in case there is no return, add one */
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+    if (has_using_be) {
+      int label_catch = fd->scopes[fd->body_scope].using_label_catch;
+      int label_end = fd->scopes[fd->body_scope].using_label_end;
+
+      pop_break_entry(fd);
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+    if (js_is_live_code(s)) {
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+        emit_op(s, OP_drop);               /* drop catch_offset */
+        emit_op(s, OP_using_dispose_init); /* initial error_state */
+        emit_op(s, OP_dispose_scope);
+        emit_u16(s, fd->body_scope);
+        emit_op(s, OP_using_dispose_end);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+        emit_return(s, false);
+    }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+
+      emit_label(s, label_catch);
+      emit_op(s, OP_dispose_scope);
+      emit_u16(s, fd->body_scope);
+      emit_op(s, OP_throw);
+
+      emit_label(s, label_end);
+    } else {
     if (js_is_live_code(s)) {
         emit_return(s, false);
     }
+    }
+  }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 done:
     s->cur_func = fd->parent;
 
@@ -38684,6 +39564,10 @@ static __exception int js_parse_program(JSParseState *s)
 {
     JSFunctionDef *fd = s->cur_func;
     int idx;
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  BlockEnv using_be;
+  int has_using_be = 0;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
     if (next_token(s)) {
         return -1;
@@ -38709,19 +39593,81 @@ static __exception int js_parse_program(JSParseState *s)
         if (js_parse_source_element(s)) {
             return -1;
         }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    /* Check if a 'using' was encountered at the body scope level */
+    if (!has_using_be && fd->scopes[fd->body_scope].has_using) {
+      has_using_be = 1;
+      push_break_entry(fd, &using_be, JS_ATOM_NULL, -1, -1, 1);
+      using_be.has_using = true;
+      using_be.using_scope_level = fd->body_scope;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+    }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  if (has_using_be) {
+    int label_catch = fd->scopes[fd->body_scope].using_label_catch;
+    int label_end = fd->scopes[fd->body_scope].using_label_end;
+
+    pop_break_entry(fd);
+
+    if (js_is_live_code(s)) {
+      /* Normal path: drop catch_offset, dispose, then return */
+      emit_op(s, OP_drop);               /* drop catch_offset */
+      emit_op(s, OP_using_dispose_init); /* initial error_state */
+      emit_op(s, OP_dispose_scope);
+      emit_u16(s, fd->body_scope);
+      emit_op(s, OP_using_dispose_end);
     }
 
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     if (!s->is_module) {
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
         /* return the value of the hidden variable eval_ret_idx  */
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         if (fd->func_kind == JS_FUNC_ASYNC) {
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
             /* wrap the return value in an object so that promises can
                be safely returned */
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             emit_op(s, OP_object);
             emit_op(s, OP_dup);
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
 
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             emit_op(s, OP_get_loc);
             emit_u16(s, fd->eval_ret_idx);
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+        emit_op(s, OP_put_field);
+        emit_atom(s, JS_ATOM_value);
+      } else {
+        emit_op(s, OP_get_loc);
+        emit_u16(s, fd->eval_ret_idx);
+      }
+      emit_return(s, true);
+    } else {
+      emit_return(s, false);
+    }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    /* Catch handler */
+    emit_label(s, label_catch);
+    emit_op(s, OP_dispose_scope);
+    emit_u16(s, fd->body_scope);
+    emit_op(s, OP_throw);
+
+    emit_label(s, label_end);
+  } else {
+    if (!s->is_module) {
+      if (fd->func_kind == JS_FUNC_ASYNC) {
+        emit_op(s, OP_object);
+        emit_op(s, OP_dup);
+        emit_op(s, OP_get_loc);
+        emit_u16(s, fd->eval_ret_idx);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
             emit_op(s, OP_put_field);
             emit_atom(s, JS_ATOM_value);
         } else {
@@ -38732,6 +39678,9 @@ static __exception int js_parse_program(JSParseState *s)
     } else {
         emit_return(s, false);
     }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
     return 0;
 }
@@ -39191,7 +40140,11 @@ typedef enum BCTagEnum {
     BC_TAG_SYMBOL,
 } BCTagEnum;
 
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
 #define BC_VERSION 28
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+#define BC_VERSION 29
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 #define BC_VERSION_MIN 25
 
 typedef struct BCWriterState {
@@ -39958,7 +40911,11 @@ static int JS_WriteObjectAtoms(BCWriterState *s)
 
     dbuf1 = s->dbuf;
     js_dbuf_init(s->ctx, &s->dbuf);
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
     bc_put_u8(s, BC_VERSION);
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+    bc_put_u8(s, s->allow_bytecode ? BC_VERSION : 28);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     bc_put_u32(s, 0); // checksum, filled in after serialization
 
     bc_put_leb128(s, s->idx_to_atom_count);
@@ -40061,6 +41018,9 @@ uint8_t *JS_WriteObject(JSContext *ctx, size_t *psize, JSValueConst obj,
 }
 
 typedef struct BCReaderState {
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    bool legacy_resource_layout;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     JSContext *ctx;
     const uint8_t *buf_start, *ptr, *buf_end;
     uint32_t first_atom;
@@ -40234,6 +41194,18 @@ static int bc_get_buf(BCReaderState *s, void *buf, uint32_t buf_len)
     return 0;
 }
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+/* Existing firmware, the REPL and the lazy builtins use the pre-ERM atom table. */
+static const uint16_t bc_pre_erm_atoms[] = {
+    JS_ATOM_NULL,
+#define JX_PRE_ERM_ATOMS
+#define DEF(name, str) JS_ATOM_ ## name,
+#include "quickjs-atom.h"
+#undef DEF
+#undef JX_PRE_ERM_ATOMS
+};
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 static int bc_idx_to_atom(BCReaderState *s, JSAtom *patom, uint32_t idx)
 {
     JSAtom atom;
@@ -40241,7 +41213,11 @@ static int bc_idx_to_atom(BCReaderState *s, JSAtom *patom, uint32_t idx)
     if (__JS_AtomIsTaggedInt(idx)) {
         atom = idx;
     } else if (idx < s->first_atom) {
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
         atom = JS_DupAtom(s->ctx, idx);
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+        atom = JS_DupAtom(s->ctx, s->legacy_resource_layout ? bc_pre_erm_atoms[idx] : idx);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     } else {
         idx -= s->first_atom;
         if (idx >= s->idx_to_atom_count) {
@@ -40338,6 +41314,18 @@ static int JS_ReadFunctionBytecode(BCReaderState *s, JSFunctionBytecode *b,
     pos = 0;
     while (pos < bc_len) {
         op = bc_buf[pos];
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+        /* ERM inserts six instructions immediately before the original nop. */
+        if (s->legacy_resource_layout && op >= OP_using_dispose_init) {
+            op += OP_nop - OP_using_dispose_init;
+            if (op >= OP_COUNT) {
+                b->byte_code_len = pos;
+                JS_ThrowSyntaxError(s->ctx, "invalid legacy bytecode opcode");
+                return -1;
+            }
+            bc_buf[pos] = op;
+        }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         len = short_opcode_info(op).size;
         switch (short_opcode_info(op).fmt) {
         case OP_FMT_atom:
@@ -41345,6 +42333,12 @@ static int JS_ReadObjectAtoms(BCReaderState *s)
     if (bc_get_u8(s, &v8)) {
         return -1;
     }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    if (s->allow_bytecode && v8 < 29) {
+        s->legacy_resource_layout = true;
+        s->first_atom = countof(bc_pre_erm_atoms);
+    }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     /* Older RegExp bytecode has the same format and remains readable. */
     if (v8 < BC_VERSION_MIN || v8 > BC_VERSION) {
         JS_ThrowSyntaxError(s->ctx, "invalid version (%d expected=%d..%d)",
@@ -41761,6 +42755,18 @@ static JSValue JS_NewGlobalCConstructor(JSContext *ctx, const char *name,
     return func_obj;
 }
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+static JSValue JS_NewGlobalCConstructorMagic(JSContext *ctx, const char *name, JSCFunctionMagic *func, int length,
+                                             JSValueConst proto, int magic) {
+  /* Used to squelch a -Wcast-function-type warning. */
+  JSCFunctionType ft = {.constructor_magic = func};
+  JSValue func_obj;
+
+  func_obj = JS_NewCFunction2(ctx, ft.constructor, name, length, JS_CFUNC_constructor_or_func_magic, magic);
+  JS_NewGlobalCConstructor2(ctx, func_obj, name, proto);
+  return func_obj;
+}
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 static JSValue JS_NewObjectProtoList(JSContext *ctx, JSValueConst proto,
                                      const JSCFunctionListEntry *fields, int n_fields)
 {
@@ -43779,10 +44785,24 @@ static JSValue js_error_constructor(JSContext *ctx, JSValueConst new_target,
     if (JS_IsException(obj)) {
         return obj;
     }
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
     if (magic == JS_AGGREGATE_ERROR) {
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+  switch (magic) {
+  case JS_AGGREGATE_ERROR:
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         message = argv[1];
         opts = 2;
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
     } else {
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+    break;
+  case JS_SUPPRESSED_ERROR:
+    message = argv[2];
+    opts = 3;
+    break;
+  default:
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         message = argv[0];
         opts = 1;
     }
@@ -43820,6 +44840,13 @@ static JSValue js_error_constructor(JSContext *ctx, JSValueConst new_target,
                                JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
     }
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  if (magic == JS_SUPPRESSED_ERROR) {
+    JS_DefinePropertyValue(ctx, obj, JS_ATOM_error, js_dup(argv[0]), JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
+    JS_DefinePropertyValue(ctx, obj, JS_ATOM_suppressed, js_dup(argv[1]), JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
+  }
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     /* skip the Error() function in the backtrace */
     build_backtrace(ctx, obj, JS_UNDEFINED, NULL, 0, 0, JS_BACKTRACE_FLAG_SKIP_FIRST_LEVEL);
     return obj;
@@ -47013,6 +48040,63 @@ exception:
     return JS_EXCEPTION;
 }
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+static JSValue js_async_dispose_to_undef(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv, int magic,
+                                         JSValueConst *func_data);
+
+static JSValue js_iterator_proto_dispose(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+  JSValue method;
+
+  method = JS_GetProperty(ctx, this_val, JS_ATOM_return);
+  if (JS_IsException(method)) {
+    return JS_EXCEPTION;
+  }
+  if (JS_IsUndefined(method)) {
+    return JS_UNDEFINED;
+  }
+  return JS_CallFree(ctx, method, this_val, 0, NULL);
+}
+
+static JSValue js_async_iterator_proto_dispose(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+  JSValue method, ret, promise, undef_fn, then_args[1], result;
+  JSValue undef = JS_UNDEFINED;
+
+  method = JS_GetProperty(ctx, this_val, JS_ATOM_return);
+  if (JS_IsException(method)) {
+    JSValue exc = JS_GetException(ctx);
+    JSValue p = js_promise_resolve(ctx, ctx->promise_ctor, 1, vc(&exc), 1);
+    JS_FreeValue(ctx, exc);
+    return p;
+  }
+  if (JS_IsUndefined(method)) {
+    return js_promise_resolve(ctx, ctx->promise_ctor, 1, vc(&undef), 0);
+  }
+  ret = JS_Call(ctx, method, this_val, 0, NULL);
+  JS_FreeValue(ctx, method);
+  if (JS_IsException(ret)) {
+    JSValue exc = JS_GetException(ctx);
+    JSValue p = js_promise_resolve(ctx, ctx->promise_ctor, 1, vc(&exc), 1);
+    JS_FreeValue(ctx, exc);
+    return p;
+  }
+  /* Wrap in Promise.resolve(ret).then(() => undefined) */
+  promise = js_promise_resolve(ctx, ctx->promise_ctor, 1, vc(&ret), 0);
+  JS_FreeValue(ctx, ret);
+  if (JS_IsException(promise)) {
+    return promise;
+  }
+  undef_fn = JS_NewCFunctionData(ctx, js_async_dispose_to_undef, 0, 0, 0, NULL);
+  if (JS_IsException(undef_fn)) {
+    JS_FreeValue(ctx, promise);
+    return JS_EXCEPTION;
+  }
+  then_args[0] = undef_fn;
+  result = JS_Invoke(ctx, promise, JS_ATOM_then, 1, vc(then_args));
+  JS_FreeValue(ctx, undef_fn);
+  JS_FreeValue(ctx, promise);
+  return result;
+}
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 static JSValue js_iterator_proto_iterator(JSContext *ctx, JSValueConst this_val,
                                           int argc, JSValueConst *argv)
 {
@@ -47359,6 +48443,9 @@ static const JSCFunctionListEntry js_iterator_proto_funcs[] = {
     JS_CFUNC_MAGIC_DEF("some", 1, js_iterator_proto_func, JS_ITERATOR_HELPER_KIND_SOME),
     JS_CFUNC_DEF("reduce", 1, js_iterator_proto_reduce),
     JS_CFUNC_DEF("toArray", 0, js_iterator_proto_toArray),
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    JS_CFUNC_DEF("[Symbol.dispose]", 0, js_iterator_proto_dispose),
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
     JS_CFUNC_DEF("[Symbol.iterator]", 0, js_iterator_proto_iterator),
     JS_CGETSET_DEF("[Symbol.toStringTag]", js_iterator_proto_get_toStringTag, js_iterator_proto_set_toStringTag),
 };
@@ -54822,6 +55909,10 @@ static const JSCFunctionListEntry js_symbol_funcs[] = {
     JS_PROP_SYMBOL_DEF("species", JS_ATOM_Symbol_species, 0),
     JS_PROP_SYMBOL_DEF("unscopables", JS_ATOM_Symbol_unscopables, 0),
     JS_PROP_SYMBOL_DEF("asyncIterator", JS_ATOM_Symbol_asyncIterator, 0),
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    JS_PROP_SYMBOL_DEF("dispose", JS_ATOM_Symbol_dispose, 0),
+    JS_PROP_SYMBOL_DEF("asyncDispose", JS_ATOM_Symbol_asyncDispose, 0),
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 };
 
 /* Set/Map/WeakSet/WeakMap */
@@ -56558,6 +57649,9 @@ static const JSCFunctionListEntry js_generator_proto_funcs[] = {
     JS_PROP_STRING_DEF("[Symbol.toStringTag]", "Generator", JS_PROP_CONFIGURABLE),
 };
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+#include "jaxcore-explicit-resource-management.inc"
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 /* Promise */
 
 typedef struct JSPromiseData {
@@ -57801,6 +58895,9 @@ static JSValue js_async_from_sync_iterator_close_on_rejection(JSContext *ctx,
 
 static const JSCFunctionListEntry js_async_iterator_proto_funcs[] = {
     JS_CFUNC_DEF("[Symbol.asyncIterator]", 0, js_iterator_proto_iterator),
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    JS_CFUNC_DEF("[Symbol.asyncDispose]", 0, js_async_iterator_proto_dispose),
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 };
 
 /* AsyncFromSyncIteratorPrototype */
@@ -58018,6 +59115,10 @@ static JSClassShortDef const js_async_class_def[] = {
     { JS_ATOM_empty_string, js_async_from_sync_iterator_finalizer, js_async_from_sync_iterator_mark }, /* JS_CLASS_ASYNC_FROM_SYNC_ITERATOR */
     { JS_ATOM_AsyncGeneratorFunction, js_bytecode_function_finalizer, js_bytecode_function_mark },  /* JS_CLASS_ASYNC_GENERATOR_FUNCTION */
     { JS_ATOM_AsyncGenerator, js_async_generator_finalizer, js_async_generator_mark },  /* JS_CLASS_ASYNC_GENERATOR */
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+    {JS_ATOM_AsyncDisposableStack, js_disposable_stack_finalizer,
+     js_disposable_stack_mark}, /* JS_CLASS_ASYNC_DISPOSABLE_STACK */
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 };
 
 int JS_AddIntrinsicPromise(JSContext *ctx)
@@ -58104,11 +59205,28 @@ int JS_AddIntrinsicPromise(JSContext *ctx)
     }
     JS_FreeValue(ctx, obj1);
 
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
     return JS_SetConstructor2(ctx, ctx->class_proto[JS_CLASS_ASYNC_GENERATOR_FUNCTION],
                               ctx->class_proto[JS_CLASS_ASYNC_GENERATOR],
                               JS_PROP_CONFIGURABLE, JS_PROP_CONFIGURABLE);
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+  if (JS_SetConstructor2(ctx, ctx->class_proto[JS_CLASS_ASYNC_GENERATOR_FUNCTION],
+                         ctx->class_proto[JS_CLASS_ASYNC_GENERATOR], JS_PROP_CONFIGURABLE, JS_PROP_CONFIGURABLE)) {
+    return -1;
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 }
 
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+  /* AsyncDisposableStack */
+  ctx->class_proto[JS_CLASS_ASYNC_DISPOSABLE_STACK] = JS_NewObject(ctx);
+  JS_SetPropertyFunctionList(ctx, ctx->class_proto[JS_CLASS_ASYNC_DISPOSABLE_STACK],
+                             js_async_disposable_stack_proto_funcs, countof(js_async_disposable_stack_proto_funcs));
+  JS_NewGlobalCConstructorMagic(ctx, "AsyncDisposableStack", js_disposable_stack_constructor, 0,
+                                ctx->class_proto[JS_CLASS_ASYNC_DISPOSABLE_STACK], JS_CLASS_ASYNC_DISPOSABLE_STACK);
+  return 0;
+}
+
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 /* URI handling */
 
 static int string_get_hex(JSString *p, int k, int n)
@@ -59931,9 +61049,14 @@ int JS_AddIntrinsicBigInt(JSContext *ctx)
 }
 
 static const char * const native_error_name[JS_NATIVE_ERROR_COUNT] = {
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
     "EvalError", "RangeError", "ReferenceError",
     "SyntaxError", "TypeError", "URIError",
     "InternalError", "AggregateError",
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+    "EvalError", "RangeError",    "ReferenceError", "SyntaxError",     "TypeError",
+    "URIError",  "InternalError", "AggregateError", "SuppressedError",
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 };
 
 /* Minimum amount of objects to be able to compile code and display
@@ -60093,7 +61216,20 @@ int JS_AddIntrinsicBaseObjects(JSContext *ctx)
     for (int i = 0; i < JS_NATIVE_ERROR_COUNT; i++) {
         JSValue func_obj;
         int n_args;
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
         n_args = 1 + (i == JS_AGGREGATE_ERROR);
+#else /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+    switch (i) {
+    case JS_AGGREGATE_ERROR:
+      n_args = 2;
+      break;
+    case JS_SUPPRESSED_ERROR:
+      n_args = 3;
+      break;
+    default:
+      n_args = 1;
+    }
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
         func_obj = JS_NewCFunction3(ctx, ft.generic,
                                     native_error_name[i], n_args,
                                     JS_CFUNC_constructor_or_func_magic, i,
@@ -60313,6 +61449,15 @@ int JS_AddIntrinsicBaseObjects(JSContext *ctx)
                            JS_PROP_CONFIGURABLE, JS_PROP_CONFIGURABLE)) {
         return -1;
     }
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+
+  /* explicit resource management */
+  ctx->class_proto[JS_CLASS_DISPOSABLE_STACK] = JS_NewObject(ctx);
+  JS_SetPropertyFunctionList(ctx, ctx->class_proto[JS_CLASS_DISPOSABLE_STACK], js_disposable_stack_proto_funcs,
+                             countof(js_disposable_stack_proto_funcs));
+  JS_NewGlobalCConstructorMagic(ctx, "DisposableStack", js_disposable_stack_constructor, 0,
+                                ctx->class_proto[JS_CLASS_DISPOSABLE_STACK], JS_CLASS_DISPOSABLE_STACK);
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
     /* global properties */
     ctx->eval_obj = JS_GetProperty(ctx, ctx->global_obj, JS_ATOM_eval);

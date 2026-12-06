@@ -1,6 +1,6 @@
 # Optional Uint8Array Base64 and hex methods
 
-Configure with `-DJAXCORE_JS_UINT8ARRAY_BASE64=ON` to enable `Uint8Array.fromBase64`, `Uint8Array.fromHex`, and the prototype methods `setFromBase64`, `setFromHex`, `toBase64`, and `toHex`. The desktop CMake build and the ESP-IDF component default to OFF. The switch is independent of Atomics.
+Configure with `-DJAXCORE_JS_UINT8ARRAY_BASE64=ON` to enable `Uint8Array.fromBase64`, `Uint8Array.fromHex`, and the prototype methods `setFromBase64`, `setFromHex`, `toBase64`, and `toHex`. Fresh desktop CMake and ESP-IDF builds default to ON. Set `-DJAXCORE_JS_UINT8ARRAY_BASE64=OFF` to omit the methods. The switch is independent of Atomics.
 
 ## Portable Test262
 
@@ -9,10 +9,10 @@ Test262 revision `a6f387de323eb9ae56448bdb71c5d315df631ce4`, on arm64 macOS with
 | Run | Passed executions | Failed | Skipped files | Excluded files |
 | --- | ---: | ---: | ---: | ---: |
 | [Six methods, enabled](../compatibility/reports/test262-uint8-codecs-focused.txt) | 136 | 0 | 0 | 0 |
-| [Full suite, default OFF](../compatibility/reports/test262-uint8-codecs-off.txt) | 81,174 | 0 | 5,657 | 4,943 |
+| [Full suite, OFF](../compatibility/reports/test262-uint8-codecs-off.txt) | 81,174 | 0 | 5,657 | 4,943 |
 | [Full suite, ON](../compatibility/reports/test262-uint8-codecs-on.txt) | 81,310 | 0 | 5,589 | 4,943 |
 
-Each of the 68 focused files ran in strict and non-strict mode. The runner skips the `uint8array-base64` feature tag in the default-off build. From the engine checkout:
+Each of the 68 focused files ran in strict and non-strict mode. The runner skips the `uint8array-base64` feature tag when the flag is OFF. From the engine checkout:
 
 ```sh
 cmake -S . -B build/codecs -DCMAKE_BUILD_TYPE=Release -DJAXCORE_JS_UINT8ARRAY_BASE64=ON

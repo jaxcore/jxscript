@@ -263,6 +263,14 @@ DEF(strict_neq, 1, 2, 1, none)
 DEF(is_undefined_or_null, 1, 1, 1, none)
 DEF(private_in, 1, 2, 1, none)
 DEF(push_bigint_i32, 5, 0, 1, i32)
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+DEF( using_dispose_init, 1, 0, 1, none)
+DEF(      using_dispose, 3, 1, 1, loc)
+DEF(using_dispose_async, 3, 0, 1, loc)
+DEF(using_dispose_merge, 1, 2, 1, none)
+DEF(  using_dispose_end, 1, 1, 0, none)
+DEF(        using_check, 2, 1, 2, u8)
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 /* must be the last non short and non temporary opcode */
 DEF(nop, 1, 0, 0, none)
 
@@ -288,6 +296,10 @@ def(get_field_opt_chain, 5, 1, 1, atom) /* emitted in phase 1, removed in phase 
 def(get_array_el_opt_chain, 1, 2, 1, none) /* emitted in phase 1, removed in phase 2 */
 def(set_class_name, 5, 1, 1, u32)  /* emitted in phase 1, removed in phase 2 */
 def(call_expr, 1, 0, 0, none)       /* Annex B parser marker, removed in phase 2 */
+#ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+
+def(dispose_scope, 3, 0, 0, u16) /* emitted in phase 1, removed in phase 2 */
+#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
 def(source_loc, 9, 0, 0, u32x2)      /* emitted in phase 1, removed in phase 3 */
 def(nip_rethrow_catch, 1, 2, 1, none) /* emitted in phase 2, removed in phase 3 */

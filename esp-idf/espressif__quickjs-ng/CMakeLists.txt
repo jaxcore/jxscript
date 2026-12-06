@@ -20,9 +20,13 @@ idf_component_register(
         vfs
 )
 
-option(JAXCORE_JS_UINT8ARRAY_BASE64 "Include Uint8Array Base64 and hex conversion methods" OFF)
+option(JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT "Include explicit resource management" OFF)
+option(JAXCORE_JS_UINT8ARRAY_BASE64 "Include Uint8Array Base64 and hex conversion methods" ON)
 option(JAXCORE_JS_ATOMICS "Include the ECMAScript Atomics object on supported targets" ON)
 option(JAXCORE_JS_ATOMICS_WAIT_ASYNC "Include waitAsync when Atomics is enabled" ON)
+if(JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT)
+endif()
 if(JAXCORE_JS_UINT8ARRAY_BASE64)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE JAXCORE_JS_UINT8ARRAY_BASE64)
 endif()
