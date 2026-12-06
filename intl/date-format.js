@@ -206,8 +206,29 @@
         const clockBase = iso ? "en" : base;
         const patterns = !styled || (!iso && overrideCycle) ? JSON.parse(field(clockBase,0,0)) : {};
 
-        const d = iso ? (ds ? isoStyles[styles.indexOf(ds)] : isoDatePattern(o,french)) :
+        let d = iso ? (ds ? isoStyles[styles.indexOf(ds)] : isoDatePattern(o,french)) :
             ds ? field(base,1,styles.indexOf(ds)) : datePattern(o,patterns,french,localeCycle);
+#ifdef JX_INTL_HEBREW
+        if (calendar === "hebrew" && d) {
+            if (ds) {
+                d = !french ? (ds === "full" ? "EEEE, d MMMM y" : ds === "long" ? "d MMMM y" : "d MMM y") :
+                    ds === "full" ? "EEEE d MMMM y G" : ds === "long" ? "d MMMM y G" : ds === "medium" ? "d MMM y G" :
+                    base === "fr-CA" ? "yy-MM-dd G" : "dd/MM/y G";
+            } else if (o.month && o.month !== "narrow") {
+                const textual = names.includes(o.month) || (!french && (o.day || o.year));
+                if (textual) {
+                    const year = o.year === "2-digit" ? "yy" : "y";
+                    const weekday = d.match(/E+/)?.[0];
+                    const day = d.match(/d+/)?.[0];
+                    const month = o.month === "long" ? "MMMM" : "MMM";
+                    const era = d.match(/G+/)?.[0];
+                    d = [weekday && weekday + (french ? "" : ","), day, month,
+                        o.year && year, era].filter(Boolean).join(" ");
+                    if (!names.includes(o.month)) o.month = "short";
+                }
+            }
+        }
+#endif
         const localeDecimal = localeCycle && (numberingSystem === "arab" || numberingSystem === "arabext" ? "٫" : field(base,14,0));
         let t = ts ? field(base,2,styles.indexOf(ts)) : timePattern(o,patterns,cycle,french,numberingSystem,localeDecimal || undefined);
         if (iso && ts) {
@@ -347,6 +368,10 @@
                     if (calendarId === "roc") return era === "broc" ? (s.french ? "av. RdC" : "B.R.O.C.") : (s.french ? "RdC" : "Minguo");
                     if (calendarId.startsWith("islamic-")) return "AH";
                     if (calendarId === "ethioaa" || era === "aa") return "AA";
+#ifdef JX_INTL_HEBREW
+                    if (calendarId === "hebrew") return s.french ?
+                        (n === 4 ? "Anno Mundi" : s.base === "fr-CA" ? "AM" : "A. M.") : "AM";
+#endif
                     return year > 0 ? (s.french && calendarId === "coptic" ? "ap. D." : "AM") : "";
                 }
 #endif
@@ -361,6 +386,10 @@
             case "L": case "M":
 #ifdef JX_INTL_TEMPORAL
                 v = calendarFields ? calendarFields[1] - 1 : get("Month");
+#ifdef JX_INTL_HEBREW
+                if (n>=3 && calendarId === "hebrew")
+                    return temporal(calendarId, v, s.french, n, calendarFields[0]);
+#endif
                 if (n>=3 && calendarFields && calendarId !== "buddhist" && calendarId !== "roc")
                     return temporal(calendarId, v, s.french, n);
 #else
@@ -585,7 +614,12 @@
                         pattern = datePattern + " – " + rest;
                     else if (dateDiff === "d") pattern = datePattern + "–" + first("d");
                 }
-            } else pattern = intervalPattern(s,key,dateDiff);
+            } else {
+#ifdef JX_INTL_HEBREW
+                if (s.resolved.calendar !== "hebrew")
+#endif
+                    pattern = intervalPattern(s,key,dateDiff);
+            }
             const parts = pattern && intervalParts(pattern,date,a,b);
             if (parts) return parts;
         }

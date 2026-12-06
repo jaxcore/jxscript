@@ -84,6 +84,10 @@ temporal-intl-codegen: $(QJSC)
 	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-temporal.h $(BUILD_DIR)/date-format-temporal.js
 	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-temporal-mac.js
 	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-temporal-mac.h $(BUILD_DIR)/date-format-temporal-mac.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL -DJX_INTL_HEBREW intl/date-format.js -o $(BUILD_DIR)/date-format-temporal-hebrew.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-temporal-hebrew.h $(BUILD_DIR)/date-format-temporal-hebrew.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL -DJX_INTL_HEBREW -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-temporal-hebrew-mac.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-temporal-hebrew-mac.h $(BUILD_DIR)/date-format-temporal-hebrew-mac.js
 	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL intl/number-format.js -o $(BUILD_DIR)/number-format-temporal.js
 	$(QJSC) -C -ss -N qjsc_number_format -o intl/number-format-temporal.h $(BUILD_DIR)/number-format-temporal.js
 

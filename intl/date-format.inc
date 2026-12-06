@@ -1,9 +1,17 @@
 /* Private CLDR and host time-zone access for the DateTimeFormat factory. */
 #ifdef JAXCORE_JS_TEMPORAL
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+#ifdef JX_INTL_MAC_ZONES
+#include "date-format-temporal-hebrew-mac.h"
+#else
+#include "date-format-temporal-hebrew.h"
+#endif
+#else
 #ifdef JX_INTL_MAC_ZONES
 #include "date-format-temporal-mac.h"
 #else
 #include "date-format-temporal.h"
+#endif
 #endif
 static JSValue js_temporal_intl(JSContext *, JSValueConst, int, JSValueConst *);
 #endif

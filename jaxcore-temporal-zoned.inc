@@ -772,7 +772,7 @@ static int zoned_anchor(JSContext *ctx, const TemporalZoned *a, ISOPlain local, 
                          int64_t count, JSTemporalInstant *instant)
 {
     if (unit <= DUR_MONTH) {
-        if (iso_add_months(ctx, &local, count * (unit == DUR_YEAR ? calendar_month_count(local.calendar) : 1), false))
+        if (iso_add_calendar(ctx, &local, unit == DUR_YEAR ? count : 0, unit == DUR_MONTH ? count : 0, false))
             return -1;
     } else {
         int64_t day = iso_day(&local) + count * (unit == DUR_WEEK ? 7 : 1);
@@ -798,9 +798,8 @@ static int zoned_count(JSContext *ctx, const TemporalZoned *a, JSTemporalInstant
     ISOPlain x = zoned_local(a), y = zoned_local(&end);
     if (unit <= DUR_MONTH) {
         CalendarFields first = calendar_project(x), last = calendar_project(y);
-        int months = calendar_month_count(x.calendar);
-        *count = ((int64_t)(last.year - first.year) * months + last.month - first.month) /
-                 (unit == DUR_YEAR ? months : 1);
+        *count = unit == DUR_YEAR ? last.year - first.year :
+            calendar_month_index(x.calendar, last.year, last.month) - calendar_month_index(x.calendar, first.year, first.month);
     } else {
         *count = (iso_day(&y) - iso_day(&x)) / (unit == DUR_WEEK ? 7 : 1);
     }
@@ -835,6 +834,13 @@ static JSValue zoned_calendar_difference(JSContext *ctx, const TemporalZoned *a,
                                          int increment, int mode)
 {
     if (smallest <= DUR_DAY && (largest > DUR_MONTH || smallest <= DUR_MONTH)) {
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+        if (a->calendar == CAL_HEBREW && largest == DUR_YEAR && smallest == DUR_MONTH) {
+            TemporalZoned target = {.instant = b, .zone = a->zone, .calendar = a->calendar};
+            ISOPlain x = zoned_local(a), y = zoned_local(&target);
+            return iso_difference(ctx, &x, &y, largest, smallest, increment, mode);
+        }
+#endif
         int64_t count;
         JSTemporalInstant near, far;
         if (zoned_count(ctx, a, b, smallest, increment, &count, &near))
@@ -851,7 +857,7 @@ static JSValue zoned_calendar_difference(JSContext *ctx, const TemporalZoned *a,
         }
         JSTemporalDuration d = {0};
         if (smallest == DUR_MONTH && largest == DUR_YEAR) {
-            int months = calendar_month_count(a->calendar);
+            int months = calendar_month_count(a->calendar, 0);
             d.field[DUR_YEAR] = count / months;
             count %= months;
         } else if (smallest == DUR_DAY && largest == DUR_WEEK) {

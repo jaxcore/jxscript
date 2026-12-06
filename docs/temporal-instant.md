@@ -164,7 +164,7 @@ The S31 increase comes from shared Temporal logic. The macOS provider was exclud
 
 The first batch adds `gregory`, `buddhist`, and `roc` alongside `iso8601`. It connects Temporal to `Intl.DateTimeFormat` formatting, parts, and ranges, and adds calendar-aware `toLocaleString` for Instant, the Plain types, and ZonedDateTime. ZonedDateTime formats in its own zone through `toLocaleString`. `Intl.supportedValuesOf("calendar")` reflects the compiled calendar set.
 
-The second batch adds `islamic-civil`, `islamic-tbla`, `coptic`, `ethiopic`, and `ethioaa`. It includes calendar field projection, month and year arithmetic, and compact English and French month labels. Set `JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS=OFF` to build the first batch alone. This option defaults to ON when the master feature is enabled. The engine still has gaps in calendar resolution and arithmetic edge cases. Hebrew, Chinese, Dangi, Japanese, Persian, Indian, and observational Islamic calendars are outstanding. Duration locale formatting currently falls back to ISO duration text. `Intl.DurationFormat` is outstanding.
+The second batch adds `islamic-civil`, `islamic-tbla`, `coptic`, `ethiopic`, and `ethioaa`. It includes calendar field projection, month and year arithmetic, and compact English and French month labels. Set `JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS=OFF` to omit that batch. This option defaults to ON when the master feature is enabled. The Hebrew follow-up is below. Chinese, Dangi, Japanese, Persian, Indian, and observational Islamic calendars are outstanding. Duration locale formatting currently falls back to ISO duration text. `Intl.DurationFormat` is outstanding.
 
 ### Desktop builds
 
@@ -207,3 +207,19 @@ Use the existing focused Test262 command for all nine directories above. Run the
 | Static DIRAM | 61,702 B | 61,702 B | 61,702 B |
 
 The first batch adds 6,752 B to the milestone 5 application image of 898,592 B. The second adds another 3,856 B. The fully enabled image is 54,112 B larger than the matched OFF build. The current OFF image is 32 B larger than the historical milestone 5 OFF image. All three milestone 6 builds used byte-identical SDK settings and 555 compiler commands that match after accounting for the two flags. Reproduce with the S31 commands above, using an ON build with `-D JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS=OFF` for the first batch and ON for the second. S31 verification covered cross-compilation and image size.
+
+## Hebrew calendar and Intl follow-up
+
+`JAXCORE_JS_TEMPORAL_HEBREW` defaults to ON when Temporal is enabled. It is independent of the earlier arithmetic calendar switch. Temporal remains OFF by default in standalone builds and on S31. The Hebrew calendar supports ISO conversion, the 12- and 13-month year cycle, Adar I (`M05L`) and Adar II (`M06`), calendar-relative arithmetic, and native `PlainMonthDay` reference dates. `Intl.DateTimeFormat` can select `hebrew` and formats it with the existing English and French locale profiles. The `he-IL` locale bundle is a separate batch.
+
+The focused run passed all 129 files whose names contain `hebrew` in `intl402/Temporal`. The same selection passed five files before this change. Coverage of the full non-ISO calendar directory rose from 819 to 952 of 2,001 executions, with three additional skips. The nine focused Temporal directories rose from 4,471 to 4,485 passing files, with 77 failures and ten skips. Both full portable runs passed 82,146 executions, with zero failures, 5,165 skips and 4,943 exclusions. The 663-case Intl survey with Temporal selected still passes 649 cases. [Full counts and S31 measurements](../compatibility/reports/test262-temporal-hebrew.txt)
+
+Run `build/temporal/qjs tests/temporal-hebrew.js` to check calendar arithmetic, conversions, Date and Temporal formatting, and range parts. The manual cross-check in this batch matched ICU 78 for 4,002 Hebrew calendar dates and English month labels. The existing `intl402/Temporal` Test262 command uses the same feature overrides and locale pack directory as milestone 6.
+
+| S31 measurement | Temporal OFF | Temporal ON, Hebrew OFF | Temporal ON, Hebrew ON |
+| --- | ---: | ---: | ---: |
+| Application `.bin` | 855,088 B | 909,600 B | 914,048 B |
+| Linked image before padding | 854,738 B | 909,262 B | 913,702 B |
+| Static DIRAM | 61,702 B | 61,702 B | 61,702 B |
+
+With only the Hebrew switch changed, the firmware application increases by 4,448 B and its linked image increases by 4,440 B. The complete change since the preceding 909,200 B milestone 6 image is 4,848 B, including 400 B of shared changes present with Hebrew disabled. The Temporal OFF image matches the preceding 855,088 B measurement. SDK settings and 555 compiler commands match after accounting for the feature defines. Use `-D JAXCORE_JS_TEMPORAL_HEBREW=OFF` and `ON` with the S31 commands above to reproduce the Hebrew comparison. S31 verification covered cross-compilation and image size.

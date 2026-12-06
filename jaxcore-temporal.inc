@@ -632,6 +632,30 @@ static JSValue js_temporal_intl(JSContext *ctx, JSValueConst self, int argc, JSV
 {
     if (argc == 0)
         return js_temporal_calendar_ids(ctx);
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    if (argc == 5) {
+        /* CLDR English/French labels, in leap-year order, plus common Adar. */
+        static const char *const labels[3][14] = {
+            {"Tishri", "Heshvan", "Kislev", "Tevet", "Shevat", "Adar I", "Adar II", "Nisan", "Iyar", "Sivan", "Tamuz", "Av", "Elul", "Adar"},
+            {"tichri", "hèchvan", "kislev", "téveth", "chevat", "adar I", "adar II", "nissan", "iyar", "sivan", "tamouz", "av", "éloul", "adar"},
+            {"tich.", "hèch.", "kis.", "tév.", "chev.", "ad.I", "ad.II", "nis.", "iyar", "siv.", "tam.", "av", "él.", "adar"},
+        };
+        int32_t month, width, year;
+        if (JS_ToInt32(ctx, &month, argv[1]) || JS_ToInt32(ctx, &width, argv[3]) ||
+            JS_ToInt32(ctx, &year, argv[4]))
+            return JS_EXCEPTION;
+        bool leap = hebrew_leap(year);
+        if (month < 0 || month >= 12 + leap)
+            return JS_ThrowRangeError(ctx, "invalid localized Hebrew month");
+        if (width == 5) {
+            char number[3];
+            snprintf(number, sizeof(number), "%d", month + 1 + (!leap && month >= 5));
+            return JS_NewString(ctx, number);
+        }
+        int slot = leap || month < 5 ? month : month == 5 ? 13 : month + 1;
+        return JS_NewString(ctx, labels[JS_ToBool(ctx, argv[2]) ? (width == 3 ? 2 : 1) : 0][slot]);
+    }
+#endif
 #ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
     if (argc == 4) {
         size_t len;
@@ -643,7 +667,7 @@ static JSValue js_temporal_intl(JSContext *ctx, JSValueConst self, int argc, JSV
         int32_t month, width;
         if (JS_ToInt32(ctx, &month, argv[1]) || JS_ToInt32(ctx, &width, argv[3]))
             return JS_EXCEPTION;
-        if (cal < CAL_ISLAMIC_CIVIL || month < 0 || month >= calendar_month_count(cal))
+        if (cal < CAL_ISLAMIC_CIVIL || cal > CAL_ETHIOAA || month < 0 || month >= calendar_month_count(cal, 0))
             return JS_ThrowRangeError(ctx, "invalid localized calendar month");
         int family = calendar_islamic(cal) ? 0 : cal == CAL_COPTIC ? 1 : 2;
         return JS_NewString(ctx, calendar_month_labels[family][JS_ToBool(ctx, argv[2])]

@@ -4,6 +4,9 @@ enum { CAL_ISO, CAL_GREGORY, CAL_BUDDHIST, CAL_ROC,
 #ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
        CAL_ISLAMIC_CIVIL, CAL_ISLAMIC_TBLA, CAL_COPTIC, CAL_ETHIOPIC, CAL_ETHIOAA,
 #endif
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+       CAL_HEBREW,
+#endif
        CAL_COUNT };
 
 static const char *const calendar_ids[] = {
@@ -11,12 +14,19 @@ static const char *const calendar_ids[] = {
 #ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
     "islamic-civil", "islamic-tbla", "coptic", "ethiopic", "ethioaa",
 #endif
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    "hebrew",
+#endif
 };
 
 typedef struct {
     int year, month, day, era_year;
     const char *era;
 } CalendarFields;
+
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+#include "jaxcore-temporal-hebrew.inc"
+#endif
 
 static int calendar_lookup(const char *s, size_t length)
 {
@@ -40,13 +50,59 @@ static int calendar_lookup(const char *s, size_t length)
     return -1;
 }
 
-static int calendar_month_count(int cal)
+static int calendar_month_count(int cal, int year)
 {
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    if (cal == CAL_HEBREW)
+        return 12 + hebrew_leap(year);
+#endif
 #ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
-    if (cal >= CAL_COPTIC)
+    if (cal >= CAL_COPTIC && cal <= CAL_ETHIOAA)
         return 13;
 #endif
     return 12;
+}
+
+enum { CAL_MONTH_LEAP = 16 };
+
+static int calendar_month_code(int cal, int year, int month)
+{
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    if (cal == CAL_HEBREW) {
+        int code = hebrew_month_code(year, month);
+        return code == HEBREW_ADAR_I ? 5 | CAL_MONTH_LEAP : code;
+    }
+#endif
+    return month;
+}
+
+static int calendar_month_from_code(int cal, int year, int code, bool reject)
+{
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    if (cal == CAL_HEBREW)
+        return hebrew_month_from_code(year, code == (5 | CAL_MONTH_LEAP) ? HEBREW_ADAR_I : code, reject);
+#endif
+    return code > 0 && code <= calendar_month_count(cal, year) ? code : 0;
+}
+
+static int64_t calendar_month_index(int cal, int64_t year, int month)
+{
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    if (cal == CAL_HEBREW)
+        return hebrew_months_before(year) + month - 1;
+#endif
+    return year * calendar_month_count(cal, 0) + month - 1;
+}
+
+static int64_t calendar_year_at_month(int cal, int64_t index)
+{
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    if (cal == CAL_HEBREW) {
+        int64_t year = floor_div_int64(19 * index + 234, 235);
+        return year + (index >= hebrew_months_before(year + 1));
+    }
+#endif
+    return floor_div_int64(index, calendar_month_count(cal, 0));
 }
 
 #ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
@@ -81,6 +137,10 @@ static int calendar_iso_year(int cal, int year)
 
 static int calendar_year_days(int cal, int year)
 {
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    if (cal == CAL_HEBREW)
+        return hebrew_year_start(year + 1) - hebrew_year_start(year);
+#endif
 #ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
     if (cal >= CAL_ISLAMIC_CIVIL)
         return arithmetic_year_start(cal, (int64_t)year + 1) - arithmetic_year_start(cal, year);
@@ -90,6 +150,10 @@ static int calendar_year_days(int cal, int year)
 
 static int calendar_month_days(int cal, int year, int month)
 {
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    if (cal == CAL_HEBREW)
+        return hebrew_month_days(year, month);
+#endif
 #ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
     if (calendar_islamic(cal))
         return month == 12 ? 29 + (calendar_year_days(cal, year) == 355) : 29 + (month & 1);
@@ -101,6 +165,10 @@ static int calendar_month_days(int cal, int year, int month)
 
 static int64_t calendar_day(int cal, int year, int month, int day)
 {
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    if (cal == CAL_HEBREW)
+        return hebrew_day(year, month, day);
+#endif
 #ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
     if (cal >= CAL_ISLAMIC_CIVIL)
         return arithmetic_year_start(cal, year) + arithmetic_month_offset(cal, month) + day - 1;
@@ -113,6 +181,10 @@ static CalendarFields calendar_project(ISOPlain p)
 {
     CalendarFields out = {p.year, p.month, p.day, 0, NULL};
     switch (p.calendar) {
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    case CAL_HEBREW:
+        return hebrew_project(iso_day(&p));
+#endif
     case CAL_GREGORY:
         out.era = p.year <= 0 ? "bce" : "ce";
         out.era_year = p.year <= 0 ? 1 - p.year : p.year;
@@ -162,6 +234,12 @@ static bool calendar_year_from_era(int cal, const char *era, int era_year, int *
 {
     if (era_year < -1000000 || era_year > 1000000)
         return false;
+#ifdef JAXCORE_JS_TEMPORAL_HEBREW
+    if (cal == CAL_HEBREW && !strcmp(era, "am")) {
+        *year = era_year;
+        return true;
+    }
+#endif
     if (cal == CAL_GREGORY) {
         if (!strcmp(era, "ce") || !strcmp(era, "ad")) {
             *year = era_year;
