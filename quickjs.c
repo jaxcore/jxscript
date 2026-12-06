@@ -203,6 +203,7 @@ enum {
     JS_CLASS_RAWJSON,
 #ifdef JAXCORE_JS_TEMPORAL
     JS_CLASS_TEMPORAL_INSTANT,
+    JS_CLASS_TEMPORAL_DURATION,
 #endif
 
     JS_CLASS_INIT_COUNT, /* last entry for predefined classes */

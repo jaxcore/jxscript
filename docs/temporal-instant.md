@@ -1,8 +1,8 @@
 # Experimental Temporal.Instant
 
-`JAXCORE_JS_TEMPORAL` defaults to OFF in desktop CMake and ESP-IDF builds. Turn it ON to expose the milestone 1 `Temporal.Instant` API. This profile covers the constructor, epoch factories and getters, ISO timestamp parsing, comparison, equality, UTC and fixed-offset formatting, and JSON serialization. The engine stores seconds and a nonnegative nanosecond remainder and uses BigInt at the JavaScript boundary.
+`JAXCORE_JS_TEMPORAL` defaults to OFF in desktop CMake and ESP-IDF builds. Turn it ON to expose the experimental Temporal profile. Milestone 1 covers the constructor, epoch factories and getters, ISO timestamp parsing, comparison, equality, UTC and fixed-offset formatting, and JSON serialization. The engine stores seconds and a nonnegative nanosecond remainder and uses BigInt at the JavaScript boundary.
 
-Duration and instant arithmetic, `ZonedDateTime`, named time zones, locale formatting, `Temporal.Now`, and calendar types remain outside this profile. The portable runner keeps its existing skip for the full Temporal feature tag in both builds.
+Milestone 1 covers precise timestamps. Milestone 2 adds Duration and instant arithmetic below. The portable runner skips the full Temporal feature tag in both builds.
 
 ## Test262 on arm64 macOS
 
@@ -52,3 +52,26 @@ for mode in OFF ON; do
   wc -c "$build_dir/temporal-$mode.bin"
 done
 ```
+
+## Milestone 2. Duration and fixed-unit arithmetic
+
+The same default-off flag now enables `Temporal.Duration` construction from fields, objects, and ISO strings, plus sign, field access, `with`, `abs`, `negated`, serialization and arithmetic for fixed-length units. `Instant.add`, `subtract`, `since`, `until` and `round` operate on hours through nanoseconds. Duration operations can also use fixed 24-hour days where the API permits them. `relativeTo` calendar and zone handling, locale formatting, and the remaining Temporal types are deferred.
+
+| Focused Test262 directory | Files passed | Files failed | Executions passed | Executions failed |
+| --- | ---: | ---: | ---: | ---: |
+| [Instant](../compatibility/reports/test262-temporal-m2-instant.txt) | 437 | 28 | 874 | 56 |
+| [Duration](../compatibility/reports/test262-temporal-m2-duration.txt) | 394 | 139 | 788 | 278 |
+
+This is a gain of 229 passing Instant files over milestone 1. All focused `Instant.add`, `subtract`, and `round` tests pass. The two remaining `since` and `until` tests require `ZonedDateTime`. Duration failures cluster in calendar-relative rounding, totals, and comparison. The reports include one diagnostic for every failing file.
+
+Both portable profiles passed 82,146 executions, with 5,165 skipped files and 4,943 exclusions. The portable profile still skips the full Temporal feature tag. [ON](../compatibility/reports/test262-temporal-m2-portable-on.txt) · [OFF](../compatibility/reports/test262-temporal-m2-portable-off.txt)
+
+Use the commands above with `-d test262/test/built-ins/Temporal/Duration` to reproduce the second focused run. The same S31 build commands measure the new profile. The SDK settings and compiler commands matched the milestone 1 build, with the Temporal flag as the only difference within each matched OFF/ON pair.
+
+| S31 measurement | Temporal OFF | Milestone 1 ON | Milestone 2 ON | Milestone 2 increment |
+| --- | ---: | ---: | ---: | ---: |
+| Application `.bin` | 855,056 B | 861,536 B | 871,392 B | +9,856 B |
+| Linked image before padding | 854,710 B | 861,194 B | 871,054 B | +9,860 B |
+| Static DIRAM | 61,702 B | 61,702 B | 61,702 B | 0 B |
+
+The milestone 2 application image is 16,336 bytes larger than the Temporal-off image. These are cross-compiled measurements. Runtime heap and on-device execution have yet to be measured.

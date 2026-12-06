@@ -528,6 +528,8 @@ static JSValue js_instant_string(JSContext *ctx, JSValueConst self,
     return JS_NewString(ctx, text);
 }
 
+#include "jaxcore-temporal-duration.inc"
+
 static const JSCFunctionListEntry instant_static[] = {
     JS_CFUNC_DEF("from", 1, js_instant_from),
     JS_CFUNC_MAGIC_DEF("fromEpochMilliseconds", 1, js_instant_from_epoch, 0),
@@ -538,6 +540,11 @@ static const JSCFunctionListEntry instant_static[] = {
 static const JSCFunctionListEntry instant_proto[] = {
     JS_CGETSET_MAGIC_DEF("epochMilliseconds", js_instant_epoch, NULL, 0),
     JS_CGETSET_MAGIC_DEF("epochNanoseconds", js_instant_epoch, NULL, 1),
+    JS_CFUNC_MAGIC_DEF("add", 1, js_instant_arithmetic, 0),
+    JS_CFUNC_MAGIC_DEF("subtract", 1, js_instant_arithmetic, 1),
+    JS_CFUNC_MAGIC_DEF("since", 1, js_instant_difference, 1),
+    JS_CFUNC_MAGIC_DEF("until", 1, js_instant_difference, 0),
+    JS_CFUNC_DEF("round", 1, js_instant_round),
     JS_CFUNC_MAGIC_DEF("equals", 1, js_instant_compare, 1),
     JS_CFUNC_MAGIC_DEF("toString", 0, js_instant_string, 0),
     JS_CFUNC_MAGIC_DEF("toJSON", 0, js_instant_string, 1),
@@ -565,6 +572,10 @@ static int js_add_temporal(JSContext *ctx)
     if (JS_DefinePropertyValueStr(ctx, ns, "Instant", ctor, JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE) < 0 ||
         JS_DefinePropertyValue(ctx, ns, JS_ATOM_Symbol_toStringTag,
                                JS_NewString(ctx, "Temporal"), JS_PROP_CONFIGURABLE) < 0) {
+        JS_FreeValue(ctx, ns);
+        return -1;
+    }
+    if (js_add_temporal_duration(ctx, ns) < 0) {
         JS_FreeValue(ctx, ns);
         return -1;
     }
