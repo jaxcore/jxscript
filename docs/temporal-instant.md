@@ -102,3 +102,29 @@ Both portable runs passed 82,146 executions, with 5,165 skipped and 4,943 exclud
 | Static DIRAM | 61,702 B | 61,702 B | 61,702 B | 0 B |
 
 Milestone 3 costs 31,568 bytes in total with Temporal enabled. The build commands above reproduce the matched comparison. All 555 compile commands and the SDK configuration were checked against both the OFF build and the milestone 2 ON build. Test262 ran on macOS. S31 verification covered cross-compilation and linked size.
+
+## Milestone 4. UTC and fixed-offset ZonedDateTime and Now
+
+`JAXCORE_JS_TEMPORAL` remains OFF by default. The enabled profile adds ISO `ZonedDateTime` construction, field access, conversions, arithmetic, rounding and serialization with UTC or numeric offsets. `Instant.toZonedDateTimeISO()`, the Plain date conversions and fixed-offset `relativeTo` connect the types. A fixed-offset zone has no transitions. Named zones and locale formatting remain deferred. The profile uses UTC as the default zone for `Temporal.Now`. Its values come from the engine's host wall clock. [Temporal specification](https://tc39.es/proposal-temporal/)
+
+| Focused Test262 directory | Files passed | Files failed | Files skipped |
+| --- | ---: | ---: | ---: |
+| [ZonedDateTime](../compatibility/reports/test262-temporal-m4-zoneddatetime.txt) | 860 | 35 | 3 |
+| [Now](../compatibility/reports/test262-temporal-m4-now.txt) | 66 | 0 | 0 |
+| [Instant](../compatibility/reports/test262-temporal-m4-instant.txt) | 463 | 2 | 0 |
+| [Duration](../compatibility/reports/test262-temporal-m4-duration.txt) | 516 | 17 | 0 |
+| Plain types | 2,539 | 64 | 7 |
+
+The seven Plain skips and three ZonedDateTime skips also require the disabled `Intl.Era-monthcode` tag. Remaining failures include named zones and daylight-saving transitions, locale formatting, property and option evaluation order, and calendar rounding edge cases. Per-file reports for the Plain types are available for [PlainDate](../compatibility/reports/test262-temporal-m4-plaindate.txt), [PlainTime](../compatibility/reports/test262-temporal-m4-plaintime.txt), [PlainDateTime](../compatibility/reports/test262-temporal-m4-plaindatetime.txt), [PlainYearMonth](../compatibility/reports/test262-temporal-m4-plainyearmonth.txt), and [PlainMonthDay](../compatibility/reports/test262-temporal-m4-plainmonthday.txt).
+
+A macOS smoke test froze the host clock at `2024-03-01T00:00:00.123456Z`. It checked the exact epoch nanoseconds, the leap-day crossing at `-01:30`, each `Now` return type, month-end arithmetic, and instant preservation when changing offsets. Overriding JavaScript `Date.now` did not affect the results.
+
+Both portable profiles passed 82,146 executions with 5,165 skipped and 4,943 excluded files. That profile still skips the full Temporal tag. To reproduce the focused runs, use the commands above with `-d test262/test/built-ins/Temporal/<type>`. [Portable ON report](../compatibility/reports/test262-temporal-m4-portable-on.txt) · [Portable OFF report](../compatibility/reports/test262-temporal-m4-portable-off.txt)
+
+| S31 measurement | Temporal OFF | Milestone 3 ON | Milestone 4 ON | Milestone 4 increment |
+| --- | ---: | ---: | ---: | ---: |
+| Application `.bin` | 855,056 B | 886,624 B | 895,392 B | +8,768 B |
+| Linked image before padding | 854,710 B | 886,280 B | 895,050 B | +8,770 B |
+| Static DIRAM | 61,702 B | 61,702 B | 61,702 B | 0 B |
+
+Temporal now adds 40,336 bytes to the application image in this profile. The build commands above reproduce the pair. The SDK configurations and all 555 compiler commands match across the three builds after accounting for the Temporal flag. S31 verification covered cross-compilation and image size, and execution tests ran on macOS.

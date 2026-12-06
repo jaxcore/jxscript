@@ -96,6 +96,10 @@ static int iso_calendar(JSContext *ctx, JSValueConst value)
 {
     if (JS_IsUndefined(value))
         return 0;
+    int type;
+    if ((plain_opaque(value, &type) && type != P_TIME) ||
+        JS_GetClassID(value) == JS_CLASS_TEMPORAL_ZONED)
+        return 0;
     if (!JS_IsString(value)) {
         JS_ThrowTypeError(ctx, "expected a calendar string");
         return -1;
@@ -108,6 +112,7 @@ static int iso_calendar(JSContext *ctx, JSValueConst value)
     bool valid = iso_id(id, len) ||
                  (strlen(id) == len && (iso_parse_plain(id, P_DATE, &p) ||
                                            iso_parse_plain(id, P_YEARMONTH, &p) ||
+                                           iso_parse_plain(id, P_MONTHDAY, &p) ||
                                            iso_parse_plain(id, P_TIME, &p)));
     JS_FreeCString(ctx, id);
     if (!valid) {
@@ -231,11 +236,11 @@ static bool iso_parse_plain(const char *s, int type, ISOPlain *p)
         bool iso_prefix = month_end && (month_candidate >= 1 && month_candidate <= 12) &&
                           (*month_end == '-' || !*month_end || *month_end == '[');
         if (!iso_prefix && end && (*end == '\0' || *end == '[' || *end == '+' || *end == '-')) {
-            /* Bare basic month-day strings are ambiguous unless prefixed by T. */
+            /* Bare month-day strings are ambiguous unless prefixed by T. */
             int month, day;
             const char *m = instant_digits(s, 2, &month);
-            const char *d = m ? instant_digits(m, 2, &day) : NULL;
-            if (d && d == end && month >= 1 && month <= 12 && day >= 1 &&
+            const char *d = m ? instant_digits(m + (*m == '-'), 2, &day) : NULL;
+            if (d && (d == end || *end == '-') && month >= 1 && month <= 12 && day >= 1 &&
                 day <= iso_month_days(1972, month))
                 return false;
             clock = t;
@@ -349,7 +354,7 @@ static int plain_month_code(JSContext *ctx, JSValueConst obj, int *month, bool *
 }
 
 static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
-                         bool partial, JSValueConst opts)
+                         bool partial, bool extra_field, JSValueConst opts)
 {
     /* Read fields in lexicographic order before applying overflow policy. */
     bool has_day = false, has_month = false, has_code = false, has_year = false, has_time = false;
@@ -411,7 +416,7 @@ static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
     if (type != P_TIME &&
         plain_get_number(ctx, obj, "year", &p->year, &has_year))
         return -1;
-    if (partial ? !(has_day || has_month || has_code || has_year || has_time) :
+    if (partial ? !(has_day || has_month || has_code || has_year || has_time || extra_field) :
         type == P_TIME ? !has_time :
         (!(has_month || has_code) || (type != P_MONTHDAY && !has_year) ||
          (type != P_YEARMONTH && !has_day))) {
@@ -447,6 +452,11 @@ static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
     return 0;
 }
 
+static bool zoned_get_local(JSValueConst value, ISOPlain *local);
+static JSValue js_plain_to_zoned(JSContext *ctx, JSValueConst self, int argc,
+                                 JSValueConst *argv, int type);
+static int zoned_relative_read(JSContext *ctx, JSValueConst value, ISOPlain *local);
+
 static int plain_read(JSContext *ctx, JSValueConst arg, int type, JSValueConst opts, ISOPlain *p)
 {
     int actual;
@@ -463,9 +473,18 @@ static int plain_read(JSContext *ctx, JSValueConst arg, int type, JSValueConst o
             p->day = 1;
         return iso_overflow(ctx, opts) < 0 ? -1 : 0;
     }
+    if (zoned_get_local(arg, p)) {
+        if (type != P_DATETIME && type != P_TIME)
+            p->time = 0;
+        if (type == P_MONTHDAY)
+            p->year = 1972;
+        if (type == P_YEARMONTH)
+            p->day = 1;
+        return iso_overflow(ctx, opts) < 0 ? -1 : 0;
+    }
     if (JS_IsObject(arg)) {
         *p = (ISOPlain){1972, 1, 1, 0};
-        if (plain_fields(ctx, arg, type, p, false, opts))
+        if (plain_fields(ctx, arg, type, p, false, false, opts))
             return -1;
     } else if (JS_IsString(arg)) {
         size_t len;
@@ -533,12 +552,8 @@ static int iso_weekday(int64_t day)
     return (day % 7 + 10) % 7 + 1;
 }
 
-static JSValue js_plain_get(JSContext *ctx, JSValueConst self, int field)
+static JSValue iso_get(JSContext *ctx, const ISOPlain *p, int field)
 {
-    ISOPlain *p = plain_receiver(ctx, self, field >> 5);
-    field &= 31;
-    if (!p)
-        return JS_EXCEPTION;
     switch (field) {
     case F_YEAR: return js_int32(p->year);
     case F_MONTH: return js_int32(p->month);
@@ -569,6 +584,12 @@ static JSValue js_plain_get(JSContext *ctx, JSValueConst self, int field)
     }
 }
 
+static JSValue js_plain_get(JSContext *ctx, JSValueConst self, int field)
+{
+    ISOPlain *p = plain_receiver(ctx, self, field >> 5);
+    return p ? iso_get(ctx, p, field & 31) : JS_EXCEPTION;
+}
+
 static JSValue js_plain_with(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv, int type)
 {
     ISOPlain *data = plain_receiver(ctx, self, type);
@@ -577,7 +598,7 @@ static JSValue js_plain_with(JSContext *ctx, JSValueConst self, int argc, JSValu
     if (!JS_IsObject(argv[0]) || plain_opaque(argv[0], NULL))
         return JS_ThrowTypeError(ctx, "expected a partial ISO field object");
     ISOPlain p = *data;
-    if (plain_fields(ctx, argv[0], type, &p, true, argc > 1 ? argv[1] : JS_UNDEFINED))
+    if (plain_fields(ctx, argv[0], type, &p, true, false, argc > 1 ? argv[1] : JS_UNDEFINED))
         return JS_EXCEPTION;
     return plain_new(ctx, JS_UNDEFINED, type, &p);
 }
@@ -711,7 +732,8 @@ static JSValue iso_difference(JSContext *ctx, const ISOPlain *a, const ISOPlain 
                     return JS_EXCEPTION;
                 JSTemporalInstant x = iso_span(&near, b), y = iso_span(b, &far);
                 int half = sign * instant_compare(x, y);
-                if (temporal_round_up(mode, sign < 0, half, count % 2 != 0))
+                if (temporal_round_up(sign < 0 ? temporal_negate_mode(mode) : mode, false,
+                                      half, count % 2 != 0))
                     count += sign;
             }
             months = count * step;
@@ -801,43 +823,69 @@ static JSValue js_plain_difference(JSContext *ctx, JSValueConst self, int argc,
         return temporal_duration_result(ctx, temporal_round(instant_normalize(0, since ? -delta : delta),
                                          duration_unit_ns[smallest] * increment, mode), largest);
     }
-    return since ? iso_difference(ctx, &b, a, largest, smallest, increment, mode) :
-                   iso_difference(ctx, a, &b, largest, smallest, increment, mode);
+    JSValue out = iso_difference(ctx, a, &b, largest, smallest, increment,
+                                 since ? temporal_negate_mode(mode) : mode);
+    if (since && !JS_IsException(out)) {
+        JSTemporalDuration *d = JS_GetOpaque(out, JS_CLASS_TEMPORAL_DURATION);
+        for (int i = 0; i < DUR_FIELDS; i++)
+            if (d->field[i])
+                d->field[i] = -d->field[i];
+    }
+    return out;
+}
+
+static int iso_round_record(JSContext *ctx, const ISOPlain *data, int type, JSValueConst options,
+                            const int *fixed_offset, ISOPlain *out)
+{
+    bool shorthand = JS_IsString(options);
+    if (!shorthand && !JS_IsObject(options)) {
+        JS_ThrowTypeError(ctx, "expected rounding options");
+        return -1;
+    }
+    int increment = 1, mode = TEMP_HALF_EXPAND;
+    if (!shorthand) {
+        increment = temporal_increment(ctx, options);
+        if (increment < 0)
+            return -1;
+        int m = instant_option(ctx, options, "roundingMode", temporal_modes, countof(temporal_modes), false);
+        if (m == -2)
+            return -1;
+        if (m >= 0)
+            mode = m;
+    }
+    int unit = temporal_unit(ctx, options, "smallestUnit", shorthand);
+    if (unit == -2)
+        return -1;
+    if (unit < (type == P_TIME ? DUR_HOUR : DUR_DAY) || unit > DUR_NANO) {
+        JS_ThrowRangeError(ctx, "invalid rounding unit");
+        return -1;
+    }
+    int radix = unit == DUR_DAY ? 1 : unit == DUR_HOUR ? 24 : unit <= DUR_SECOND ? 60 : 1000;
+    if ((unit == DUR_DAY ? increment != 1 : increment >= radix) || radix % increment) {
+        JS_ThrowRangeError(ctx, "invalid rounding increment");
+        return -1;
+    }
+    if (fixed_offset && unit == DUR_DAY) {
+        int64_t start = iso_day(data) * 86400 - *fixed_offset * 60;
+        if (start < -INSTANT_LIMIT_SECONDS || start + 86400 > INSTANT_LIMIT_SECONDS) {
+            JS_ThrowRangeError(ctx, "day boundary outside instant range");
+            return -1;
+        }
+    }
+    JSTemporalInstant r = temporal_round(instant_normalize(0, data->time),
+                                         duration_unit_ns[unit] * increment, mode);
+    int64_t time = (r.seconds % 86400) * INSTANT_NS_PER_SECOND + r.nanos;
+    *out = type == P_TIME ? (ISOPlain){1972, 1, 1, time} :
+           iso_from_day(iso_day(data) + r.seconds / 86400, time);
+    return 0;
 }
 
 static JSValue js_plain_round(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv, int type)
 {
-    ISOPlain *data = plain_receiver(ctx, self, type);
-    if (!data)
+    ISOPlain *data = plain_receiver(ctx, self, type), out;
+    if (!data || iso_round_record(ctx, data, type, argv[0], NULL, &out))
         return JS_EXCEPTION;
-    bool shorthand = JS_IsString(argv[0]);
-    if (!shorthand && !JS_IsObject(argv[0]))
-        return JS_ThrowTypeError(ctx, "expected rounding options");
-    int increment = 1, mode = TEMP_HALF_EXPAND;
-    if (!shorthand) {
-        increment = temporal_increment(ctx, argv[0]);
-        if (increment < 0)
-            return JS_EXCEPTION;
-        int m = instant_option(ctx, argv[0], "roundingMode", temporal_modes, countof(temporal_modes), false);
-        if (m == -2)
-            return JS_EXCEPTION;
-        if (m >= 0)
-            mode = m;
-    }
-    int unit = temporal_unit(ctx, argv[0], "smallestUnit", shorthand);
-    if (unit == -2)
-        return JS_EXCEPTION;
-    if (unit < (type == P_TIME ? DUR_HOUR : DUR_DAY) || unit > DUR_NANO)
-        return JS_ThrowRangeError(ctx, "invalid rounding unit");
-    int radix = unit == DUR_DAY ? 1 : unit == DUR_HOUR ? 24 : unit <= DUR_SECOND ? 60 : 1000;
-    if ((unit == DUR_DAY ? increment != 1 : increment >= radix) || radix % increment)
-        return JS_ThrowRangeError(ctx, "invalid rounding increment");
-    JSTemporalInstant r = temporal_round(instant_normalize(0, data->time),
-                                         duration_unit_ns[unit] * increment, mode);
-    int64_t time = (r.seconds % 86400) * INSTANT_NS_PER_SECOND + r.nanos;
-    ISOPlain p = type == P_TIME ? (ISOPlain){1972, 1, 1, time} :
-                 iso_from_day(iso_day(data) + r.seconds / 86400, time);
-    return plain_new(ctx, JS_UNDEFINED, type, &p);
+    return plain_new(ctx, JS_UNDEFINED, type, &out);
 }
 
 static JSValue js_plain_convert(JSContext *ctx, JSValueConst self, int argc,
@@ -887,18 +935,18 @@ static JSValue js_plain_convert(JSContext *ctx, JSValueConst self, int argc,
     return plain_new(ctx, JS_UNDEFINED, dest, &p);
 }
 
-static JSValue js_plain_string(JSContext *ctx, JSValueConst self, int argc,
-                                JSValueConst *argv, int magic)
+typedef struct {
+    const char *offset;
+    const char *zone;
+} ISOZoneText;
+
+static JSValue iso_format(JSContext *ctx, ISOPlain p, int type, JSValueConst opts,
+                          const ISOZoneText *zone_text)
 {
-    int type = magic >> 5, basic = magic & 31;
-    ISOPlain *record = plain_receiver(ctx, self, type);
-    if (!record)
-        return JS_EXCEPTION;
-    ISOPlain p = *record;
     bool clock = type == P_TIME || type == P_DATETIME;
     int calendar = 0, digits = -1, unit = -1, mode = TEMP_TRUNC;
-    if (!basic && argc && !JS_IsUndefined(argv[0])) {
-        JSValueConst opts = argv[0];
+    int offset_display = 0, zone_display = 0;
+    if (!JS_IsUndefined(opts)) {
         if (!JS_IsObject(opts))
             return JS_ThrowTypeError(ctx, "expected ISO formatting options");
         if (type != P_TIME) {
@@ -928,6 +976,12 @@ static JSValue js_plain_string(JSContext *ctx, JSValueConst self, int argc,
                 if (!valid)
                     return JS_ThrowRangeError(ctx, "invalid fractionalSecondDigits");
             }
+            if (zone_text) {
+                static const char *const values[] = {"auto", "never"};
+                offset_display = instant_option(ctx, opts, "offset", values, countof(values), false);
+                if (offset_display == -2)
+                    return JS_EXCEPTION;
+            }
             int m = instant_option(ctx, opts, "roundingMode", temporal_modes, countof(temporal_modes), false);
             if (m == -2)
                 return JS_EXCEPTION;
@@ -942,6 +996,12 @@ static JSValue js_plain_string(JSContext *ctx, JSValueConst self, int argc,
                 digits = unit <= DUR_SECOND ? 0 : (unit - DUR_SECOND) * 3;
             }
         }
+    }
+    if (zone_text && JS_IsObject(opts)) {
+        static const char *const values[] = {"auto", "never", "critical"};
+        zone_display = instant_option(ctx, opts, "timeZoneName", values, countof(values), false);
+        if (zone_display == -2)
+            return JS_EXCEPTION;
     }
     if (clock && digits >= 0) {
         int64_t step = 1;
@@ -988,12 +1048,37 @@ static JSValue js_plain_string(JSContext *ctx, JSValueConst self, int argc,
             out += digits;
         }
     }
+    if (zone_text) {
+        if (offset_display != 1) {
+            size_t length = strlen(zone_text->offset);
+            memcpy(out, zone_text->offset, length);
+            out += length;
+        }
+        if (zone_display != 1) {
+            *out++ = '[';
+            if (zone_display == 2)
+                *out++ = '!';
+            size_t length = strlen(zone_text->zone);
+            memcpy(out, zone_text->zone, length);
+            out += length;
+            *out++ = ']';
+        }
+    }
     if (show_calendar) {
         const char *annotation = calendar == 3 ? "[!u-ca=iso8601]" : "[u-ca=iso8601]";
         memcpy(out, annotation, strlen(annotation));
         out += strlen(annotation);
     }
     return JS_NewStringLen(ctx, text, out - text);
+}
+
+static JSValue js_plain_string(JSContext *ctx, JSValueConst self, int argc,
+                                JSValueConst *argv, int magic)
+{
+    int type = magic >> 5, basic = magic & 31;
+    ISOPlain *record = plain_receiver(ctx, self, type);
+    return record ? iso_format(ctx, *record, type, !basic && argc ? argv[0] : JS_UNDEFINED, NULL) :
+                    JS_EXCEPTION;
 }
 
 #define PMAGIC(field) ((PTYPE << 5) | (field))
@@ -1030,6 +1115,7 @@ static const JSCFunctionListEntry plain_date_proto[] = {
     PCORE("PlainDate"), PARITH, PDATE,
     PCONVERT("toPlainDateTime", 0, P_DATETIME), PCONVERT("toPlainYearMonth", 0, P_YEARMONTH),
     PCONVERT("toPlainMonthDay", 0, P_MONTHDAY),
+    JS_CFUNC_MAGIC_DEF("toZonedDateTime", 1, js_plain_to_zoned, P_DATE),
 };
 #undef PTYPE
 #define PTYPE P_TIME
@@ -1043,6 +1129,7 @@ static const JSCFunctionListEntry plain_datetime_proto[] = {
     PCORE("PlainDateTime"), PARITH, PDATE, PCLOCK,
     PCONVERT("toPlainDate", 0, P_DATE), PCONVERT("toPlainTime", 0, P_TIME),
     PCONVERT("withPlainTime", 0, P_DATETIME),
+    JS_CFUNC_MAGIC_DEF("toZonedDateTime", 1, js_plain_to_zoned, P_DATETIME),
     JS_CFUNC_MAGIC_DEF("round", 1, js_plain_round, PTYPE),
 };
 #undef PTYPE
@@ -1144,10 +1231,10 @@ static int iso_relative_read(JSContext *ctx, JSValueConst options, ISOPlain *ref
         zoned = !JS_IsUndefined(tz);
         JS_FreeValue(ctx, tz);
     }
-    if (zoned) {
+    if (zoned || JS_GetClassID(val) == JS_CLASS_TEMPORAL_ZONED) {
+        int result = zoned_relative_read(ctx, val, ref);
         JS_FreeValue(ctx, val);
-        JS_ThrowRangeError(ctx, "zoned relativeTo requires Temporal.ZonedDateTime");
-        return -1;
+        return result;
     }
     int err = plain_read(ctx, val, P_DATETIME, JS_UNDEFINED, ref);
     if (!err)

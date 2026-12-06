@@ -209,6 +209,7 @@ enum {
     JS_CLASS_TEMPORAL_DATETIME,
     JS_CLASS_TEMPORAL_YEARMONTH,
     JS_CLASS_TEMPORAL_MONTHDAY,
+    JS_CLASS_TEMPORAL_ZONED,
 #endif
 
     JS_CLASS_INIT_COUNT, /* last entry for predefined classes */

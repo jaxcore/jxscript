@@ -42,22 +42,23 @@ static JSValue instant_new(JSContext *ctx, JSValueConst target, JSTemporalInstan
     return obj;
 }
 
-static JSValue instant_from_ns(JSContext *ctx, JSValueConst target, JSValueConst arg)
+static int instant_read_ns(JSContext *ctx, JSValueConst arg, JSTemporalInstant *out)
 {
     JSValue bigint = JS_ToBigInt(ctx, arg);
     if (JS_IsException(bigint))
-        return bigint;
+        return -1;
     /* Reject huge values before allocating a decimal representation. */
     JSBigIntBuf buf;
     JSBigInt *value = JS_ToBigIntBuf(ctx, &buf, bigint);
     if (value->len > (75 + JS_LIMB_BITS - 1) / JS_LIMB_BITS) {
         JS_FreeValue(ctx, bigint);
-        return JS_ThrowRangeError(ctx, "instant outside supported range");
+        JS_ThrowRangeError(ctx, "instant outside supported range");
+        return -1;
     }
     JSValue str = js_bigint_to_string(ctx, bigint);
     JS_FreeValue(ctx, bigint);
     if (JS_IsException(str))
-        return str;
+        return -1;
     JSString *digits = JS_VALUE_GET_STRING(str);
     bool negative = string_get(digits, 0) == '-';
     int count = digits->len - negative;
@@ -74,7 +75,16 @@ static JSValue instant_from_ns(JSContext *ctx, JSValueConst target, JSValueConst
         sec = INSTANT_LIMIT_SECONDS + 1;
     }
     JS_FreeValue(ctx, str);
-    return instant_new(ctx, target, instant_normalize(negative ? -sec : sec, negative ? -ns : ns));
+    *out = instant_normalize(negative ? -sec : sec, negative ? -ns : ns);
+    return 0;
+}
+
+static JSValue instant_from_ns(JSContext *ctx, JSValueConst target, JSValueConst arg)
+{
+    JSTemporalInstant instant;
+    if (instant_read_ns(ctx, arg, &instant))
+        return JS_EXCEPTION;
+    return instant_new(ctx, target, instant);
 }
 
 static JSValue js_instant_constructor(JSContext *ctx, JSValueConst target,
@@ -236,6 +246,10 @@ static bool instant_parse(const char *p, JSTemporalInstant *result)
     return instant_in_range(*result);
 }
 
+static bool zoned_get_instant(JSValueConst value, JSTemporalInstant *out);
+static int fixed_zone_read(JSContext *ctx, JSValueConst value, bool allow_iso,
+                           int *minutes, bool *utc);
+
 static int instant_to_record(JSContext *ctx, JSValueConst value, JSTemporalInstant *out)
 {
     JSTemporalInstant *instant = JS_GetOpaque(value, JS_CLASS_TEMPORAL_INSTANT);
@@ -243,6 +257,8 @@ static int instant_to_record(JSContext *ctx, JSValueConst value, JSTemporalInsta
         *out = *instant;
         return 0;
     }
+    if (zoned_get_instant(value, out))
+        return 0;
     JSValue primitive = JS_ToPrimitive(ctx, value, HINT_STRING);
     if (JS_IsException(primitive))
         return -1;
@@ -289,11 +305,8 @@ static JSValue js_instant_from_epoch(JSContext *ctx, JSValueConst self,
                                                           millis % 1000 * 1000000));
 }
 
-static JSValue js_instant_epoch(JSContext *ctx, JSValueConst self, int ns)
+static JSValue instant_epoch_value(JSContext *ctx, const JSTemporalInstant *p, int ns)
 {
-    JSTemporalInstant *p = JS_GetOpaque2(ctx, self, JS_CLASS_TEMPORAL_INSTANT);
-    if (!p)
-        return JS_EXCEPTION;
     if (!ns)
         return JS_NewInt64(ctx, p->seconds * 1000 + p->nanos / 1000000);
     int64_t seconds = p->seconds;
@@ -315,6 +328,12 @@ static JSValue js_instant_epoch(JSContext *ctx, JSValueConst self, int ns)
     if (JS_IsException(str))
         return str;
     return JS_StringToBigIntErr(ctx, str);
+}
+
+static JSValue js_instant_epoch(JSContext *ctx, JSValueConst self, int ns)
+{
+    const JSTemporalInstant *p = JS_GetOpaque2(ctx, self, JS_CLASS_TEMPORAL_INSTANT);
+    return p ? instant_epoch_value(ctx, p, ns) : JS_EXCEPTION;
 }
 
 static int instant_compare(JSTemporalInstant a, JSTemporalInstant b)
@@ -425,30 +444,11 @@ static JSValue js_instant_string(JSContext *ctx, JSValueConst self,
         if (JS_IsException(tz))
             return JS_EXCEPTION;
         if (!JS_IsUndefined(tz)) {
-            if (!JS_IsString(tz)) {
-                JS_FreeValue(ctx, tz);
-                return JS_ThrowTypeError(ctx, "expected time zone string");
-            }
-            size_t len;
-            const char *str = JS_ToCStringLen(ctx, &len, tz);
+            bool utc;
+            int status = fixed_zone_read(ctx, tz, true, &offset_minutes, &utc);
             JS_FreeValue(ctx, tz);
-            if (!str)
+            if (status < 0)
                 return JS_EXCEPTION;
-            const char *zone = str;
-            int sign;
-            bool valid = len == 3 && (zone[0] | 32) == 'u' && (zone[1] | 32) == 't' &&
-                         (zone[2] | 32) == 'c';
-            if (instant_sign(&zone, &sign)) {
-                int64_t ns;
-                const char *end = instant_clock(zone, true, &ns);
-                valid = end && end - str == len && ns % (60LL * INSTANT_NS_PER_SECOND) == 0 &&
-                        (end - zone == 2 || end - zone == 4 || end - zone == 5);
-                if (valid)
-                    offset_minutes = sign * (ns / (60LL * INSTANT_NS_PER_SECOND));
-            }
-            JS_FreeCString(ctx, str);
-            if (!valid)
-                return JS_ThrowRangeError(ctx, "time zone outside the UTC and fixed-offset profile");
             offset_output = true;
         }
         if (unit > 4)
@@ -530,6 +530,7 @@ static JSValue js_instant_string(JSContext *ctx, JSValueConst self,
 
 #include "jaxcore-temporal-duration.inc"
 #include "jaxcore-temporal-plain.inc"
+#include "jaxcore-temporal-zoned.inc"
 
 static const JSCFunctionListEntry instant_static[] = {
     JS_CFUNC_DEF("from", 1, js_instant_from),
@@ -547,6 +548,7 @@ static const JSCFunctionListEntry instant_proto[] = {
     JS_CFUNC_MAGIC_DEF("until", 1, js_instant_difference, 0),
     JS_CFUNC_DEF("round", 1, js_instant_round),
     JS_CFUNC_MAGIC_DEF("equals", 1, js_instant_compare, 1),
+    JS_CFUNC_DEF("toZonedDateTimeISO", 1, js_instant_to_zoned),
     JS_CFUNC_MAGIC_DEF("toString", 0, js_instant_string, 0),
     JS_CFUNC_MAGIC_DEF("toJSON", 0, js_instant_string, 1),
     JS_CFUNC_DEF("valueOf", 0, js_instant_value_of),
@@ -576,7 +578,8 @@ static int js_add_temporal(JSContext *ctx)
         JS_FreeValue(ctx, ns);
         return -1;
     }
-    if (js_add_temporal_duration(ctx, ns) < 0 || js_add_temporal_plain(ctx, ns) < 0) {
+    if (js_add_temporal_duration(ctx, ns) < 0 || js_add_temporal_plain(ctx, ns) < 0 ||
+        js_add_temporal_zoned(ctx, ns) < 0 || js_add_temporal_now(ctx, ns) < 0) {
         JS_FreeValue(ctx, ns);
         return -1;
     }

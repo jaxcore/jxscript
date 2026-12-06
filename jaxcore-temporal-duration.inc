@@ -284,6 +284,17 @@ static const char *const temporal_modes[] = {
     "ceil", "floor", "expand", "trunc", "halfCeil", "halfFloor", "halfExpand", "halfTrunc", "halfEven"
 };
 
+static int temporal_negate_mode(int mode)
+{
+    switch (mode) {
+    case TEMP_CEIL: return TEMP_FLOOR;
+    case TEMP_FLOOR: return TEMP_CEIL;
+    case TEMP_HALF_CEIL: return TEMP_HALF_FLOOR;
+    case TEMP_HALF_FLOOR: return TEMP_HALF_CEIL;
+    default: return mode;
+    }
+}
+
 static bool temporal_round_up(int mode, bool negative, int half, bool odd)
 {
     switch (mode) {
