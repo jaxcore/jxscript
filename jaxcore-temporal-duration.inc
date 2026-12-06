@@ -284,32 +284,45 @@ static const char *const temporal_modes[] = {
     "ceil", "floor", "expand", "trunc", "halfCeil", "halfFloor", "halfExpand", "halfTrunc", "halfEven"
 };
 
+static bool temporal_round_up(int mode, bool negative, int half, bool odd)
+{
+    switch (mode) {
+    case TEMP_CEIL: return true;
+    case TEMP_FLOOR: return false;
+    case TEMP_EXPAND: return !negative;
+    case TEMP_TRUNC: return negative;
+    default:
+        if (half)
+            return half > 0;
+        return mode == TEMP_HALF_CEIL || (mode == TEMP_HALF_EXPAND && !negative) ||
+               (mode == TEMP_HALF_TRUNC && negative) || (mode == TEMP_HALF_EVEN && odd);
+    }
+}
+
+static JSTemporalInstant temporal_round_seconds(JSTemporalInstant a, int64_t step, int mode)
+{
+    int64_t index = floor_div_int64(a.seconds, step), start = index * step;
+    int64_t seconds = a.seconds - start;
+    if (!seconds && !a.nanos)
+        return a;
+    int64_t halves = 2 * seconds - step;
+    int half = halves > 0 ? 1 : halves < -1 ? -1 :
+               halves == -1 ? (a.nanos > 500000000) - (a.nanos < 500000000) :
+               a.nanos != 0;
+    bool up = temporal_round_up(mode, a.seconds < 0, half, index & 1);
+    return (JSTemporalInstant){ start + (up ? step : 0), 0 };
+}
+
 static JSTemporalInstant temporal_round(JSTemporalInstant a, int64_t step, int mode)
 {
-    int64_t floor_index, rem;
-    if (step >= INSTANT_NS_PER_SECOND) {
-        int64_t seconds = step / INSTANT_NS_PER_SECOND;
-        floor_index = floor_div_int64(a.seconds, seconds);
-        rem = (a.seconds - floor_index * seconds) * INSTANT_NS_PER_SECOND + a.nanos;
-    } else {
-        floor_index = (a.seconds & 1) * (INSTANT_NS_PER_SECOND / step) + a.nanos / step;
-        rem = a.nanos % step;
-    }
+    if (step >= INSTANT_NS_PER_SECOND)
+        return temporal_round_seconds(a, step / INSTANT_NS_PER_SECOND, mode);
+    int64_t index = (a.seconds & 1) * (INSTANT_NS_PER_SECOND / step) + a.nanos / step;
+    int64_t rem = a.nanos % step;
     if (!rem)
         return a;
-    bool negative = a.seconds < 0, up;
-    switch (mode) {
-    case TEMP_CEIL: up = true; break;
-    case TEMP_FLOOR: up = false; break;
-    case TEMP_EXPAND: up = !negative; break;
-    case TEMP_TRUNC: up = negative; break;
-    default:
-        up = rem > step - rem;
-        if (rem == step - rem)
-            up = mode == TEMP_HALF_CEIL || (mode == TEMP_HALF_EXPAND && !negative) ||
-                 (mode == TEMP_HALF_TRUNC && negative) || (mode == TEMP_HALF_EVEN && (floor_index & 1));
-        break;
-    }
+    int half = (rem > step - rem) - (rem < step - rem);
+    bool up = temporal_round_up(mode, a.seconds < 0, half, index & 1);
     return instant_normalize(a.seconds, a.nanos - rem + (up ? step : 0));
 }
 
@@ -501,32 +514,33 @@ static JSValue js_instant_difference(JSContext *ctx, JSValueConst self, int argc
                                     largest);
 }
 
-static int duration_fixed_options(JSContext *ctx, JSValueConst options)
-{
-    if (JS_IsUndefined(options))
-        return 0;
-    if (!JS_IsObject(options)) {
-        JS_ThrowTypeError(ctx, "expected duration options object");
-        return -1;
-    }
-    JSValue relative = JS_GetPropertyStr(ctx, options, "relativeTo");
-    if (JS_IsException(relative))
-        return -1;
-    bool has_relative = !JS_IsUndefined(relative);
-    JS_FreeValue(ctx, relative);
-    if (has_relative) {
-        JS_ThrowRangeError(ctx, "calendar-relative durations are not implemented");
-        return -1;
-    }
-    return 0;
-}
+typedef struct {
+    int year, month, day;
+    int64_t time; /* nanoseconds since midnight */
+} ISOPlain;
+
+static int iso_relative_read(JSContext *ctx, JSValueConst options, ISOPlain *ref);
+static int iso_relative_span(JSContext *ctx, const ISOPlain *ref, const JSTemporalDuration *d,
+                             ISOPlain *end, JSTemporalInstant *span);
+static JSValue iso_relative_total(JSContext *ctx, const ISOPlain *ref, const ISOPlain *end, int unit);
+static JSValue iso_difference(JSContext *ctx, const ISOPlain *a, const ISOPlain *b,
+                              int largest, int smallest, int increment, int mode);
 
 static JSValue js_duration_compare(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)
 {
     JSTemporalDuration a, b;
-    if (duration_read(ctx, argv[0], &a) || duration_read(ctx, argv[1], &b) ||
-        (argc > 2 && duration_fixed_options(ctx, argv[2])))
+    if (duration_read(ctx, argv[0], &a) || duration_read(ctx, argv[1], &b))
         return JS_EXCEPTION;
+    ISOPlain ref, end;
+    int relative = iso_relative_read(ctx, argc > 2 ? argv[2] : JS_UNDEFINED, &ref);
+    if (relative < 0)
+        return JS_EXCEPTION;
+    if (relative) {
+        JSTemporalInstant x, y;
+        if (iso_relative_span(ctx, &ref, &a, &end, &x) || iso_relative_span(ctx, &ref, &b, &end, &y))
+            return JS_EXCEPTION;
+        return js_int32(instant_compare(x, y));
+    }
     if (duration_largest(&a) < DUR_DAY || duration_largest(&b) < DUR_DAY) {
         if (!memcmp(a.field, b.field, sizeof(a.field)))
             return js_int32(0);
@@ -562,20 +576,32 @@ static JSValue js_duration_total(JSContext *ctx, JSValueConst self, int argc, JS
     bool shorthand = JS_IsString(opts);
     if (!shorthand && !JS_IsObject(opts))
         return JS_ThrowTypeError(ctx, "expected total options");
-    if (!shorthand && duration_fixed_options(ctx, opts))
+    ISOPlain ref, end;
+    int relative = shorthand ? 0 : iso_relative_read(ctx, opts, &ref);
+    if (relative < 0)
         return JS_EXCEPTION;
     int unit = temporal_unit(ctx, opts, "unit", shorthand);
     if (unit == -2)
         return JS_EXCEPTION;
     if (unit < 0)
         return JS_ThrowRangeError(ctx, "unit is required");
-    if (unit < DUR_DAY || unit > DUR_NANO || duration_largest(d) < DUR_DAY)
-        return JS_ThrowRangeError(ctx, "calendar units require relativeTo");
-    JSTemporalInstant value = duration_fixed(d);
+    if (unit > DUR_NANO)
+        return JS_ThrowRangeError(ctx, "invalid duration unit");
+    JSTemporalInstant value;
+    if (relative) {
+        if (iso_relative_span(ctx, &ref, d, &end, &value))
+            return JS_EXCEPTION;
+        if (unit < DUR_WEEK)
+            return iso_relative_total(ctx, &ref, &end, unit);
+    } else {
+        if (unit < DUR_DAY || duration_largest(d) < DUR_DAY)
+            return JS_ThrowRangeError(ctx, "calendar units require relativeTo");
+        value = duration_fixed(d);
+    }
     bool negative = value.seconds < 0;
     if (negative)
         value = temporal_negate(value);
-    int64_t divisor = duration_unit_ns[unit], rem;
+    int64_t divisor = unit == DUR_WEEK ? duration_unit_ns[DUR_DAY] * 7 : duration_unit_ns[unit], rem;
     char text[80], *out = text;
     if (negative)
         *out++ = '-';
@@ -600,8 +626,8 @@ static JSValue js_duration_total(JSContext *ctx, JSValueConst self, int argc, JS
         }
     }
     *out = '\0';
-    const char *end;
-    return js_atof(ctx, text, &end, 10, 0);
+    const char *parsed;
+    return js_atof(ctx, text, &parsed, 10, 0);
 }
 
 static JSValue js_duration_round(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)
@@ -613,10 +639,14 @@ static JSValue js_duration_round(JSContext *ctx, JSValueConst self, int argc, JS
     bool shorthand = JS_IsString(opts);
     if (!shorthand && !JS_IsObject(opts))
         return JS_ThrowTypeError(ctx, "expected rounding options");
-    int largest = -1, mode = TEMP_HALF_EXPAND, increment = 1;
+    int largest = -1, mode = TEMP_HALF_EXPAND, increment = 1, relative = 0;
+    ISOPlain ref, end;
     if (!shorthand) {
         largest = temporal_unit(ctx, opts, "largestUnit", false);
-        if (largest == -2 || duration_fixed_options(ctx, opts))
+        if (largest == -2)
+            return JS_EXCEPTION;
+        relative = iso_relative_read(ctx, opts, &ref);
+        if (relative < 0)
             return JS_EXCEPTION;
         increment = temporal_increment(ctx, opts);
         if (increment < 0)
@@ -631,7 +661,7 @@ static JSValue js_duration_round(JSContext *ctx, JSValueConst self, int argc, JS
     if (smallest == -2)
         return JS_EXCEPTION;
     int original = duration_largest(d);
-    if (original < DUR_DAY)
+    if (!relative && original < DUR_DAY)
         return JS_ThrowRangeError(ctx, "calendar units require relativeTo");
     if (smallest < 0 && largest < 0)
         return JS_ThrowRangeError(ctx, "a rounding unit is required");
@@ -639,14 +669,24 @@ static JSValue js_duration_round(JSContext *ctx, JSValueConst self, int argc, JS
         smallest = DUR_NANO;
     if (largest < 0 || largest == DUR_FIELDS)
         largest = min_int(smallest, original);
-    if (largest < DUR_DAY || smallest > DUR_NANO || largest > smallest)
+    if ((!relative && largest < DUR_DAY) || smallest > DUR_NANO || largest > smallest)
         return JS_ThrowRangeError(ctx, "invalid duration unit range");
-    int radix = smallest == DUR_DAY ? 0 : smallest == DUR_HOUR ? 24 : smallest <= DUR_SECOND ? 60 : 1000;
+    if (relative && smallest <= DUR_DAY && increment > 1 && largest != smallest)
+        return JS_ThrowRangeError(ctx, "calendar increments require matching largest and smallest units");
+    int radix = smallest <= DUR_DAY ? 0 : smallest == DUR_HOUR ? 24 : smallest <= DUR_SECOND ? 60 : 1000;
     if ((radix && (increment >= radix || radix % increment)) ||
-        increment > INT64_MAX / duration_unit_ns[smallest])
+        (!relative && smallest != DUR_DAY && increment > INT64_MAX / duration_unit_ns[smallest]))
         return JS_ThrowRangeError(ctx, "invalid duration increment");
-    return temporal_duration_result(ctx, temporal_round(duration_fixed(d), duration_unit_ns[smallest] * increment, mode),
-                                    largest);
+    if (relative) {
+        JSTemporalInstant span;
+        if (iso_relative_span(ctx, &ref, d, &end, &span))
+            return JS_EXCEPTION;
+        return iso_difference(ctx, &ref, &end, largest, smallest, increment, mode);
+    }
+    JSTemporalInstant span = duration_fixed(d);
+    span = smallest == DUR_DAY ? temporal_round_seconds(span, 86400LL * increment, mode) :
+           temporal_round(span, duration_unit_ns[smallest] * increment, mode);
+    return temporal_duration_result(ctx, span, largest);
 }
 
 static JSValue js_duration_string(JSContext *ctx, JSValueConst self, int argc,

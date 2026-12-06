@@ -529,6 +529,7 @@ static JSValue js_instant_string(JSContext *ctx, JSValueConst self,
 }
 
 #include "jaxcore-temporal-duration.inc"
+#include "jaxcore-temporal-plain.inc"
 
 static const JSCFunctionListEntry instant_static[] = {
     JS_CFUNC_DEF("from", 1, js_instant_from),
@@ -575,7 +576,7 @@ static int js_add_temporal(JSContext *ctx)
         JS_FreeValue(ctx, ns);
         return -1;
     }
-    if (js_add_temporal_duration(ctx, ns) < 0) {
+    if (js_add_temporal_duration(ctx, ns) < 0 || js_add_temporal_plain(ctx, ns) < 0) {
         JS_FreeValue(ctx, ns);
         return -1;
     }

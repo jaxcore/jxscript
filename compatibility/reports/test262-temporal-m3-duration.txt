@@ -1,0 +1,537 @@
+Test262 a6f387de323eb9ae56448bdb71c5d315df631ce4
+Temporal milestone 3, arm64 macOS
+533 Duration files; 455 passed, 78 failed, 0 skipped; 910/1066 executions passed
+
+basic.js	PASS
+builtin.js	PASS
+call-builtin.js	PASS
+compare/argument-cast.js	PASS
+compare/argument-duration-max.js	PASS
+compare/argument-duration-out-of-range.js	PASS
+compare/argument-duration-precision-exact-numerical-values.js	PASS
+compare/argument-propertybag-optional-properties.js	PASS
+compare/argument-string-fractional-units-rounding-mode.js	PASS
+compare/argument-string-negative-fractional-units.js	PASS
+compare/basic.js	PASS
+compare/blank-duration.js	FAIL	line 14: TypeError: undefined is not a function
+compare/builtin.js	PASS
+compare/calendar-possibly-required.js	PASS
+compare/calendar-temporal-object.js	FAIL	line 23: TypeError: undefined is not a function
+compare/compare-no-precision-loss.js	PASS
+compare/duration-out-of-range-added-to-relativeto.js	PASS
+compare/exhaustive.js	FAIL	line 202: TypeError: undefined is not a function
+compare/instances-identical.js	PASS
+compare/length.js	PASS
+compare/name.js	PASS
+compare/not-a-constructor.js	PASS
+compare/options-object.js	PASS
+compare/options-read-before-algorithmic-validation.js	PASS
+compare/options-undefined.js	PASS
+compare/options-wrong-type.js	PASS
+compare/order-of-operations.js	FAIL	line 110: TypeError: undefined is not a function
+compare/prop-desc.js	PASS
+compare/relativeto-argument-propertybag-calendar-invalid-iso-string.js	PASS
+compare/relativeto-argument-string-calendar-invalid-iso-string.js	PASS
+compare/relativeto-hour.js	PASS
+compare/relativeto-month.js	PASS
+compare/relativeto-no-fractional-minutes-hours.js	PASS
+compare/relativeto-plaindate-add24hourdaystonormalizedtimeduration-out-of-range.js	PASS
+compare/relativeto-propertybag-infinity-throws-rangeerror.js	PASS
+compare/relativeto-propertybag-invalid-offset-string.js	FAIL	line 10: Test262Error: "1000 is not a valid offset string Expected a TypeError but got a RangeError
+compare/relativeto-propertybag-invalid.js	PASS
+compare/relativeto-propertybag-optional-properties.js	FAIL	line 21: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+compare/relativeto-propertybag-timezone-string-datetime.js	FAIL	line 60: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+compare/relativeto-propertybag-timezone-string-leap-second.js	FAIL	line 15: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+compare/relativeto-propertybag-timezone-string-year-zero.js	PASS
+compare/relativeto-propertybag-timezone-string.js	FAIL	line 13: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+compare/relativeto-propertybag-timezone-wrong-type.js	FAIL	line 12: Test262Error: null does not convert to a valid ISO string Expected a TypeError but got a RangeError
+compare/relativeto-string-invalid.js	PASS
+compare/relativeto-string-limits.js	FAIL	line 25: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+compare/relativeto-string-wrong-offset.js	PASS
+compare/relativeto-string.js	FAIL	line 26: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+compare/relativeto-sub-minute-offset.js	FAIL	line 16: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+compare/relativeto-undefined-throw-on-calendar-units.js	PASS
+compare/relativeto-year.js	PASS
+compare/relativeto-zoneddatetime-negative-epochnanoseconds.js	FAIL	line 15: TypeError: undefined is not a function
+compare/throws-when-target-zoned-date-time-outside-valid-limits.js	FAIL	line 25: TypeError: undefined is not a function
+compare/year-zero.js	PASS
+constructor.js	PASS
+days-undefined.js	PASS
+fractional-throws-rangeerror.js	PASS
+from/argument-duration-max.js	PASS
+from/argument-duration-out-of-range.js	PASS
+from/argument-duration-precision-exact-numerical-values.js	PASS
+from/argument-duration.js	PASS
+from/argument-existing-object.js	PASS
+from/argument-non-string.js	PASS
+from/argument-object-invalid.js	PASS
+from/argument-propertybag-optional-properties.js	PASS
+from/argument-propertybag.js	PASS
+from/argument-string-fractional-precision.js	PASS
+from/argument-string-fractional-units-rounding-mode.js	PASS
+from/argument-string-fractional-with-zero-subparts.js	PASS
+from/argument-string-invalid.js	PASS
+from/argument-string-is-infinity.js	PASS
+from/argument-string-negative-fractional-units.js	PASS
+from/argument-string.js	PASS
+from/blank-duration.js	PASS
+from/builtin.js	PASS
+from/get-property-throws.js	PASS
+from/infinity-throws-rangeerror.js	PASS
+from/invalid-type.js	PASS
+from/length.js	PASS
+from/lower-limit.js	PASS
+from/name.js	PASS
+from/negative-inifinity-throws-rangeerror.js	PASS
+from/non-integer-throws-rangeerror.js	PASS
+from/not-a-constructor.js	PASS
+from/order-of-operations.js	PASS
+from/prop-desc.js	PASS
+from/string-with-skipped-units.js	PASS
+from/subclassing-ignored.js	PASS
+get-prototype-from-constructor-throws.js	PASS
+hours-undefined.js	PASS
+infinity-throws-rangeerror.js	PASS
+invalid-type.js	PASS
+large-number.js	PASS
+length.js	PASS
+lower-limit.js	PASS
+max.js	PASS
+microseconds-undefined.js	PASS
+milliseconds-undefined.js	PASS
+minutes-undefined.js	PASS
+mixed.js	PASS
+months-undefined.js	PASS
+name.js	PASS
+nanoseconds-undefined.js	PASS
+negative-infinity-throws-rangeerror.js	PASS
+out-of-range.js	PASS
+prop-desc.js	PASS
+prototype/abs/basic.js	PASS
+prototype/abs/branding.js	PASS
+prototype/abs/builtin.js	PASS
+prototype/abs/length.js	PASS
+prototype/abs/name.js	PASS
+prototype/abs/new-object.js	PASS
+prototype/abs/not-a-constructor.js	PASS
+prototype/abs/prop-desc.js	PASS
+prototype/abs/subclassing-ignored.js	PASS
+prototype/add/argument-duration-max.js	PASS
+prototype/add/argument-duration-out-of-range.js	PASS
+prototype/add/argument-duration-precision-exact-numerical-values.js	PASS
+prototype/add/argument-invalid-property.js	PASS
+prototype/add/argument-mixed-sign.js	PASS
+prototype/add/argument-not-object.js	PASS
+prototype/add/argument-propertybag-optional-properties.js	PASS
+prototype/add/argument-singular-properties.js	PASS
+prototype/add/argument-string-fractional-units-rounding-mode.js	PASS
+prototype/add/argument-string-negative-fractional-units.js	PASS
+prototype/add/argument-string.js	PASS
+prototype/add/balance-negative-result.js	PASS
+prototype/add/balance-negative-time-units.js	PASS
+prototype/add/basic.js	PASS
+prototype/add/blank-duration.js	PASS
+prototype/add/branding.js	PASS
+prototype/add/builtin.js	PASS
+prototype/add/float64-representable-integer.js	PASS
+prototype/add/infinity-throws-rangeerror.js	PASS
+prototype/add/length.js	PASS
+prototype/add/name.js	PASS
+prototype/add/nanoseconds-is-number-max-safe-integer.js	PASS
+prototype/add/negative-infinity-throws-rangeerror.js	PASS
+prototype/add/no-calendar-units.js	PASS
+prototype/add/non-integer-throws-rangeerror.js	PASS
+prototype/add/not-a-constructor.js	PASS
+prototype/add/order-of-operations.js	PASS
+prototype/add/precision-exact-mathematical-values.js	PASS
+prototype/add/precision-no-floating-point-loss.js	PASS
+prototype/add/prop-desc.js	PASS
+prototype/add/result-out-of-range-1.js	PASS
+prototype/add/result-out-of-range-2.js	PASS
+prototype/add/result-out-of-range-3.js	PASS
+prototype/add/subclassing-ignored.js	PASS
+prototype/blank/basic.js	PASS
+prototype/blank/branding.js	PASS
+prototype/blank/prop-desc.js	PASS
+prototype/constructor.js	PASS
+prototype/days/basic.js	PASS
+prototype/days/blank-duration.js	PASS
+prototype/days/branding.js	PASS
+prototype/days/prop-desc.js	PASS
+prototype/hours/basic.js	PASS
+prototype/hours/blank-duration.js	PASS
+prototype/hours/branding.js	PASS
+prototype/hours/prop-desc.js	PASS
+prototype/microseconds/basic.js	PASS
+prototype/microseconds/blank-duration.js	PASS
+prototype/microseconds/branding.js	PASS
+prototype/microseconds/prop-desc.js	PASS
+prototype/milliseconds/basic.js	PASS
+prototype/milliseconds/blank-duration.js	PASS
+prototype/milliseconds/branding.js	PASS
+prototype/milliseconds/prop-desc.js	PASS
+prototype/minutes/basic.js	PASS
+prototype/minutes/blank-duration.js	PASS
+prototype/minutes/branding.js	PASS
+prototype/minutes/prop-desc.js	PASS
+prototype/months/basic.js	PASS
+prototype/months/blank-duration.js	PASS
+prototype/months/branding.js	PASS
+prototype/months/prop-desc.js	PASS
+prototype/nanoseconds/blank-duration.js	PASS
+prototype/nanoseconds/branding.js	PASS
+prototype/nanoseconds/nanoseconds.js	PASS
+prototype/nanoseconds/prop-desc.js	PASS
+prototype/negated/basic.js	PASS
+prototype/negated/branding.js	PASS
+prototype/negated/builtin.js	PASS
+prototype/negated/length.js	PASS
+prototype/negated/name.js	PASS
+prototype/negated/not-a-constructor.js	PASS
+prototype/negated/prop-desc.js	PASS
+prototype/negated/subclassing-ignored.js	PASS
+prototype/prop-desc.js	PASS
+prototype/round/balance-negative-result.js	PASS
+prototype/round/balance-subseconds.js	PASS
+prototype/round/balances-days-up-to-both-years-and-months.js	PASS
+prototype/round/balances-up-to-next-unit-after-rounding.js	PASS
+prototype/round/balances-up-to-weeks.js	PASS
+prototype/round/blank-duration.js	FAIL	line 13: TypeError: undefined is not a function
+prototype/round/branding.js	PASS
+prototype/round/bubble-time-unit.js	PASS
+prototype/round/builtin.js	PASS
+prototype/round/calendar-possibly-required.js	PASS
+prototype/round/calendar-temporal-object.js	FAIL	line 23: TypeError: undefined is not a function
+prototype/round/case-where-relativeto-affects-rounding-mode-half-even.js	FAIL	line 14: TypeError: undefined is not a function
+prototype/round/days-24-hours.js	PASS
+prototype/round/does-not-balance-up-to-weeks-if-largest-unit-is-larger-than-weeks.js	PASS
+prototype/round/durations-do-not-balance-beyond-largest-unit.js	PASS
+prototype/round/end-of-month-round-up.js	PASS
+prototype/round/february-leap-year.js	PASS
+prototype/round/float64-representable-integer.js	PASS
+prototype/round/half-expand-is-default.js	PASS
+prototype/round/invalid-increments.js	PASS
+prototype/round/largestunit-correct-rebalancing.js	PASS
+prototype/round/largestunit-invalid-string.js	PASS
+prototype/round/largestunit-plurals-accepted.js	PASS
+prototype/round/largestunit-smallestunit-combinations.js	PASS
+prototype/round/largestunit-smallestunit-default.js	PASS
+prototype/round/largestunit-smallestunit-mismatch.js	PASS
+prototype/round/largestunit-undefined.js	PASS
+prototype/round/largestunit-wrong-type.js	PASS
+prototype/round/length.js	PASS
+prototype/round/name.js	PASS
+prototype/round/next-day-out-of-range.js	FAIL	line 13: TypeError: undefined is not a function
+prototype/round/not-a-constructor.js	PASS
+prototype/round/options-read-before-algorithmic-validation.js	PASS
+prototype/round/options-wrong-type.js	PASS
+prototype/round/order-of-operations.js	FAIL	line 66: TypeError: undefined is not a function
+prototype/round/out-of-range-when-converting-from-normalized-duration.js	PASS
+prototype/round/precision-exact-in-balance-time-duration.js	PASS
+prototype/round/precision-exact-in-round-duration.js	PASS
+prototype/round/prop-desc.js	PASS
+prototype/round/relativeto-argument-propertybag-calendar-invalid-iso-string.js	PASS
+prototype/round/relativeto-argument-string-calendar-invalid-iso-string.js	PASS
+prototype/round/relativeto-balances-down-differently-depending-on-relative-date.js	PASS
+prototype/round/relativeto-balances-up-differently-depending-on-relative-date.js	PASS
+prototype/round/relativeto-casts-relative-date-to-plain-date.js	PASS
+prototype/round/relativeto-date-limits.js	FAIL	line 14: RangeError: invalid ISO string
+prototype/round/relativeto-days-24-hours-relative-to-plain-date.js	PASS
+prototype/round/relativeto-days-24-hours-relative-to-zoned-date-time.js	FAIL	line 12: TypeError: undefined is not a function
+prototype/round/relativeto-duration-out-of-range-added-to-relative-date.js	PASS
+prototype/round/relativeto-ignores-incorrect-properties.js	PASS
+prototype/round/relativeto-infinity-throws-rangeerror.js	PASS
+prototype/round/relativeto-largestunit-smallestunit-combinations.js	FAIL	line 13: TypeError: undefined is not a function
+prototype/round/relativeto-leap-second.js	FAIL	line 22: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/round/relativeto-no-fractional-minutes-hours.js	PASS
+prototype/round/relativeto-not-required-to-round-non-calendar-units.js	PASS
+prototype/round/relativeto-number.js	PASS
+prototype/round/relativeto-propertybag-calendar-wrong-type.js	FAIL	line 22: TypeError: cannot read property 'prototype' of undefined
+prototype/round/relativeto-propertybag-invalid-offset-string.js	FAIL	line 11: Test262Error: "0" is not a valid offset string Expected a TypeError but got a RangeError
+prototype/round/relativeto-propertybag-no-time-units.js	PASS
+prototype/round/relativeto-propertybag-optional-properties.js	FAIL	line 22: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/round/relativeto-propertybag-timezone-string-datetime.js	FAIL	line 62: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/round/relativeto-propertybag-timezone-string-leap-second.js	FAIL	line 16: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/round/relativeto-propertybag-timezone-string-year-zero.js	PASS
+prototype/round/relativeto-propertybag-timezone-string.js	FAIL	line 15: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/round/relativeto-propertybag-timezone-wrong-type.js	FAIL	line 14: Test262Error: null does not convert to a valid ISO string Expected a TypeError but got a RangeError
+prototype/round/relativeto-required-for-rounding-durations-with-calendar-units.js	PASS
+prototype/round/relativeto-required-properties.js	PASS
+prototype/round/relativeto-required-to-round-calendar-units.js	PASS
+prototype/round/relativeto-rounding-date.js	PASS
+prototype/round/relativeto-string-invalid.js	PASS
+prototype/round/relativeto-string-limits.js	FAIL	line 20: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/round/relativeto-string-wrong-offset.js	PASS
+prototype/round/relativeto-string.js	FAIL	line 26: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/round/relativeto-sub-minute-offset.js	FAIL	line 16: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/round/relativeto-undefined-throw-on-calendar-units.js	PASS
+prototype/round/relativeto-wrong-type.js	FAIL	line 33: TypeError: cannot read property 'prototype' of undefined
+prototype/round/relativeto-zoneddatetime-negative-epochnanoseconds.js	FAIL	line 16: TypeError: undefined is not a function
+prototype/round/relativeto-zoneddatetime-slots.js	FAIL	line 12: TypeError: cannot read property 'prototype' of undefined
+prototype/round/result-out-of-range.js	PASS
+prototype/round/round-and-balance-calendar-units-with-increment-disallowed.js	PASS
+prototype/round/round-cross-unit-boundary.js	FAIL	line 11: Test262Error: -1 year -12 months balances to -2 years: years result: Expected SameValue(«-1», «-2») to be true
+prototype/round/round-negative-result.js	PASS
+prototype/round/rounding-increment-relativeto.js	FAIL	line 12: TypeError: undefined is not a function
+prototype/round/rounding-increments.js	FAIL	line 14: TypeError: undefined is not a function
+prototype/round/rounding-is-noop.js	FAIL	line 13: TypeError: undefined is not a function
+prototype/round/rounding-window.js	PASS
+prototype/round/roundingincrement-days-large.js	FAIL	line 12: TypeError: undefined is not a function
+prototype/round/roundingincrement-nan.js	PASS
+prototype/round/roundingincrement-non-integer.js	PASS
+prototype/round/roundingincrement-out-of-range.js	PASS
+prototype/round/roundingincrement-undefined.js	PASS
+prototype/round/roundingincrement-wrong-type.js	PASS
+prototype/round/roundingmode-ceil.js	FAIL	line 11: Test262Error: rounds to years (rounding mode = ceil, negative case): years result: Expected SameValue(«-6», «-5») to be true
+prototype/round/roundingmode-expand.js	FAIL	line 11: Test262Error: rounds to years (rounding mode = expand, negative case): years result: Expected SameValue(«-5», «-6») to be true
+prototype/round/roundingmode-floor.js	FAIL	line 11: Test262Error: rounds to years (rounding mode = floor, negative case): years result: Expected SameValue(«-5», «-6») to be true
+prototype/round/roundingmode-halfCeil.js	PASS
+prototype/round/roundingmode-halfEven.js	PASS
+prototype/round/roundingmode-halfExpand.js	PASS
+prototype/round/roundingmode-halfFloor.js	PASS
+prototype/round/roundingmode-halfTrunc.js	PASS
+prototype/round/roundingmode-invalid-string.js	PASS
+prototype/round/roundingmode-trunc.js	FAIL	line 11: Test262Error: rounds to years (rounding mode = trunc, negative case): years result: Expected SameValue(«-6», «-5») to be true
+prototype/round/roundingmode-undefined.js	PASS
+prototype/round/roundingmode-wrong-type.js	PASS
+prototype/round/roundto-invalid-string.js	PASS
+prototype/round/singular-units.js	PASS
+prototype/round/smallestunit-invalid-string.js	PASS
+prototype/round/smallestunit-plurals-accepted-string.js	PASS
+prototype/round/smallestunit-plurals-accepted.js	PASS
+prototype/round/smallestunit-string-shorthand-string.js	PASS
+prototype/round/smallestunit-undefined.js	PASS
+prototype/round/smallestunit-wrong-type.js	PASS
+prototype/round/smallestunit.js	PASS
+prototype/round/string-shorthand-no-object-prototype-pollution.js	PASS
+prototype/round/subclassing-ignored.js	PASS
+prototype/round/succeeds-with-largest-unit-auto.js	PASS
+prototype/round/throws-if-neither-largestUnit-nor-smallestUnit-is-given.js	PASS
+prototype/round/throws-on-wrong-offset-for-zoned-date-time-relative-to.js	PASS
+prototype/round/total-duration-nanoseconds-too-large-with-zoned-datetime.js	FAIL	line 26: TypeError: undefined is not a function
+prototype/round/valid-increments.js	PASS
+prototype/round/year-zero.js	PASS
+prototype/round/zero-duration.js	FAIL	line 14: TypeError: undefined is not a function
+prototype/seconds/basic.js	PASS
+prototype/seconds/blank-duration.js	PASS
+prototype/seconds/branding.js	PASS
+prototype/seconds/prop-desc.js	PASS
+prototype/sign/basic.js	PASS
+prototype/sign/blank-duration.js	PASS
+prototype/sign/branding.js	PASS
+prototype/sign/prop-desc.js	PASS
+prototype/subtract/argument-duration-max.js	PASS
+prototype/subtract/argument-duration-out-of-range.js	PASS
+prototype/subtract/argument-duration-precision-exact-numerical-values.js	PASS
+prototype/subtract/argument-invalid-property.js	PASS
+prototype/subtract/argument-mixed-sign.js	PASS
+prototype/subtract/argument-not-object.js	PASS
+prototype/subtract/argument-propertybag-optional-properties.js	PASS
+prototype/subtract/argument-singular-properties.js	PASS
+prototype/subtract/argument-string-fractional-units-rounding-mode.js	PASS
+prototype/subtract/argument-string-negative-fractional-units.js	PASS
+prototype/subtract/argument-string.js	PASS
+prototype/subtract/balance-negative-result.js	PASS
+prototype/subtract/balance-negative-time-units.js	PASS
+prototype/subtract/basic.js	PASS
+prototype/subtract/blank-duration.js	PASS
+prototype/subtract/branding.js	PASS
+prototype/subtract/builtin.js	PASS
+prototype/subtract/float64-representable-integer.js	PASS
+prototype/subtract/infinity-throws-rangeerror.js	PASS
+prototype/subtract/length.js	PASS
+prototype/subtract/name.js	PASS
+prototype/subtract/nanoseconds-is-number-max-safe-integer.js	PASS
+prototype/subtract/negative-infinity-throws-rangeerror.js	PASS
+prototype/subtract/no-calendar-units.js	PASS
+prototype/subtract/non-integer-throws-rangeerror.js	PASS
+prototype/subtract/not-a-constructor.js	PASS
+prototype/subtract/order-of-operations.js	PASS
+prototype/subtract/precision-exact-mathematical-values.js	PASS
+prototype/subtract/precision-no-floating-point-loss.js	PASS
+prototype/subtract/prop-desc.js	PASS
+prototype/subtract/result-out-of-range-1.js	PASS
+prototype/subtract/result-out-of-range-2.js	PASS
+prototype/subtract/result-out-of-range-3.js	PASS
+prototype/subtract/subclassing-ignored.js	PASS
+prototype/toJSON/balance-subseconds.js	PASS
+prototype/toJSON/basic.js	PASS
+prototype/toJSON/branding.js	PASS
+prototype/toJSON/builtin.js	PASS
+prototype/toJSON/large-with-small-units.js	PASS
+prototype/toJSON/length.js	PASS
+prototype/toJSON/max-value.js	PASS
+prototype/toJSON/name.js	PASS
+prototype/toJSON/negative-components.js	PASS
+prototype/toJSON/not-a-constructor.js	PASS
+prototype/toJSON/options.js	PASS
+prototype/toJSON/prop-desc.js	PASS
+prototype/toLocaleString/branding.js	FAIL	line 10: Test262Error: true Expected a TypeError to be thrown but no exception was thrown at all
+prototype/toLocaleString/builtin.js	PASS
+prototype/toLocaleString/length.js	PASS
+prototype/toLocaleString/name.js	PASS
+prototype/toLocaleString/not-a-constructor.js	PASS
+prototype/toLocaleString/prop-desc.js	FAIL	line 12: Test262Error: obj should have an own property toLocaleString
+prototype/toLocaleString/return-string.js	PASS
+prototype/toString/balance-subseconds.js	PASS
+prototype/toString/balance.js	PASS
+prototype/toString/blank-duration-precision.js	PASS
+prototype/toString/branding.js	PASS
+prototype/toString/builtin.js	PASS
+prototype/toString/fractionalseconddigits-auto.js	PASS
+prototype/toString/fractionalseconddigits-exact-number-of-digits.js	PASS
+prototype/toString/fractionalseconddigits-invalid-string.js	PASS
+prototype/toString/fractionalseconddigits-nan.js	PASS
+prototype/toString/fractionalseconddigits-non-integer.js	PASS
+prototype/toString/fractionalseconddigits-number.js	PASS
+prototype/toString/fractionalseconddigits-out-of-range.js	PASS
+prototype/toString/fractionalseconddigits-undefined.js	PASS
+prototype/toString/fractionalseconddigits-wrong-type.js	PASS
+prototype/toString/large-with-small-units.js	PASS
+prototype/toString/length.js	PASS
+prototype/toString/max-value.js	PASS
+prototype/toString/name.js	PASS
+prototype/toString/negative-components.js	PASS
+prototype/toString/no-precision-loss.js	PASS
+prototype/toString/not-a-constructor.js	PASS
+prototype/toString/options-object.js	PASS
+prototype/toString/options-read-before-algorithmic-validation.js	PASS
+prototype/toString/options-undefined.js	PASS
+prototype/toString/options-wrong-type.js	PASS
+prototype/toString/order-of-operations.js	PASS
+prototype/toString/precision.js	PASS
+prototype/toString/prop-desc.js	PASS
+prototype/toString/round-cross-unit-boundary.js	PASS
+prototype/toString/roundingmode-ceil.js	PASS
+prototype/toString/roundingmode-floor.js	PASS
+prototype/toString/roundingmode-halfExpand.js	PASS
+prototype/toString/roundingmode-invalid-string.js	PASS
+prototype/toString/roundingmode-trunc.js	PASS
+prototype/toString/roundingmode-undefined.js	PASS
+prototype/toString/roundingmode-wrong-type.js	PASS
+prototype/toString/smallestunit-fractionalseconddigits.js	PASS
+prototype/toString/smallestunit-invalid-string.js	PASS
+prototype/toString/smallestunit-plurals-accepted.js	FAIL	line 18: TypeError: invalid 'instanceof' right operand
+prototype/toString/smallestunit-undefined.js	PASS
+prototype/toString/smallestunit-valid-units.js	PASS
+prototype/toString/smallestunit-wrong-type.js	PASS
+prototype/toString/throws-when-rounded-duration-is-invalid.js	PASS
+prototype/toString/total-of-duration-time-units-out-of-range.js	PASS
+prototype/toStringTag/prop-desc.js	PASS
+prototype/total/balance-negative-result.js	PASS
+prototype/total/balance-subseconds.js	PASS
+prototype/total/balances-days-up-to-both-years-and-months.js	PASS
+prototype/total/blank-duration.js	FAIL	line 12: TypeError: undefined is not a function
+prototype/total/branding.js	PASS
+prototype/total/builtin.js	PASS
+prototype/total/calendar-possibly-required.js	PASS
+prototype/total/calendar-temporal-object.js	FAIL	line 25: TypeError: undefined is not a function
+prototype/total/does-not-accept-non-string-primitives-for-relativeTo.js	PASS
+prototype/total/incorrect-properties-ignored.js	PASS
+prototype/total/length.js	PASS
+prototype/total/name.js	PASS
+prototype/total/no-dst-day-length.js	FAIL	line 22: TypeError: undefined is not a function
+prototype/total/no-precision-loss-for-small-units.js	PASS
+prototype/total/not-a-constructor.js	PASS
+prototype/total/options-read-before-algorithmic-validation.js	PASS
+prototype/total/options-wrong-type.js	PASS
+prototype/total/order-of-operations.js	FAIL	line 53: TypeError: undefined is not a function
+prototype/total/precision-exact-mathematical-values-1.js	PASS
+prototype/total/precision-exact-mathematical-values-2.js	PASS
+prototype/total/precision-exact-mathematical-values-5.js	FAIL	line 14: Test262Error: NudgeToCalendarUnit should implement floating-point calculation correctly for largestUnit months Expected SameValue(«1.3548387096774195», «1.3548387096774193») to be true
+prototype/total/precision-exact-mathematical-values-6.js	PASS
+prototype/total/precision-exact-mathematical-values-7.js	PASS
+prototype/total/prop-desc.js	PASS
+prototype/total/relativeto-argument-propertybag-calendar-invalid-iso-string.js	PASS
+prototype/total/relativeto-argument-string-calendar-invalid-iso-string.js	PASS
+prototype/total/relativeto-calendar-units-depend-on-relative-date.js	PASS
+prototype/total/relativeto-date-limits.js	FAIL	line 13: RangeError: invalid ISO string
+prototype/total/relativeto-duration-out-of-range-added-to-relative-date.js	PASS
+prototype/total/relativeto-fixed-length-units-ignore-relative-date.js	PASS
+prototype/total/relativeto-infinity-throws-rangeerror.js	PASS
+prototype/total/relativeto-leap-second.js	FAIL	line 21: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/total/relativeto-must-have-required-properties.js	PASS
+prototype/total/relativeto-no-fractional-minutes-hours.js	PASS
+prototype/total/relativeto-number.js	PASS
+prototype/total/relativeto-plaindate-add24hourdaystonormalizedtimeduration-out-of-range.js	PASS
+prototype/total/relativeto-plaindatetime.js	PASS
+prototype/total/relativeto-propertybag-calendar-wrong-type.js	FAIL	line 22: TypeError: cannot read property 'prototype' of undefined
+prototype/total/relativeto-propertybag-invalid-offset-string.js	FAIL	line 11: Test262Error: "0" is not a valid offset string Expected a TypeError but got a RangeError
+prototype/total/relativeto-propertybag-no-time-units.js	PASS
+prototype/total/relativeto-propertybag-optional-properties.js	FAIL	line 21: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/total/relativeto-propertybag-timezone-string-datetime.js	FAIL	line 62: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/total/relativeto-propertybag-timezone-string-leap-second.js	FAIL	line 16: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/total/relativeto-propertybag-timezone-string-year-zero.js	PASS
+prototype/total/relativeto-propertybag-timezone-string.js	FAIL	line 15: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/total/relativeto-propertybag-timezone-wrong-type.js	FAIL	line 14: Test262Error: null does not convert to a valid ISO string Expected a TypeError but got a RangeError
+prototype/total/relativeto-string-invalid.js	PASS
+prototype/total/relativeto-string-limits.js	FAIL	line 20: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/total/relativeto-string-wrong-offset.js	PASS
+prototype/total/relativeto-string.js	FAIL	line 25: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/total/relativeto-sub-minute-offset.js	FAIL	line 15: RangeError: zoned relativeTo requires Temporal.ZonedDateTime
+prototype/total/relativeto-total-of-each-unit.js	FAIL	line 12: TypeError: undefined is not a function
+prototype/total/relativeto-undefined-throw-on-calendar-units.js	PASS
+prototype/total/relativeto-unit-weeks-balances-hours-into-days.js	PASS
+prototype/total/relativeto-wrong-type.js	FAIL	line 33: TypeError: cannot read property 'prototype' of undefined
+prototype/total/relativeto-zoneddatetime-negative-epochnanoseconds.js	FAIL	line 15: TypeError: undefined is not a function
+prototype/total/relativeto-zoneddatetime-with-fractional-days.js	FAIL	line 17: TypeError: undefined is not a function
+prototype/total/rounding-window.js	PASS
+prototype/total/rounds-calendar-units-in-durations-without-calendar-units.js	PASS
+prototype/total/rounds-durations-with-calendar-units.js	PASS
+prototype/total/string-shorthand-no-object-prototype-pollution.js	PASS
+prototype/total/throws-if-date-time-invalid-with-plaindate-relative.js	FAIL	line 41: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+prototype/total/throws-if-date-time-invalid-with-zoneddatetime-relative.js	FAIL	line 43: TypeError: undefined is not a function
+prototype/total/throws-if-target-nanoseconds-outside-valid-limits.js	FAIL	line 28: TypeError: undefined is not a function
+prototype/total/throws-if-unit-property-missing.js	PASS
+prototype/total/throws-on-disallowed-or-invalid-unit.js	PASS
+prototype/total/throws-on-wrong-offset-for-zoneddatetime-relativeto.js	PASS
+prototype/total/total-of-each-unit.js	PASS
+prototype/total/unit-disallowed-units-string.js	PASS
+prototype/total/unit-invalid-string.js	PASS
+prototype/total/unit-plurals-accepted-string.js	FAIL	line 21: TypeError: invalid 'instanceof' right operand
+prototype/total/unit-plurals-accepted.js	FAIL	line 25: TypeError: invalid 'instanceof' right operand
+prototype/total/unit-string-shorthand-string.js	PASS
+prototype/total/unit-wrong-type.js	PASS
+prototype/total/year-zero.js	PASS
+prototype/total/zero-duration.js	FAIL	line 13: TypeError: undefined is not a function
+prototype/valueOf/basic.js	PASS
+prototype/valueOf/branding.js	PASS
+prototype/valueOf/builtin.js	PASS
+prototype/valueOf/length.js	PASS
+prototype/valueOf/name.js	PASS
+prototype/valueOf/not-a-constructor.js	PASS
+prototype/valueOf/prop-desc.js	PASS
+prototype/weeks/basic.js	PASS
+prototype/weeks/blank-duration.js	PASS
+prototype/weeks/branding.js	PASS
+prototype/weeks/prop-desc.js	PASS
+prototype/with/all-negative.js	PASS
+prototype/with/all-positive.js	PASS
+prototype/with/argument-invalid-property.js	PASS
+prototype/with/argument-mixed-sign.js	PASS
+prototype/with/argument-not-object.js	PASS
+prototype/with/argument-singular-properties.js	PASS
+prototype/with/blank-duration.js	PASS
+prototype/with/branding.js	PASS
+prototype/with/builtin.js	PASS
+prototype/with/copy-properties-not-undefined.js	PASS
+prototype/with/infinity-throws-rangeerror.js	PASS
+prototype/with/length.js	PASS
+prototype/with/name.js	PASS
+prototype/with/negative-infinity-throws-rangeerror.js	PASS
+prototype/with/non-integer-throws-rangeerror.js	PASS
+prototype/with/not-a-constructor.js	PASS
+prototype/with/order-of-operations.js	PASS
+prototype/with/partial-positive.js	PASS
+prototype/with/prop-desc.js	PASS
+prototype/with/sign-conflict-throws-rangeerror.js	PASS
+prototype/with/sign-replace.js	PASS
+prototype/with/subclassing-ignored.js	PASS
+prototype/years/basic.js	PASS
+prototype/years/blank-duration.js	PASS
+prototype/years/branding.js	PASS
+prototype/years/prop-desc.js	PASS
+seconds-undefined.js	PASS
+subclass.js	PASS
+weeks-undefined.js	PASS
+years-undefined.js	PASS

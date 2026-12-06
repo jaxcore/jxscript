@@ -75,3 +75,30 @@ Use the commands above with `-d test262/test/built-ins/Temporal/Duration` to rep
 | Static DIRAM | 61,702 B | 61,702 B | 61,702 B | 0 B |
 
 The milestone 2 application image is 16,336 bytes larger than the Temporal-off image. These are cross-compiled measurements. Runtime heap and on-device execution have yet to be measured.
+
+## Milestone 3. ISO Plain types and calendar-relative durations
+
+The same default-off flag now exposes `PlainDate`, `PlainTime`, `PlainDateTime`, `PlainYearMonth`, and `PlainMonthDay`. The implementation shares ISO calendar calculations across field access, parsing, formatting, conversions, comparison, and date and time arithmetic. `Duration.compare`, `total`, and `round` accept an ISO `relativeTo` date. Zoned relative references and non-ISO calendars depend on later milestones. [Temporal specification](https://tc39.es/proposal-temporal/)
+
+| Focused Test262 directory | Files passed | Files failed | Files skipped |
+| --- | ---: | ---: | ---: |
+| [PlainDate](../compatibility/reports/test262-temporal-m3-plaindate.txt) | 556 | 86 | 4 |
+| [PlainTime](../compatibility/reports/test262-temporal-m3-plaintime.txt) | 474 | 19 | 0 |
+| [PlainDateTime](../compatibility/reports/test262-temporal-m3-plaindatetime.txt) | 693 | 71 | 3 |
+| [PlainYearMonth](../compatibility/reports/test262-temporal-m3-plainyearmonth.txt) | 473 | 32 | 0 |
+| [PlainMonthDay](../compatibility/reports/test262-temporal-m3-plainmonthday.txt) | 186 | 13 | 0 |
+| **Plain subtotal** | **2,382** | **221** | **7** |
+| [Instant](../compatibility/reports/test262-temporal-m3-instant.txt) | 437 | 28 | 0 |
+| [Duration](../compatibility/reports/test262-temporal-m3-duration.txt) | 455 | 78 | 0 |
+
+The Plain subtotal covers 2,610 source files. Each of the 2,603 executed files ran strict and non-strict variants. The seven skips also carry the disabled `Intl.Era-monthcode` tag. The reports retain the real failures, including both missing zone or locale support and ISO edge cases in parsing, option validation and difference rounding. Duration gained 61 passing files over milestone 2. Smoke tests covered a leap-year month end, midnight carry and wrap, ISO year-month and month-day conversions, calendar-relative totals, comparison and rounding, and borrowed-method brand checks.
+
+Both portable runs passed 82,146 executions, with 5,165 skipped and 4,943 excluded files. The portable configuration still skips the full Temporal tag. Use the focused commands above with `-d test262/test/built-ins/Temporal/<type>` for each row. [Portable ON report](../compatibility/reports/test262-temporal-m3-portable-on.txt) · [Portable OFF report](../compatibility/reports/test262-temporal-m3-portable-off.txt)
+
+| S31 measurement | Temporal OFF | Milestone 2 ON | Milestone 3 ON | Milestone 3 increment |
+| --- | ---: | ---: | ---: | ---: |
+| Application `.bin` | 855,056 B | 871,392 B | 886,624 B | +15,232 B |
+| Linked image before padding | 854,710 B | 871,054 B | 886,280 B | +15,226 B |
+| Static DIRAM | 61,702 B | 61,702 B | 61,702 B | 0 B |
+
+Milestone 3 costs 31,568 bytes in total with Temporal enabled. The build commands above reproduce the matched comparison. All 555 compile commands and the SDK configuration were checked against both the OFF build and the milestone 2 ON build. Test262 ran on macOS. S31 verification covered cross-compilation and linked size.
