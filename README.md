@@ -1,26 +1,162 @@
-# Jaxcore JS
+# JXScript
 
-Jaxcore JS is Jaxcore’s JavaScript engine for headless Interfaces, Draw, and WebView. It is based on QuickJS-NG and includes Espressif’s ESP32-S31 port. See the [Jaxcore engine notes](JAXCORE.md) for the fork’s changes and Buffer API.
+**JXScript** (pronounced *jax-script*) is a lightweight, embeddable ECMAScript engine based on [QuickJS-NG](https://github.com/quickjs-ng/quickjs). The same engine runs on microcontrollers, including **ESP32-S31 and NRF54**, and in native desktop applications.
 
-## Overview
+[Jaxcore Platform Foundations](../jaxcore-platform-journal/PLATFORM_FOUNDATIONS.md)
 
-QuickJS is a small and embeddable JavaScript engine. It aims to support the latest
-[ECMAScript] specification.
+The fork adds embedded build profiles, compact international formatting, a lazy global `Buffer`, and ECMAScript fixes verified against Test262. For the original engine overview, see the [QuickJS-NG v0.14.0 README](QUICKJS-README.md).
 
-This project is a _fork_ of the [original QuickJS project] by Fabrice Bellard and Charlie Gordon, after it went dormant, with the intent of reigniting its development.
+## ECMAScript and Test262
 
-## Getting started
+On December 4, 2026, JXScript passed **80,422 of 80,422 executions** in its pinned portable core Test262 profile. The run skipped 6,033 files and excluded 4,943. It includes proper tail calls, fixes to assignment evaluation order, and the ES2025 RegExp additions for inline modifiers and duplicate named capture groups. The separate ECMA-402 survey measures [international formatting](#international-formatting). [Test262 profile, runner output and reproduction commands](compatibility/STATUS.md#core-ecmascript-test262-baseline)
 
-Head over to the [project website] for instructions on how to get started and more
-documentation.
+### Deferred ECMAScript features
 
-## Authors
+The default builds defer the following features to keep embedded firmware small. They can be added in a later release if their firmware and runtime costs fit the target.
 
-[@bnoordhuis], [@saghul], and many more [contributors].
+- **`Atomics.waitAsync()`** is an ES2024 API for waiting asynchronously on shared memory. Its absence is a gap in ES2025 conformance.
+- **`Temporal`** is a newer date and time API outside ES2025. Native support and its integration with `Intl.DateTimeFormat` are deferred.
 
-[ECMAScript]: https://tc39.es/ecma262/
-[original QuickJS project]: https://bellard.org/quickjs
-[@bnoordhuis]: https://github.com/bnoordhuis
-[@saghul]: https://github.com/saghul
-[contributors]: https://github.com/quickjs-ng/quickjs/graphs/contributors
-[project website]: https://quickjs-ng.github.io/quickjs/
+The portable Test262 profile also skips legacy RegExp compatibility tests. Additional calendars and locale behavior are tracked in the separate [international formatting survey](#international-formatting).
+
+The remaining RegExp `/v` Unicode Sets support is available on the `experiment/regexp-unicode-sets` branch. The current branch has partial `/v` support.
+
+## DOM and web standards
+
+[JXDOM](../jaxcore-browse/native/jxdom/README.md) is maintained in Jaxcore Browse and supplies the DOM when JXScript runs inside JXWebView. The following desktop results exercise that combination using selected suites from the upstream jsdom project and Web Platform Tests (WPT). The standalone script shell runs without a document.
+
+| Coverage | Recorded desktop result |
+| --- | --- |
+| [DOM Level 1](compatibility/STATUS.md#jxwebview-dom-level-1) | 179 of 185 jsdom HTML cases passed. Four differed on attribute order and two had empty test bodies. |
+| [DOM Level 2](compatibility/STATUS.md#html-links-element-properties-and-ui-events) | All 25 selected HTML cases passed, covering links and reflected element properties. The full suite remains unmeasured. |
+| [DOM Level 3](compatibility/STATUS.md#html-implementation-follow-up) | The HTML profile recorded 92 passes, three unsupported XML cases and seven blocked namespace cases. It covers node equality, document URIs and namespace-aware operations. |
+| [DOM Level 4](compatibility/STATUS.md#jxwebview-dom-level-4-html-review) | All 45 traversal, 49 range and 130 mutation-observer cases passed in their respective profiles. Selector validation and edits to the live document still have known gaps. |
+| [WHATWG DOM Living Standard](compatibility/STATUS.md#jxwebview-modern-dom-review) | Modern DOM coverage includes 35 passing abort-signal cases, 14 static-range cases and 10 atomic-move cases. The profile focuses on HTML and leaves Shadow DOM outside its scope. |
+
+The [WPT setup](compatibility/README.md#focused-dom-web-platform-tests) describes how to reproduce the profiles. The [CSS layout results](compatibility/STATUS.md#css-layout-wpt-starter-profile) and [framework results](#framework-compatibility) cover additional behavior supplied by the rendering host.
+
+## Build the standalone engine on macOS
+
+From the root of this repository, use CMake and the Xcode Command Line Tools to build the engine and its script shell:
+
+```sh
+cmake -S . -B build/standalone -DCMAKE_BUILD_TYPE=Release
+cmake --build build/standalone --target qjs_exe --parallel
+./build/standalone/qjs -e 'console.log(Buffer.from("Jaxcore").toString("hex"))'
+```
+
+The last command prints `4a6178636f7265`. This build uses only the JXScript checkout. **jxnode** is an optional consumer that adds a Node-API host. The [framework compatibility suites](#framework-compatibility) use additional repositories. The NRF54 engine smoke test also builds from this checkout alone:
+
+```sh
+python3 nrf54/build.py host
+python3 nrf54/build.py firmware
+```
+
+The host test uses a C compiler. The firmware build targets the XIAO nRF54LM20B and requires Arduino CLI with the nrf54l15clean 1.0.17 board package. Pass `--with-io` only for the optional Jaxcore Libraries GPIO integration. See [NRF54 build notes](NOTES.md#nrf54lm20b-engine-port).
+
+## What JXScript adds to QuickJS-NG
+
+- **International formatting and comparison.** Apps can format prices, dates, times and ranges, and compare strings through standard ECMA-402 APIs. Mac JXWebView and S31 share the formatter implementation and can supply their own language and clock preferences. See [International formatting](#international-formatting).
+- **UTF-8 encoding and object cloning.** Standard contexts expose a lazy `TextEncoder` with `encode` and `encodeInto`. The lazy `structuredClone` function copies primitives, arrays and plain object graphs, including cycles and shared references. Nonempty transfer lists and specialized objects such as dates and maps raise `DataCloneError`.
+- **A lazy global `Buffer`.** Full script contexts can allocate byte buffers, share an `ArrayBuffer` range, and convert UTF-8, Latin-1, hex and Base64. The supported Node-style methods load on first use and buffer storage counts toward the runtime heap limit.
+- **Lower memory use for built-in scripts.** Hosts can discard retained source text for trusted bootstrap libraries after compilation. Ordinary app scripts retain their source by default.
+- **Diagnostics and platform maintenance.** Stack traces qualify public class method names, and call errors identify the type of the value being called. The Mac and S31 builds share engine fixes, including the upstream fix for context cleanup after an allocation failure. See [engine changes and platform notes](NOTES.md).
+
+## Where JXScript fits
+
+| Project | Role |
+| --- | --- |
+| [JXScript](https://github.com/jaxcore/jxscript) | Provides the ECMAScript engine and platform adapters. |
+| [Jaxcore Control OS](https://github.com/jaxcore/jaxcore-control-os) | A ECMAScript runtime host environment for microcontrollers. It hosts applications and supplies lifecycle management, permissions, system capabilities, and optional hardware services. |
+| [Jaxcore Interface](https://github.com/jaxcore/jaxcore-interface) | Manifest-defined web application containers that can run on Control OS, Browse, or Desktop. Interfaces can be headless, use JXDraw, or use a WebView, depending on the host's capabilities. |
+| [Jaxcore Browse](https://github.com/jaxcore/jaxcore-browse) | A native macOS browser using JXScript, JXHTML, JXDOM, and JXWebView. |
+| [JXWebView](../jxwebview/README.md) | The embeddable WebView component and headless test runner used by desktop hosts and compatibility tests. |
+| [Jaxcore Neutrino](https://github.com/jaxcore/jaxcore-neutrino) | The native application host for packaged Interfaces, including desktop windows and backend integration. |
+| [Jaxcore Build CLI](https://github.com/jaxcore/jaxcore-build-cli) | Application compilation, desktop packaging, and automated test tooling, exposed through the `jaxcore-build` command. |
+
+JXScript executes scripts. The host supplies services such as networking, storage, hardware access, and application lifecycle. JXDOM supplies DOM APIs in JXWebView and Browse. Headless and Draw Interfaces do not require a DOM. Shared host bindings and services live in [Jaxcore Libraries](https://github.com/jaxcore/jaxcore-shared-components).
+
+On microcontrollers, **[Jaxcore Control OS](https://github.com/jaxcore/jaxcore-control-os) is the runtime host**. Its modular configuration determines which services an Interface can use. A device can run scripts without a display, network connection, or SD card. Application portability means sharing the language and Interface model while checking the capabilities of each host.
+
+## Framework compatibility
+
+The recorded runs used headless JXWebView on macOS with a 64 MiB engine heap. Each row links to its report. Case counts describe the indicated test profile. A blocked file produced no complete case results.
+
+| Framework | Test profile | Passed | Failed | Skipped or excluded | Blocked files |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [React 19.3.0](compatibility/reports/2026-11-26/react.json) | Client tests, 325 files attempted | 2,210 | 655 | 882 | 83 |
+| [Vue 3.5.46](compatibility/reports/2026-11-26/vue.json) | Package tests, 198 files attempted | 1,645 | 412 | 0 | 68 |
+| [Preact 11.1.1](compatibility/reports/2026-11-26/preact-fixes.json) | Browser and shared suites, 105 files | 1,395 | 9 | 12 | 0 |
+| [Angular 20.3.0](compatibility/reports/angular-20.3.0-full-acceptance.json) | All 71 core acceptance files | 2,442 | 130 | 3 | 0 |
+| [Mantine 9.5.1](compatibility/reports/mantine-9.5.1-beep-studio-browser.json) | Studio component profile, 98 files | 2,825 | 188 | 742 | 0 |
+
+Mantine’s 742 exclusions were executed CSS assertions that also failed in Chrome. The table preserves the Studio-wide run. Later component reruns are recorded individually. Angular’s separate counter smoke test also passed.
+
+These suites exercise JXScript, JXWebView and the test adapter together. Device memory and hardware behavior require separate measurements. See the [compatibility status](compatibility/STATUS.md) for remaining failures and the [setup guide](compatibility/README.md) for optional framework checkouts and reproduction commands.
+
+## International formatting
+
+The macOS Test262 Intl survey covers NumberFormat, DateTimeFormat, Collator,
+DisplayNames and the locale methods on String, Number, BigInt and Date. The
+built-in locale data passed **585 of 598** executed tests. With the Browse
+locale packs, **588 of 598** passed. Both runs skipped 65
+`Intl.DateTimeFormat` tests because the profile disables `Temporal`. These
+tests require `Temporal` support and its integration with `Intl.DateTimeFormat`.
+[Survey and reproduction commands](compatibility/STATUS.md#international-formatting-survey)
+
+`Intl.DateTimeFormat` supports Gregorian and ISO 8601 calendars. The ten
+remaining failures with Browse locale packs are deferred. They cover additional
+calendar identifiers and aliases, historical era labels, Chinese and Korean
+lunisolar dates and ranges, leap months, and the `relatedYear` and `yearName`
+format parts.
+
+Bundling ICU 78.3 for additional calendar support would add about **36.5 MiB**
+to the macOS build. ICU support is deferred and may be offered as a separate
+optional package in a later release.
+
+English and French ship with Canadian variants (`en-CA`, `fr-CA`). US English (`en-US`) resolves to `en`. For example, formatting CAD in US English gives `CA$1,234.50`, while Canadian English gives `$1,234.50`. Several other locales already supply selected number patterns. Mac can use the system database for named time zones and daylight saving. S31 supports UTC and fixed offsets. [Locale coverage and examples](intl/README.md)
+
+### Before release
+
+- [ ] Complete and test everyday `Intl.NumberFormat` and Gregorian `Intl.DateTimeFormat` support across all 16 Jaxcore languages. Use German and Japanese as the first two locales and verify their hour-cycle behavior against Test262.
+  The 16 entries in the current Browse language catalog are English, Spanish, French, German, Italian, Portuguese, Indonesian, Korean, Simplified Chinese, Traditional Chinese, Japanese, Thai, Hindi, Arabic, Bengali, and Urdu. Turkish and Vietnamese also have language test Interfaces and are additional formatting targets. Each locale needs verified number and date patterns alongside suitable glyph coverage.
+- [ ] Evaluate one optional locale data pack shared by both formatters. The proposed S31 layout keeps English and French in firmware and loads additional locales from SD. Mac Browse can bundle all 16. Measure the loader’s firmware size, each pack’s storage size, and peak RAM with one and two locales active before finalizing the layout.
+
+## Builds, testing, and CI
+
+[Jaxcore Build CLI](https://github.com/jaxcore/jaxcore-build-cli) provides the `jaxcore-build` tooling used to compile Interface applications, package desktop apps, and run automated tests. It bundles ECMAScript/TypeScript and JSX/TSX, builds the headless JXWebView runner through CMake, and runs application and framework tests in QuickJS. The `desktop` command packages Interfaces and also supports the native shell builds for [Jaxcore Browse](https://github.com/jaxcore/jaxcore-browse) and [Jaxcore Command](https://github.com/jaxcore/jaxcore-command).
+
+For CI, the framework commands produce JSON reports and return a nonzero exit status for failed tests or blocked files. From a workspace containing the sibling repositories and the configured framework checkouts:
+
+```sh
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-react jxscript/compatibility/react react-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-vue jxscript/compatibility/vue vue-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-preact jxscript/compatibility/preact preact-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-angular jxscript/compatibility/angular angular-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-mantine jxscript/compatibility/mantine mantine-results.json
+
+node jaxcore-build-cli/bin/jaxcore-build.mjs desktop jaxcore-browse
+node jaxcore-build-cli/bin/jaxcore-build.mjs desktop jaxcore-command
+```
+
+Cross-platform verification also uses the native builders: CMake/CTest for [JXWebView](../jxwebview/README.md), ESP-IDF profiles in [Jaxcore Control OS](https://github.com/jaxcore/jaxcore-control-os) for S31 firmware, and the NRF54 engine builder described in [NOTES.md](NOTES.md). These are separate build/test steps that can be composed in CI; the CLI does not replace the microcontroller toolchains. Firmware compilation and physical hardware verification are recorded separately.
+
+See the [Build CLI documentation](https://github.com/jaxcore/jaxcore-build-cli#readme) for dependencies, application scaffolding, packaging options, and test-runner limitations.
+
+## Repository layout and development notes
+
+- Root: the shared QuickJS engine, Jaxcore extensions, and common tests.
+- `esp-idf/espressif__quickjs-ng/`: ESP-IDF adapter using the root engine sources.
+- `s31/`: S31 engine smoke project.
+- `nrf54/`: NRF54 adapter and engine smoke builder.
+- `compatibility/`: framework test setup, reports, and optional upstream checkouts.
+
+[NOTES.md](NOTES.md) documents the upstream base, platform integration, global `Buffer` subset, engine changes, and NRF54 build instructions. Host-specific services and hardware support should be checked in the corresponding host repository rather than inferred from engine support alone.
+
+## Upstream and acknowledgements
+
+JXScript builds on [QuickJS-NG](https://github.com/quickjs-ng/quickjs), itself a fork of [QuickJS](https://bellard.org/quickjs/) by Fabrice Bellard and Charlie Gordon. QuickJS is a small, embeddable engine targeting modern [ECMAScript](https://tc39.es/ecma262/). The Jaxcore tree also incorporates Espressif's ESP32-S31 port; its provenance is recorded in [NOTES.md](NOTES.md).
+
+Thanks to QuickJS-NG maintainers [Ben Noordhuis](https://github.com/bnoordhuis), [Saúl Ibarra Corretgé](https://github.com/saghul), and the [upstream contributors](https://github.com/quickjs-ng/quickjs/graphs/contributors). The [QuickJS-NG documentation](https://quickjs-ng.github.io/quickjs/) covers the upstream engine. See [LICENSE](LICENSE) for this repository's license terms.
+
+Copyright (c) 2026 Jaxcore Technologies Inc.
