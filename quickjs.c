@@ -18983,53 +18983,62 @@ static bool js_jit_install(JSRuntime *rt, JXJitCode *code)
     return true;
 }
 
-static inline bool js_jit_read_fields(JSContext *ctx, JSFunctionBytecode *b,
-                                      JSValue *args, JSVarRef **refs, JSValue *out)
+static inline JSObject *js_jit_receiver(JSFunctionBytecode *b, JSValue *args, JSVarRef **refs)
 {
     int ref = b->jit_fields.receiver_ref;
     JSValue receiver = ref < 0 ? args[0] : *refs[ref]->pvalue;
     if (JS_VALUE_GET_TAG(receiver) != JS_TAG_OBJECT)
-        return false;
+        return NULL;
     JSObject *obj = JS_VALUE_GET_OBJ(receiver);
-    if (obj->class_id != JS_CLASS_OBJECT || obj->is_exotic)
+    return obj->class_id == JS_CLASS_OBJECT && !obj->is_exotic ? obj : NULL;
+}
+
+static inline bool js_jit_read_fields(JSContext *ctx, JSFunctionBytecode *b,
+                                      JSValue *args, JSVarRef **refs, JSValue *out)
+{
+    JSObject *obj = js_jit_receiver(b, args, refs);
+    if (!obj)
         return false;
-    JSAtom first_atom = b->jit_fields.atom[0], second_atom = b->jit_fields.atom[1];
-    bool pair = b->jit_code.kind == JX_JIT_FIELD_ADD;
-#ifdef __APPLE__
-    bool method = b->jit_code.kind == JX_JIT_METHOD;
-    if (method) {
-        /* Let normal call dispatch perform any interrupt due at callee entry. */
-        if ((ctx->interrupt_counter <= 1 && ctx->rt->interrupt_handler) ||
-            !js_jit_method_fields(obj, b, &first_atom, &second_atom))
-            return false;
-        pair = true;
-    }
-#endif
-    const JSValue *a = js_jit_int_field(obj, first_atom, &b->jit_fields.slot[0]);
+    const JSValue *a = js_jit_int_field(obj, b->jit_fields.atom[0], &b->jit_fields.slot[0]);
     if (!a)
         return false;
     const JSValue *second = NULL;
-    if (pair) {
-        second = js_jit_int_field(obj, second_atom, &b->jit_fields.slot[1]);
+    if (b->jit_code.kind == JX_JIT_FIELD_ADD) {
+        second = js_jit_int_field(obj, b->jit_fields.atom[1], &b->jit_fields.slot[1]);
         if (!second)
             return false;
     }
-#ifdef __APPLE__
-    if (method) {
-        /* A site with only unsupported callees must not consume a code mapping. */
-        if (!b->jit_code.entry && !js_jit_install(ctx->rt, &b->jit_code)) {
-            b->jit_code.kind = JX_JIT_CONSTANT;
-            return false;
-        }
-        js_poll_interrupts(ctx);
-    }
-#endif
-    /* Both supported ABIs store the int32 payload in the first word. The
-       generated code loads current values and returns an exact signed sum. */
+    /* Both supported ABIs store the int32 payload in the first word. */
     *out = JS_NewInt64(ctx, jx_jit_read(&b->jit_code, a, second));
     ctx->rt->jit_native_entries++;
     return true;
 }
+
+#ifdef __APPLE__
+static bool js_jit_call_method(JSContext *ctx, JSFunctionBytecode *b,
+                               JSValue *args, JSVarRef **refs, JSValue *out)
+{
+    JSObject *obj = js_jit_receiver(b, args, refs);
+    JSAtom first_atom, second_atom;
+    /* Let normal dispatch perform any host callback due at callee entry. */
+    if (!obj || (ctx->interrupt_counter <= 1 && ctx->rt->interrupt_handler) ||
+        !js_jit_method_fields(obj, b, &first_atom, &second_atom))
+        return false;
+    const JSValue *a = js_jit_int_field(obj, first_atom, &b->jit_fields.slot[0]);
+    const JSValue *second = js_jit_int_field(obj, second_atom, &b->jit_fields.slot[1]);
+    if (!a || !second)
+        return false;
+    /* Unsupported callees must not consume one of the available code mappings. */
+    if (!b->jit_code.entry && !js_jit_install(ctx->rt, &b->jit_code)) {
+        b->jit_code.kind = JX_JIT_CONSTANT;
+        return false;
+    }
+    js_poll_interrupts(ctx);
+    *out = JS_NewInt64(ctx, jx_jit_read(&b->jit_code, a, second));
+    ctx->rt->jit_native_entries++;
+    return true;
+}
+#endif
 
 static void js_jit_compile(JSRuntime *rt, JSFunctionBytecode *b)
 {
@@ -19213,7 +19222,7 @@ not_a_function:
         js_jit_compile(rt, b);
 #ifdef __APPLE__
     if (b->jit_code.kind == JX_JIT_METHOD) {
-        if (js_jit_read_fields(ctx, b, arg_buf, var_refs, &ret_val))
+        if (js_jit_call_method(ctx, b, arg_buf, var_refs, &ret_val))
             goto done;
         goto restart;
     }
