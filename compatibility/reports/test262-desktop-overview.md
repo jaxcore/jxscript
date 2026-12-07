@@ -7,17 +7,220 @@ permits. Each file passed only if every applicable execution passed.
 
 | Count | Passed | Failed | Skipped or excluded |
 | --- | ---: | ---: | ---: |
-| Files | 52,975 | 150 | 0 |
-| Executions | 101,776 | 261 | 0 |
+| Files | 53,106 | 19 | 0 |
+| Executions | 102,014 | 23 | 0 |
 
 | Directory | Passed files | Failed files |
 | --- | ---: | ---: |
-| annexB | 1,086 | 0 |
-| built-ins | 23,404 | 76 |
+| annexB | 1,085 | 1 |
+| built-ins | 23,480 | 0 |
 | harness | 116 | 0 |
 | intl402 | 3,322 | 0 |
-| language | 23,613 | 24 |
-| staging | 1,434 | 50 |
+| language | 23,635 | 2 |
+| staging | 1,468 | 16 |
+
+## Grouping keys and destructuring shorthand
+
+`Object.groupBy` converts each callback result to a property key once and
+reuses it to look up or create the group. Object patterns require a colon
+after quoted, numeric, and computed property names. The two staging files
+passed in strict and non-strict mode on the portable and all-enabled builds.
+All 7,723 focused files passed across 15,276 executions. Only the four
+targeted executions changed outcome in the whole desktop suite.
+
+## Annex B block functions named arguments
+
+JXScript implements the Annex B block-function algorithm in all builds.
+In a non-strict function with an implicit `arguments` binding, evaluating
+the block declaration assigns the function to that existing binding. An
+explicit parameter named `arguments` prevents this assignment. The pinned
+2017 test `block-decl-func-skip-arguments.js` expects the implicit arguments
+object to survive and remains visible as a known discrepancy in the raw
+totals. The two SpiderMonkey staging tests agree with the current algorithm.
+[FunctionDeclarationInstantiation](https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html#sec-functiondeclarationinstantiation)
+
+## ShadowRealm module imports
+
+All 64 ShadowRealm files passed across 124 executions. Compared with step 2,
+the 12 `importValue()` files account for all 20 newly passing executions.
+The shell also exercised top-level await, callable and undefined exports,
+per-realm module caching, and rejection of missing and non-callable object exports.
+
+## ShadowRealm callable wrappers
+
+With `JAXCORE_JS_SHADOW_REALM=ON`, all 52 constructor, evaluation and
+wrapped-function files passed at step 2. The 12 `importValue()` files still failed then.
+Across the 64 focused files, 104 executions passed and 20 failed. Only the
+23 previously failing callable files changed outcome in the whole suite.
+
+Functions can cross as receivers, arguments and return values. Each crossing
+creates a fresh callable in the receiving realm. Runtime checks also cover
+argument-before-receiver order, wrapper lifetime and non-constructibility.
+The feature defaults to OFF on desktop and S31.
+
+## ShadowRealm construction and evaluation
+
+The unrestricted desktop survey enabled `JAXCORE_JS_SHADOW_REALM`. Of the
+64 focused files, 29 passed and 35 failed (58 passing and 66 failing executions).
+Only those 29 files improved across the whole suite. Each instance has its
+own persistent global object. Evaluations accept strings, return primitives
+and recreate parse and execution errors in the evaluating method’s realm.
+The standard portable profile keeps the feature disabled.
+
+At milestone 1, 23 callable files and 12 module-import files still failed.
+
+## Public class member decorators
+
+All four public member-decorator files passed across eight executions. All 20
+class and member decorator files passed across 34 executions in both the
+desktop build and a portable host build with explicit resource management,
+Atomics and Temporal off. Only the four member files changed outcome in the
+whole suite. Additional source and compiled-bytecode checks exercise method
+replacement, computed keys, initializer ordering and decorated auto-accessors.
+Decorating private members remains unsupported.
+
+## Class decorators
+
+All 16 class-decorator files passed across 26 executions. In that run, the four files
+that decorate class elements failed at the member declaration across eight
+executions. Only the 16 class-decorator files changed outcome in the whole
+suite. Runtime regression checks cover member receivers, decorator order,
+class replacement, static private access, inferred names and initializer
+registration. The same checks passed from compiled bytecode.
+
+## Class auto-accessors
+
+All four auto-accessor files passed in strict and non-strict mode. The
+declaration and expression grammar files exercise class element names. The
+two staging files cover public and private accessors, static access, inheritance
+and overrides. Only these four files changed outcome in the whole suite.
+At that point, 20 files covering decorator syntax still failed.
+
+## Literal star exports and for-in initializer names
+
+A quoted `"*"` import or re-export resolves the corresponding named binding.
+Namespace imports retain namespace identity. The local string-export test
+verifies that a later assignment is visible through both import paths, in
+source and compiled bytecode. Sloppy-mode `for (var … in …)` initializers
+infer names for anonymous functions and classes and preserve explicit names.
+
+Both targeted Test262 files passed. Across 988 focused files, 1,168 of
+1,188 executions passed. The 20 remaining failures all cover ShadowRealm
+importValue. Only the two targeted files changed outcome in the whole suite.
+
+## Class strict mode and computed super properties
+
+Computed class member names and heritage expressions execute in strict mode
+even when the enclosing script is sloppy. Computed super references evaluate
+the key expression before looking up the base, and accessors receive the
+original receiver. The local regression tests also cover generator cleanup
+and a class defined inside a with statement.
+
+Both targeted files passed in both modes. Across 9,331 class and super files,
+18,397 of 18,437 executions passed, up from 18,394 before this batch. All
+40 remaining failures were present before the fixes. Relative to the last
+whole survey, four files changed outcome. Two were the class regressions and
+two were the preceding frozen-array sort and bound-function fixes.
+
+## Function scope and call receivers
+
+A default-parameter closure keeps its own `arguments` binding when the
+body declares `var arguments`. A bare call to a strict function found in an
+eval variable environment receives `undefined` as its receiver. Dynamic
+function constructors preserve the generated name `anonymous` without
+introducing a binding for it inside the function.
+
+All four executions of the three targeted files passed. Across 6,110
+related files, 10,148 of 10,230 executions passed. The remaining 82
+failures also occurred before this change. Only the three targeted files
+changed outcome in the unrestricted suite.
+
+## JSON reviver source text for duplicate keys
+
+When an object member appears more than once, the reviver receives the source
+text of its last value. For example, parsing `{"x":4,"x":4.00}` supplies
+`"4.00"` as the source for `x`. All 408 executions across 204 focused JSON
+files passed. Only the staging JSON source regression changed outcome in the
+unrestricted survey, passing in both modes.
+
+## Catch completion values
+
+When a thrown exception enters a catch clause, the handler starts with an
+undefined completion value. An empty handler therefore discards the last
+expression evaluated in the try block. The staging regression passed in
+both modes. Across 251 files covering try, break, and continue statements,
+all 488 executions passed. Only the staging regression changed outcome in
+the unrestricted suite.
+
+## Dynamic functions, optional chaining, and arrow functions
+
+Dynamic function constructors check the generated parameter and body boundaries.
+The parser rejects an optional chain directly in a constructor operand and
+propagates the surrounding restriction on `in` into concise arrow bodies.
+All three staging files now pass (five executions). Across 13,438 related
+files, 26,062 of 26,108 executions passed. The 46 remaining failures also
+occurred before the change. Only the three targeted files changed outcome
+in the unrestricted suite.
+
+## Proxy invariants
+
+Only the two targeted staging files changed outcome in the full survey.
+Both passed in strict and non-strict mode. A proxy reporting
+a frozen data property must preserve its value under SameValue, and a proxy
+reporting a non-configurable accessor must preserve its getter and setter.
+Nested proxies now compare null prototypes correctly and consult the target’s
+isExtensible trap when validating property descriptors.
+
+Across 508 Proxy and Reflect files, 993 of 995 executions passed. The two
+failures both came from the existing 65,535-argument limit in
+`staging/sm/Reflect/argumentsList.js`.
+
+## Function and property syntax
+
+The parser now checks accessor rest parameters, computed property names, and
+arrow bodies against their respective grammar productions. Async arrow parameters
+and generator expression names also honor the keyword restrictions of their
+grammar context. The six staging files passed all 11 executions. Across 12,367
+related parser files, 24,084 of 24,124 executions passed. The 40 remaining
+failures also occurred before this batch. Only the six targeted files changed
+outcome in the unrestricted run.
+
+## Keyed Promise combinators
+
+The desktop survey enables `JAXCORE_JS_PROMISE_KEYED`. All 12 pinned
+await-dictionary files passed both executions. The built-in and staging Promise
+directories passed all 1,313 executions across 660 files. These 12 files were
+the only changed outcomes in the unrestricted suite. The configured portable
+run at that milestone still reported the older Annex B arguments test.
+
+The local behavioral test covers own enumerable string and symbol keys, input
+mutation during enumeration, settlement order, subclass resolve hooks, and
+shared callback guards. Run it on an enabled build with
+`qjs --module tests/promise-keyed.js`. Default desktop and S31 builds omit
+both methods. [Proposal](https://tc39.es/proposal-await-dictionary/)
+
+## Sloppy-mode function declarations and direct eval
+
+All seven targeted staging files passed. Block functions now copy the active lexical
+binding at the declaration, after checking enclosing declarations for conflicts.
+Direct eval updates the caller’s variable environment, including when a catch
+parameter or with-object intervenes. An explicit parameter named arguments still
+blocks the legacy copy.
+
+At that milestone, the pinned 2017 Annex B file block-decl-func-skip-arguments.js failed.
+It expects the implicit arguments object to survive the copy. Current ECMAScript
+copies into that binding, and Node 24.19.0 reproduces the same older-test failure.
+The combined Annex B and focused run passed 1,416 of 1,417 executions.
+[FunctionDeclarationInstantiation](https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html#sec-functiondeclarationinstantiation)
+
+## Atomics validation after argument conversion
+
+Atomics load, store, and read-modify-write operations report TypeError if
+argument conversion detaches the buffer or leaves the view out of bounds.
+An invalid index in an otherwise valid view still produces RangeError.
+The fix uses the existing Atomics flag. With it disabled, the host build
+has no Atomics global. The 384 focused files passed all 768 executions.
+Only the staging detached-buffers file changed outcome in the full survey.
 
 ## TypedArray sorting with a comparator
 
@@ -189,15 +392,172 @@ passed across 430 executions. Compared with the source-only desktop survey,
 
 | Desktop profile treatment | Passed when run | Failed when run |
 | --- | ---: | ---: |
-| Selected | 51,540 | 0 |
-| Feature skips | 3 | 100 |
-| Path exclusions | 1,432 | 50 |
+| Selected | 51,551 | 1 |
+| Feature skips | 89 | 2 |
+| Path exclusions | 1,466 | 16 |
 
-The configured portable profile passed all 83,241 executions with legacy RegExp and both import
-features enabled. It reported 4,688 feature skips and 4,806 exclusions. The
+The earlier configured portable run passed 83,264 of 83,265 executions (the older arguments test failed) with legacy RegExp and both import
+features enabled. It reported 4,676 feature skips and 4,806 exclusions. The
 unrestricted survey included all of those files.
 
 ## S31 size
+
+| Minimal en-fr S31 firmware, Temporal off | Before grouping and parser fixes | After | Change | Free in 1 MiB |
+| --- | ---: | ---: | ---: | ---: |
+| ShadowRealm OFF | 865,728 B | 865,728 B | 0 B | 182,848 B |
+| ShadowRealm ON | 868,640 B | 868,624 B | −16 B | 179,952 B |
+
+The flashable images used identical before-and-after CMake and SDK settings for each configuration.
+
+### Earlier Annex B comparison
+
+| Minimal en-fr S31 firmware, Temporal off | Pinned-test behavior | Specification behavior | Change | Free in 1 MiB |
+| --- | ---: | ---: | ---: | ---: |
+| ShadowRealm OFF | 865,760 B | 865,728 B | −32 B | 182,848 B |
+| ShadowRealm ON | 868,672 B | 868,640 B | −32 B | 179,936 B |
+
+The CMake caches and generated SDK configurations matched the step 3 baseline
+for each setting. Sizes are the flashable firmware images.
+
+### Earlier ShadowRealm module import comparison
+
+| Minimal en-fr S31 firmware, Temporal off | Step 2 | Step 3 | Change | Free in 1 MiB |
+| --- | ---: | ---: | ---: | ---: |
+| ShadowRealm OFF | 865,728 B | 865,728 B | 0 B | 182,848 B |
+| ShadowRealm ON | 867,616 B | 868,640 B | +1,024 B | 179,936 B |
+
+The step 2 and step 3 CMake caches and generated SDK configurations matched for each flag setting. Sizes are the flashable firmware images.
+
+### Earlier ShadowRealm callable wrapper comparison
+
+| Minimal en-fr S31 firmware, Temporal off | Step 1 | Step 2 | Change |
+| --- | ---: | ---: | ---: |
+| ShadowRealm on | 866,688 B | 867,616 B | +928 B |
+| ShadowRealm off (default) | 865,712 B | 865,728 B | +16 B |
+
+The enabled image leaves 180,960 bytes free in the 1 MiB partition. On/off
+settings matched the corresponding step 1 caches and SDK configurations.
+The shared function-name and length code is used by `bind()` in both builds.
+Unpadded images grew by 942 bytes enabled and 6 bytes disabled.
+
+### Earlier ShadowRealm construction comparison
+
+With Temporal off, the minimal en-fr image measured 865,712 bytes with
+ShadowRealm off and 866,688 bytes with it on (+976 bytes). The enabled image
+leaves 181,888 bytes free in the 1 MiB partition. The generated SDK settings
+matched byte for byte. Only `JAXCORE_JS_SHADOW_REALM` differed in the CMake
+caches. Both images were built without flashing the device.
+
+### Earlier public member decorator comparison
+
+Public member decorators increased the minimal en-fr flashable image from
+861,904 to 865,712 bytes (+3,808 bytes), leaving 182,864 bytes in the 1 MiB
+partition. The CMake caches and generated SDK settings matched byte for byte.
+Temporal, legacy RegExp, Atomics and keyed Promises were off in both builds.
+
+### Earlier class decorator comparison
+
+Class decorators increased the minimal en-fr flashable image from 860,288 to
+861,904 bytes (+1,616 bytes), leaving 186,672 bytes in the 1 MiB partition.
+CMake caches and generated SDK settings matched byte for byte. Temporal,
+legacy RegExp, Atomics and keyed Promises were off in both builds.
+
+### Earlier class auto-accessor comparison
+
+Class auto-accessors increased the minimal en-fr flashable image from 859,280
+to 860,288 bytes (+1,008 bytes). The 1 MiB app partition has 188,288 bytes
+free. The before-and-after CMake caches and SDK configurations matched byte
+for byte. Both builds had Temporal, legacy RegExp, Atomics and keyed Promises
+off.
+
+### Earlier literal star and for-in comparison
+
+The literal star and for-in fixes increased the minimal en-fr S31 image
+from 859,248 to 859,280 bytes (+32 bytes), leaving 189,296 bytes in the
+1 MiB app partition. The CMake caches and generated SDK settings matched
+byte for byte. Temporal, legacy RegExp, Atomics, and keyed Promises were off.
+
+### Earlier class comparison
+
+The class fixes added 464 bytes to the minimal en-fr S31 image, from
+858,784 to 859,248 bytes. The 1 MiB app partition has 189,328 bytes free.
+Both images include the preceding Array and Function fixes. CMake caches
+and generated SDK settings matched byte for byte, with Temporal, legacy
+RegExp, Atomics, and keyed Promises off.
+
+### Earlier function scope comparison
+
+The function-scope fixes increased the minimal en-fr S31 image from
+858,624 to 858,784 bytes (+160 bytes), leaving 189,792 bytes in the 1 MiB
+app partition. The CMake caches and generated SDK settings matched byte
+for byte. Temporal, legacy RegExp, Atomics, and keyed Promises were off.
+
+### Earlier JSON reviver comparison
+
+The JSON source fix increased the minimal en-fr S31 image from 858,592 to
+858,624 bytes (+32 bytes), leaving 189,952 bytes in the 1 MiB app partition.
+CMake caches and generated SDK settings matched byte for byte. Temporal,
+legacy RegExp, Atomics, and keyed Promises were off.
+
+### Earlier catch completion comparison
+
+The catch completion fix added 0 bytes to the minimal en-fr S31 firmware
+image. Both builds measured 858,592 bytes, leaving 189,984 bytes in the
+1 MiB app partition. Their CMake caches and generated SDK settings matched.
+Temporal, legacy RegExp, Atomics, and keyed Promises were off.
+
+### Earlier dynamic function and parser comparison
+
+The parser fixes increased the minimal en-fr image from 858,336 to 858,592
+bytes (+256 bytes), leaving 189,984 bytes in the 1 MiB app partition.
+The CMake caches and generated SDK settings matched byte for byte. Temporal,
+legacy RegExp, Atomics, and keyed Promises were off in both builds.
+
+### Earlier Proxy comparison
+
+The Proxy fixes increased the minimal en-fr S31 image from 858,224 to
+858,336 bytes (+112 bytes), leaving 190,240 bytes in the 1 MiB app partition.
+The CMake caches and generated SDK settings matched byte for byte. Temporal,
+legacy RegExp, Atomics, and keyed Promises were off in both builds.
+
+### Earlier parser comparison
+
+The minimal en-fr S31 image from the regular worktree grew from 858,064 to
+858,224 bytes (+160 bytes), leaving 190,352 bytes in the 1 MiB partition.
+An isolated before-and-after rebuild independently measured the same delta
+(858,016 to 858,176 bytes). The before-and-after builds used identical CMake and generated SDK
+settings with Temporal, legacy RegExp, Atomics, and keyed Promises off.
+
+### Earlier keyed Promise comparison
+
+| Minimal en-fr S31 | Keyed Promises off | Keyed Promises on | Change |
+| --- | ---: | ---: | ---: |
+| Flashable image | 858,064 B | 859,280 B | +1,216 B |
+| Free in 1 MiB partition | 190,512 B | 189,296 B | −1,216 B |
+
+The generated SDK configurations matched byte for byte. Only
+`JAXCORE_JS_PROMISE_KEYED` differed between CMake caches. Temporal, Atomics,
+and legacy RegExp were off.
+
+### Earlier sloppy-mode binding comparison
+
+The sloppy-mode binding fixes changed the minimal en-fr survey-worktree image
+from 857,632 to 858,080 bytes (+448 bytes), leaving 190,496 bytes in the
+1 MiB partition. CMake and SDK configurations matched. Atomics, legacy RegExp,
+and Temporal were off.
+
+### Earlier Atomics validation comparison
+
+The Atomics validation change was measured on minimal en-fr firmware built from the
+survey worktree. Each before-and-after pair used identical CMake caches and SDK
+configurations, with waitAsync, Temporal, and legacy RegExp off.
+
+| Atomics | Before | After | Change | Free in 1 MiB partition |
+| --- | ---: | ---: | ---: | ---: |
+| On | 862,736 B | 862,752 B | +16 B | 185,824 B |
+| Off | 857,632 B | 857,632 B | +0 B | 190,944 B |
+
+### Earlier TypedArray sort comparison
 
 The TypedArray sort comparison used the survey worktree and identical CMake and SDK
 configurations. Temporal and legacy RegExp were off in both minimal en-fr builds.
@@ -370,7 +730,7 @@ Both import features default to OFF.
 
 ## Run conditions
 
-The whole-suite desktop build enabled legacy RegExp, both import phases, Temporal, and every optional Intl feature. The runner
+The whole-suite desktop build enabled ShadowRealm, keyed Promise combinators, legacy RegExp, both import phases, Temporal, and every optional Intl feature. The runner
 used the Browse locale pack and set the timezone to America/Los_Angeles.
 The unrestricted run enabled every pinned feature tag and used `-a` after the
 configuration argument. Isolated file lists included staging and the configured

@@ -23,3 +23,16 @@ assert(mod["string-export-2"], "value-2");
 assert(mod["string-name"], "mixed-value");
 assert(mod.regularExport, "regular");
 assert(mod.normalName, "mixed-value");
+
+import { "*" as directStar, updateStar } from "./fixture_string_exports.js";
+export { "*" } from "./fixture_string_exports.js";
+export * as namespace from "./fixture_string_exports.js";
+import { "*" as forwardedStar, namespace } from "./test_string_exports.js";
+
+assert(directStar, "first");
+assert(forwardedStar, "first");
+assert(namespace, mod);
+updateStar("second");
+assert(directStar, "second");
+assert(forwardedStar, "second");
+assert(namespace["*"], "second");

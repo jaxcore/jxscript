@@ -395,6 +395,14 @@ void help(void)
     exit(1);
 }
 
+#ifdef JAXCORE_JS_SHADOW_REALM
+static JSModuleDef *js_shadow_file_loader(JSContext *ctx, const char *filename,
+                                          void *opaque, JSValueConst attributes)
+{
+    return js_module_load(ctx, filename, opaque, attributes, js_load_file);
+}
+#endif
+
 int main(int argc, char **argv)
 {
     JSRuntime *rt;
@@ -622,6 +630,9 @@ start:
 
     /* loader for ES6 modules */
     JS_SetModuleLoaderFunc2(rt, NULL, js_module_loader, js_module_check_attributes, NULL);
+#ifdef JAXCORE_JS_SHADOW_REALM
+    JS_SetShadowRealmModuleLoader(rt, js_shadow_file_loader);
+#endif
 
     /* exit on unhandled promise rejections */
     JS_SetHostPromiseRejectionTracker(rt, js_std_promise_rejection_tracker, NULL);

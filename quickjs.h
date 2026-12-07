@@ -1216,6 +1216,12 @@ JS_EXTERN void JS_SetModuleLoaderFunc2(JSRuntime *rt,
                                        JSModuleCheckSupportedImportAttributes *module_check_attrs,
                                        void *opaque);
 
+#ifdef JAXCORE_JS_SHADOW_REALM
+/* Register after the ordinary loader. The normalizer and opaque pointer are
+   shared. The loader must instantiate modules in the supplied realm. */
+JS_EXTERN void JS_SetShadowRealmModuleLoader(JSRuntime *rt, JSModuleLoaderFunc2 *loader);
+#endif
+
 /* Set an attributes-aware module normalizer. Call after JS_SetModuleLoaderFunc2. */
 JS_EXTERN void JS_SetModuleNormalizeFunc2(JSRuntime *rt,
                                           JSModuleNormalizeFunc2 *module_normalize);

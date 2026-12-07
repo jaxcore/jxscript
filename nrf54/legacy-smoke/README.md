@@ -1,4 +1,4 @@
-# jaxcore-js/nrf54/legacy-smoke
+# jxscript/nrf54/legacy-smoke
 
 QuickJS-NG 0.14.0 now cross-compiles and links for the nRF54LM20B using the already-installed `nrf54l15clean` 1.0.17 board package and ARM GCC 7.2.1. This is a local-only runtime investigation, not a completed Jaxcore Control OS port. No Wi-Fi, HTTP, WebSocket, display, audio or radio is needed by the smoke test. No hardware was flashed or tested.
 

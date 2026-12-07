@@ -148,6 +148,14 @@ function test_function()
     r = new Function("a", "b", "return a + b;");
     assert(r(2,3), 5, "function");
 
+    for (const ctor of [Function, (async function() {}).constructor,
+                        (function*() {}).constructor, (async function*() {}).constructor]) {
+        const fn = ctor("α = '😀' // default", "return α");
+        assert(typeof fn, "function");
+        assertThrows(SyntaxError, () => ctor("/*", "*/) {"));
+        assertThrows(SyntaxError, () => ctor("x", "}), (function () {"));
+    }
+
     g = f.bind(1, 2);
     assert(g.length, 1);
     assert(g.name, "bound f");
@@ -746,6 +754,12 @@ function test_json()
     assert(a.y, true);
     assert(a.z, null);
     assert(JSON.stringify(a), s);
+
+    JSON.parse('{"x":4,"x":4.00}', (key, value, context) => {
+        if (key === "x")
+            assert(context.source, "4.00");
+        return value;
+    });
 
     /* indentation test */
     assert(JSON.stringify([[{x:1,y:{},z:[]},2,3]],undefined,1),

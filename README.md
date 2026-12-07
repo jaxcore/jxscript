@@ -1,22 +1,28 @@
-# Jaxcore JS
+# JXScript
 
-Jaxcore JS is a lightweight, embeddable JavaScript engine based on [QuickJS-NG](https://github.com/quickjs-ng/quickjs). Its purpose is to provide a stable JavaScript foundation for microcontrollers—including **ESP32-S31 and NRF54**—and native desktop applications, using a shared engine codebase across those environments.
+JXScript (pronounced *jax-script*) is a lightweight, embeddable JavaScript engine based on [QuickJS-NG](https://github.com/quickjs-ng/quickjs). Its purpose is to provide a stable JavaScript foundation for microcontrollers—including **ESP32-S31 and NRF54**—and native desktop applications, using a shared engine codebase across those environments.
 
 The fork adds embedded build profiles, compact international formatting, a lazy global `Buffer`, and ECMAScript fixes verified against Test262. For the original engine overview, see the [QuickJS-NG v0.14.0 README](QUICKJS-README.md).
 
 ## ECMAScript and Test262
 
+JXScript follows ECMAScript when pinned tests disagree. One Annex B test and two staging tests expect different values for `arguments` after the same kind of block declaration. The whole-suite report counts the older Annex B expectation as a failure. [Example, specification rule, and conflicting tests](docs/annex-b-arguments.md)
+
 On the optional-Atomics branch, the default portable profile includes Atomics, `waitAsync`, the six Uint8Array Base64 and hex methods, and explicit resource management. This profile passes 82,146 Test262 executions. Set `-DJAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT=OFF` to omit `using`, `await using` and the disposal builtins on smaller targets. [Atomics configuration](docs/optional-atomics.md) · [Uint8Array codecs](docs/uint8array-codecs.md) · [Explicit resource management measurements and reproduction](docs/explicit-resource-management.md)
 
 Set `-DJAXCORE_JS_LEGACY_REGEXP=ON` to enable legacy RegExp match properties such as `RegExp.$1`, `input` and `lastMatch`, plus realm and subclass checks for `RegExp.prototype.compile()`. The flag defaults to OFF in standalone and S31 builds. Source escaping and `RegExp.escape()` work in both configurations.
 
+Set `-DJAXCORE_JS_PROMISE_KEYED=ON` to enable `Promise.allKeyed()` and `Promise.allSettledKeyed()` on desktop or S31. Both default off. The methods accept an object and preserve its enumerable own string and symbol keys in a null-prototype result. [Test262 coverage and S31 size](compatibility/reports/test262-desktop-overview.md#keyed-promise-combinators)
+
+Set `-DJAXCORE_JS_SHADOW_REALM=ON` to enable `ShadowRealm`, including `evaluate(source)` and asynchronous `importValue(specifier, exportName)`. The flag defaults to OFF on desktop and S31. The shell supports file modules. Embedders can register a realm-aware loader with `JS_SetShadowRealmModuleLoader` after configuring their regular loader. It receives the importing realm’s context and must create modules in that context. [Coverage and S31 measurements](compatibility/reports/test262-desktop-overview.md#shadowrealm-module-imports)
+
 Source-phase imports and deferred imports have independent, default-off build flags. Both are implemented on the desktop and can be enabled independently on S31. [Build settings, usage and test coverage](docs/import-phases.md)
 
-On December 4, 2026, Jaxcore JS passed **80,422 of 80,422 executions** in its pinned portable core Test262 profile. The run skipped 6,033 files and excluded 4,943. It includes proper tail calls, fixes to assignment evaluation order, and the ES2025 RegExp additions for inline modifiers and duplicate named capture groups. The separate ECMA-402 survey measures [international formatting](#international-formatting). [Test262 profile, runner output and reproduction commands](compatibility/STATUS.md#core-ecmascript-test262-baseline)
+On December 4, 2026, JXScript passed **80,422 of 80,422 executions** in its pinned portable core Test262 profile. The run skipped 6,033 files and excluded 4,943. It includes proper tail calls, fixes to assignment evaluation order, and the ES2025 RegExp additions for inline modifiers and duplicate named capture groups. The separate ECMA-402 survey measures [international formatting](#international-formatting). [Test262 profile, runner output and reproduction commands](compatibility/STATUS.md#core-ecmascript-test262-baseline)
 
 ## DOM and web standards
 
-[JXDOM](https://github.com/jaxcore/jaxcore-browse/blob/HEAD/native/jxdom/README.md) supplies the DOM when Jaxcore JS runs inside JXWebView. The following desktop results exercise that combination using selected suites from the upstream jsdom project and Web Platform Tests (WPT). The standalone JavaScript shell runs without a document.
+[JXDOM](https://github.com/jaxcore/jaxcore-browse/blob/HEAD/native/jxdom/README.md) supplies the DOM when JXScript runs inside JXWebView. The following desktop results exercise that combination using selected suites from the upstream jsdom project and Web Platform Tests (WPT). The standalone JavaScript shell runs without a document.
 
 | Coverage | Recorded desktop result |
 | --- | --- |
@@ -38,7 +44,7 @@ cmake --build build/standalone --target qjs_exe --parallel
 ./build/standalone/qjs -e 'console.log(Buffer.from("Jaxcore").toString("hex"))'
 ```
 
-The last command prints `4a6178636f7265`. This build uses only the Jaxcore JS checkout. **jxnode** is an optional consumer that adds a Node-API host. The [framework compatibility suites](#framework-compatibility) use additional repositories. The NRF54 engine smoke test also builds from this checkout alone:
+The last command prints `4a6178636f7265`. This build uses only the JXScript checkout. **jxnode** is an optional consumer that adds a Node-API host. The [framework compatibility suites](#framework-compatibility) use additional repositories. The NRF54 engine smoke test also builds from this checkout alone:
 
 ```sh
 python3 nrf54/build.py host
@@ -47,26 +53,26 @@ python3 nrf54/build.py firmware
 
 The host test uses a C compiler. The firmware build targets the XIAO nRF54LM20B and requires Arduino CLI with the nrf54l15clean 1.0.17 board package. Pass `--with-io` only for the optional Jaxcore Libraries GPIO integration. See [NRF54 build notes](NOTES.md#nrf54lm20b-engine-port).
 
-## What Jaxcore JS adds to QuickJS-NG
+## What JXScript adds to QuickJS-NG
 
 - **International formatting and comparison.** Apps can format prices, dates, times and ranges, and compare strings through standard JavaScript APIs. Mac JXWebView and S31 share the formatter implementation and can supply their own language and clock preferences. See [International formatting](#international-formatting).
 - **A lazy global `Buffer`.** Full JavaScript contexts can allocate byte buffers, share an `ArrayBuffer` range, and convert UTF-8, Latin-1, hex and Base64. The supported Node-style methods load on first use and buffer storage counts toward the runtime heap limit.
 - **Lower memory use for built-in scripts.** Hosts can discard retained source text for trusted bootstrap libraries after compilation. Ordinary app scripts retain their source by default.
 - **Diagnostics and platform maintenance.** Stack traces qualify public class method names, and call errors identify the type of the value being called. The Mac and S31 builds share engine fixes, including the upstream fix for context cleanup after an allocation failure. See [engine changes and platform notes](NOTES.md).
 
-## Where Jaxcore JS fits
+## Where JXScript fits
 
 | Project | Role |
 | --- | --- |
-| [Jaxcore JS](https://github.com/jaxcore/jaxcore-js) | Executes JavaScript and supplies the shared engine and platform adapters. |
+| [JXScript](https://github.com/jaxcore/jxscript) | Executes JavaScript and supplies the shared engine and platform adapters. |
 | [Jaxcore Control OS](https://github.com/jaxcore/jaxcore-control-os) | A JavaScript runtime host environment for microcontrollers. It hosts applications and supplies lifecycle management, permissions, system capabilities, and optional hardware services. |
 | [Jaxcore Interface](https://github.com/jaxcore/jaxcore-interface) | Manifest-defined web application containers that can run on Control OS, Browse, or Desktop. Interfaces can be headless, use Draw, or use a WebView, depending on the host's capabilities. |
-| [Jaxcore Browse](https://github.com/jaxcore/jaxcore-browse) | A native macOS browser using the Jaxcore JavaScript, HTML, CSS, and rendering stack. |
+| [Jaxcore Browse](https://github.com/jaxcore/jaxcore-browse) | A native macOS browser using JXScript and the Jaxcore HTML, CSS, and rendering stack. |
 | [JXWebView](https://github.com/jaxcore/jxwebview) | The embeddable WebView component and headless test runner used by desktop hosts and compatibility tests. |
 | [Jaxcore Neutrino](https://github.com/jaxcore/jaxcore-neutrino) | The native application host for packaged Interfaces, including desktop windows and backend integration. |
-| [Jaxcore Build CLI](https://github.com/jaxcore/jaxcore-build-cli) | Application compilation, desktop packaging, and automated test tooling, exposed through the `jaxcore-build` command. |
+| [Jaxcore CLI](https://github.com/jaxcore/jaxcore-cli) | Application compilation, desktop packaging, and automated test tooling, exposed through the `jaxcore` command. |
 
-The engine and its host have distinct responsibilities. Jaxcore JS executes JavaScript; the host supplies services such as networking, storage, hardware access, and application lifecycle. DOM APIs are supplied by the WebView/Browse host, not by QuickJS itself. Headless and Draw Interfaces do not require a DOM. Shared host bindings and services live in [Jaxcore Libraries](https://github.com/jaxcore/jaxcore-shared-components).
+The engine and its host have distinct responsibilities. JXScript executes JavaScript; the host supplies services such as networking, storage, hardware access, and application lifecycle. The WebView/Browse host supplies DOM APIs. Headless and Draw Interfaces do not require a DOM. Shared host bindings and services live in [Jaxcore Libraries](https://github.com/jaxcore/jaxcore-shared-components).
 
 On microcontrollers, **[Jaxcore Control OS](https://github.com/jaxcore/jaxcore-control-os) is the runtime host**: its modular configuration determines which services an Interface can use. A device does not need a display, network connection, SD card, or every desktop capability to run JavaScript. Application portability means sharing the language and Interface model while checking the capabilities of each host.
 
@@ -84,7 +90,7 @@ The recorded runs used headless JXWebView on macOS with a 64 MiB JavaScript heap
 
 Mantine’s 742 exclusions were executed CSS assertions that also failed in Chrome. The table preserves the Studio-wide run. Later component reruns are recorded individually. Angular’s separate counter smoke test also passed.
 
-These suites exercise Jaxcore JS, the WebView and the test adapter together. Device memory and hardware behavior require separate measurements. See the [compatibility status](compatibility/STATUS.md) for remaining failures and the [setup guide](compatibility/README.md) for optional framework checkouts and reproduction commands.
+These suites exercise JXScript, the WebView and the test adapter together. Device memory and hardware behavior require separate measurements. See the [compatibility status](compatibility/STATUS.md) for remaining failures and the [setup guide](compatibility/README.md) for optional framework checkouts and reproduction commands.
 
 ## International formatting
 
@@ -116,28 +122,28 @@ English and French ship with Canadian variants (`en-CA`, `fr-CA`). US English (`
 
 ## Builds, testing, and CI
 
-[Jaxcore Build CLI](https://github.com/jaxcore/jaxcore-build-cli) provides the `jaxcore-build` tooling used to compile Interface applications, package desktop apps, and run automated tests. It bundles JavaScript/TypeScript and JSX/TSX, builds the headless WebView runner through CMake, and runs application and framework tests in QuickJS. The `desktop` command packages Interfaces and also supports the native shell builds for [Jaxcore Browse](https://github.com/jaxcore/jaxcore-browse) and [Jaxcore Command](https://github.com/jaxcore/jaxcore-command).
+[Jaxcore CLI](https://github.com/jaxcore/jaxcore-cli) provides the `jaxcore` tooling used to compile Interface applications, package desktop apps, and run automated tests. It bundles JavaScript/TypeScript and JSX/TSX, builds the headless WebView runner through CMake, and runs application and framework tests in JXScript. The `desktop` command packages Interfaces and also supports the native shell builds for [Jaxcore Browse](https://github.com/jaxcore/jaxcore-browse) and [Jaxcore Command](https://github.com/jaxcore/jaxcore-command).
 
 For CI, the framework commands produce JSON reports and return a nonzero exit status for failed tests or blocked files. From a workspace containing the sibling repositories and the configured framework checkouts:
 
 ```sh
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-react jaxcore-js/compatibility/react react-results.json
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-vue jaxcore-js/compatibility/vue vue-results.json
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-preact jaxcore-js/compatibility/preact preact-results.json
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-angular jaxcore-js/compatibility/angular angular-results.json
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-mantine jaxcore-js/compatibility/mantine mantine-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-react jxscript/compatibility/react react-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-vue jxscript/compatibility/vue vue-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-preact jxscript/compatibility/preact preact-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-angular jxscript/compatibility/angular angular-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-mantine jxscript/compatibility/mantine mantine-results.json
 
-node jaxcore-build-cli/bin/jaxcore-build.mjs desktop jaxcore-browse
-node jaxcore-build-cli/bin/jaxcore-build.mjs desktop jaxcore-command
+node jaxcore-cli/bin/jaxcore.mjs desktop jaxcore-browse
+node jaxcore-cli/bin/jaxcore.mjs desktop jaxcore-command
 ```
 
 Cross-platform verification also uses the native builders: CMake/CTest for [JXWebView](https://github.com/jaxcore/jxwebview), ESP-IDF profiles in [Jaxcore Control OS](https://github.com/jaxcore/jaxcore-control-os) for S31 firmware, and the NRF54 engine builder described in [NOTES.md](NOTES.md). These are separate build/test steps that can be composed in CI; the CLI does not replace the microcontroller toolchains. Firmware compilation and physical hardware verification are recorded separately.
 
-See the [Build CLI documentation](https://github.com/jaxcore/jaxcore-build-cli#readme) for dependencies, application scaffolding, packaging options, and test-runner limitations.
+See the [Build CLI documentation](https://github.com/jaxcore/jaxcore-cli#readme) for dependencies, application scaffolding, packaging options, and test-runner limitations.
 
 ## Repository layout and development notes
 
-- Root: the shared QuickJS engine, Jaxcore extensions, and common tests.
+- Root: the JXScript engine and its common tests.
 - `esp-idf/espressif__quickjs-ng/`: ESP-IDF adapter using the root engine sources.
 - `s31/`: S31 engine smoke project.
 - `nrf54/`: NRF54 adapter and engine smoke builder.
@@ -147,7 +153,7 @@ See the [Build CLI documentation](https://github.com/jaxcore/jaxcore-build-cli#r
 
 ## Upstream and acknowledgements
 
-Jaxcore JS builds on [QuickJS-NG](https://github.com/quickjs-ng/quickjs), itself a fork of [QuickJS](https://bellard.org/quickjs/) by Fabrice Bellard and Charlie Gordon. QuickJS is a small, embeddable engine targeting modern [ECMAScript](https://tc39.es/ecma262/). The Jaxcore tree also incorporates Espressif's ESP32-S31 port; its provenance is recorded in [NOTES.md](NOTES.md).
+JXScript builds on [QuickJS-NG](https://github.com/quickjs-ng/quickjs), itself a fork of [QuickJS](https://bellard.org/quickjs/) by Fabrice Bellard and Charlie Gordon. QuickJS is a small, embeddable engine targeting modern [ECMAScript](https://tc39.es/ecma262/). The JXScript tree also incorporates Espressif's ESP32-S31 port; its provenance is recorded in [NOTES.md](NOTES.md).
 
 Thanks to QuickJS-NG maintainers [Ben Noordhuis](https://github.com/bnoordhuis), [Saúl Ibarra Corretgé](https://github.com/saghul), and the [upstream contributors](https://github.com/quickjs-ng/quickjs/graphs/contributors). The [QuickJS-NG documentation](https://quickjs-ng.github.io/quickjs/) covers the upstream engine. See [LICENSE](LICENSE) for this repository's license terms.
 
