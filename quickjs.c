@@ -974,6 +974,8 @@ typedef enum JSIteratorKindEnum {
 } JSIteratorKindEnum;
 
 typedef enum JSIteratorHelperKindEnum {
+    JS_ITERATOR_HELPER_KIND_CHUNKS,
+    JS_ITERATOR_HELPER_KIND_WINDOWS,
     JS_ITERATOR_HELPER_KIND_DROP,
     JS_ITERATOR_HELPER_KIND_EVERY,
     JS_ITERATOR_HELPER_KIND_FILTER,
@@ -49588,11 +49590,15 @@ static int check_iterator(JSContext *ctx, JSValueConst obj)
 typedef struct JSIteratorHelperData {
     JSValue obj;
     JSValue next;
-    JSValue func; // predicate (filter) or mapper (flatMap, map)
+    union {
+        JSValue func; // predicate or mapper
+        JSValue window_tail; // private overlap for the next window
+    };
     JSValue inner; // inner iterator record (flatMap)
     JSValue inner_next;
     int64_t count; // limit (drop, take) or counter (filter, map, flatMap)
     JSIteratorHelperKindEnum kind : 8;
+    uint8_t allow_partial : 1;
     uint8_t executing : 1;
     uint8_t done : 1;
 } JSIteratorHelperData;
@@ -49603,6 +49609,7 @@ static JSValue js_create_iterator_helper(JSContext *ctx, JSValueConst this_val,
     JSValueConst func;
     JSValue obj, method;
     int64_t count;
+    bool allow_partial = false;
     JSIteratorHelperData *it;
 
     if (check_iterator(ctx, this_val) < 0) {
@@ -49612,6 +49619,37 @@ static JSValue js_create_iterator_helper(JSContext *ctx, JSValueConst this_val,
     count = 0;
 
     switch (magic) {
+    case JS_ITERATOR_HELPER_KIND_CHUNKS:
+    case JS_ITERATOR_HELPER_KIND_WINDOWS: {
+        double size;
+        if (!JS_NumberIsInteger(ctx, argv[0])) {
+            JS_ThrowTypeError(ctx, "iterator group size must be an integer Number");
+            goto fail;
+        }
+        JS_ToFloat64(ctx, &size, argv[0]); /* already a Number */
+        if (size < 1 || size > UINT32_MAX) {
+            JS_ThrowRangeError(ctx, "iterator group size out of range");
+            goto fail;
+        }
+        count = (uint32_t)size;
+        if (magic == JS_ITERATOR_HELPER_KIND_WINDOWS && argc > 1 && !JS_IsUndefined(argv[1])) {
+            bool valid = false;
+            if (JS_IsString(argv[1])) {
+                size_t len;
+                const char *mode = JS_ToCStringLen(ctx, &len, argv[1]);
+                if (!mode)
+                    goto fail;
+                allow_partial = len == 13 && !memcmp(mode, "allow-partial", 13);
+                valid = allow_partial || (len == 9 && !memcmp(mode, "only-full", 9));
+                JS_FreeCString(ctx, mode);
+            }
+            if (!valid) {
+                JS_ThrowTypeError(ctx, "invalid undersized window mode");
+                goto fail;
+            }
+        }
+        break;
+    }
     case JS_ITERATOR_HELPER_KIND_DROP:
     case JS_ITERATOR_HELPER_KIND_TAKE: {
         double limit;
@@ -49656,6 +49694,7 @@ static JSValue js_create_iterator_helper(JSContext *ctx, JSValueConst this_val,
         goto fail;
     }
     it->kind = magic;
+    it->allow_partial = allow_partial;
     it->obj = js_dup(this_val);
     it->func = js_dup(func);
     it->next = method;
@@ -50074,6 +50113,56 @@ static void js_iterator_helper_mark(JSRuntime *rt, JSValueConst val,
     }
 }
 
+/* Consume only as far as the next result. The saved overlap is never
+   exposed, so edits to a yielded array cannot affect later windows. */
+static JSValue js_iterator_group_next(JSContext *ctx, JSIteratorHelperData *it, int *pdone)
+{
+    bool windows = it->kind == JS_ITERATOR_HELPER_KIND_WINDOWS;
+    bool has_tail = windows && !JS_IsUndefined(it->window_tail);
+    uint32_t size = it->count;
+    uint32_t length = has_tail ? size - 1 : 0;
+    JSValue group = has_tail ? it->window_tail : JS_NewArray(ctx);
+    it->window_tail = JS_UNDEFINED;
+    if (JS_IsException(group))
+        goto fail;
+
+    while (length < size) {
+        int done;
+        JSValue value = JS_IteratorNext(ctx, it->obj, it->next, 0, NULL, &done);
+        if (JS_IsException(value))
+            goto fail;
+        if (done) {
+            it->done = true;
+            if (length && !has_tail && (!windows || it->allow_partial))
+                return group;
+            JS_FreeValue(ctx, group);
+            *pdone = true;
+            return JS_UNDEFINED;
+        }
+        if (JS_CreateDataPropertyUint32(ctx, group, length++, value, JS_PROP_THROW) < 0)
+            goto fail;
+    }
+    if (windows && size > 1) {
+        JSValue tail = JS_NewArray(ctx);
+        if (JS_IsException(tail))
+            goto fail;
+        for (uint32_t i = 1; i < size; i++) {
+            JSValue value = JS_GetPropertyUint32(ctx, group, i);
+            if (JS_IsException(value) ||
+                JS_CreateDataPropertyUint32(ctx, tail, i - 1, value, JS_PROP_THROW) < 0) {
+                JS_FreeValue(ctx, tail);
+                goto fail;
+            }
+        }
+        it->window_tail = tail;
+    }
+    return group;
+fail:
+    JS_FreeValue(ctx, group);
+    *pdone = true;
+    return JS_EXCEPTION;
+}
+
 static JSValue js_iterator_helper_next(JSContext *ctx, JSValueConst this_val,
                                        int argc, JSValueConst *argv,
                                        int *pdone, int magic)
@@ -50104,7 +50193,13 @@ static JSValue js_iterator_helper_next(JSContext *ctx, JSValueConst this_val,
         *pdone = true;
         if (!JS_IsUndefined(it->inner) && JS_IteratorClose(ctx, it->inner, false) < 0)
             goto close_outer;
+        if (it->kind == JS_ITERATOR_HELPER_KIND_WINDOWS)
+            set_value(ctx, &it->window_tail, JS_UNDEFINED);
         goto return_outer;
+    }
+    if (it->kind == JS_ITERATOR_HELPER_KIND_CHUNKS || it->kind == JS_ITERATOR_HELPER_KIND_WINDOWS) {
+        ret = js_iterator_group_next(ctx, it, pdone);
+        goto done;
     }
 
     for (;;) {
@@ -50188,7 +50283,7 @@ static JSValue js_iterator_helper_next(JSContext *ctx, JSValueConst this_val,
         it->inner_next = next;
     }
 done:
-    it->done = *pdone;
+    it->done |= *pdone;
     it->executing = false;
     return ret;
 return_outer:
@@ -50208,6 +50303,8 @@ static const JSCFunctionListEntry js_iterator_funcs[] = {
 };
 
 static const JSCFunctionListEntry js_iterator_proto_funcs[] = {
+    JS_CFUNC_MAGIC_DEF("chunks", 1, js_create_iterator_helper, JS_ITERATOR_HELPER_KIND_CHUNKS),
+    JS_CFUNC_MAGIC_DEF("windows", 1, js_create_iterator_helper, JS_ITERATOR_HELPER_KIND_WINDOWS),
     JS_CFUNC_MAGIC_DEF("drop", 1, js_create_iterator_helper, JS_ITERATOR_HELPER_KIND_DROP),
     JS_CFUNC_MAGIC_DEF("filter", 1, js_create_iterator_helper, JS_ITERATOR_HELPER_KIND_FILTER),
     JS_CFUNC_MAGIC_DEF("flatMap", 1, js_create_iterator_helper, JS_ITERATOR_HELPER_KIND_FLAT_MAP),

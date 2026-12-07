@@ -73,42 +73,42 @@ built-ins/Iterator/concat/return-method-not-callable.js	added	2	2	TypeError: can
 built-ins/Iterator/concat/return-method-returns-non-object.js	added	2	2	Test262Error: Expected a TypeError to be thrown but no exception was thrown at all | strict mode: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all	passed
 built-ins/Iterator/concat/return-method-throws.js	added	2	2	TypeError: cannot read property 'done' of undefined | strict mode: TypeError: cannot read property 'done' of undefined	passed
 built-ins/Iterator/concat/return-result-is-fresh-iterator-result.js	added	2	2	Test262Error: Expected SameValue(«[object Object]», «[object Object]») to be false | strict mode: Test262Error: Expected SameValue(«[object Object]», «[object Object]») to be false	passed
-built-ins/Iterator/prototype/chunks/argument-effect-order.js	added	2	2	Test262Error: Expected a RangeError but got a TypeError | strict mode: Test262Error: Expected a RangeError but got a TypeError	failed
-built-ins/Iterator/prototype/chunks/argument-validation-failure-close-throws.js	added	2	2	Test262Error: Expected a RangeError but got a TypeError | strict mode: Test262Error: Expected a RangeError but got a TypeError	failed
-built-ins/Iterator/prototype/chunks/argument-validation-failure-closes-underlying.js	added	2	2	Test262Error: iterator closed when chunkSize is undefined Expected SameValue(«false», «true») to be true | strict mode: Test262Error: iterator closed when chunkSize is undefined Expected SameValue(«false», «true») to be true	failed
-built-ins/Iterator/prototype/chunks/callable.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	failed
-built-ins/Iterator/prototype/chunks/chunkSize-out-of-range.js	added	2	2	Test262Error: Expected a RangeError but got a TypeError | strict mode: Test262Error: Expected a RangeError but got a TypeError	failed
-built-ins/Iterator/prototype/chunks/chunks-evenly-divisible.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/chunks-last-chunk-partial.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/chunks-size-1.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/chunks-size-larger-than-iterator.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/completed-after-abrupt-completion.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/exhaustion-does-not-call-return.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/get-next-method-only-once.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/get-next-method-throws.js	added	2	2	Test262Error: Expected a Test262Error but got a TypeError | strict mode: Test262Error: Expected a Test262Error but got a TypeError	failed
-built-ins/Iterator/prototype/chunks/get-return-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/is-function.js	added	2	2	"Test262Error: Expected SameValue(«""undefined""», «""function""») to be true | strict mode: Test262Error: Expected SameValue(«""undefined""», «""function""») to be true"	failed
-built-ins/Iterator/prototype/chunks/iterator-already-exhausted.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/iterator-return-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/length.js	added	2	2	TypeError: Cannot convert undefined or null to object | strict mode: TypeError: Cannot convert undefined or null to object	failed
-built-ins/Iterator/prototype/chunks/name.js	added	2	2	TypeError: Cannot convert undefined or null to object | strict mode: TypeError: Cannot convert undefined or null to object	failed
-built-ins/Iterator/prototype/chunks/next-method-returns-non-object.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/next-method-returns-throwing-done.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/next-method-returns-throwing-value-done.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/next-method-returns-throwing-value.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/next-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/prop-desc.js	added	2	2	Test262Error: chunks should be an own property | strict mode: Test262Error: chunks should be an own property	failed
-built-ins/Iterator/prototype/chunks/proto.js	added	2	2	TypeError: not an object | strict mode: TypeError: not an object	failed
-built-ins/Iterator/prototype/chunks/result-is-iterator.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/return-is-forwarded-to-underlying-iterator.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/return-is-not-forwarded-after-exhaustion.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/this-non-callable-next.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	failed
-built-ins/Iterator/prototype/chunks/this-plain-iterator.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	failed
-built-ins/Iterator/prototype/chunks/throws-typeerror-when-generator-is-running.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	failed
-built-ins/Iterator/prototype/chunks/underlying-iterator-advanced-in-parallel.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/underlying-iterator-closed-in-parallel.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/underlying-iterator-not-closed-when-step-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/chunks/yields-distinct-arrays.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
+built-ins/Iterator/prototype/chunks/argument-effect-order.js	added	2	2	Test262Error: Expected a RangeError but got a TypeError | strict mode: Test262Error: Expected a RangeError but got a TypeError	passed
+built-ins/Iterator/prototype/chunks/argument-validation-failure-close-throws.js	added	2	2	Test262Error: Expected a RangeError but got a TypeError | strict mode: Test262Error: Expected a RangeError but got a TypeError	passed
+built-ins/Iterator/prototype/chunks/argument-validation-failure-closes-underlying.js	added	2	2	Test262Error: iterator closed when chunkSize is undefined Expected SameValue(«false», «true») to be true | strict mode: Test262Error: iterator closed when chunkSize is undefined Expected SameValue(«false», «true») to be true	passed
+built-ins/Iterator/prototype/chunks/callable.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	passed
+built-ins/Iterator/prototype/chunks/chunkSize-out-of-range.js	added	2	2	Test262Error: Expected a RangeError but got a TypeError | strict mode: Test262Error: Expected a RangeError but got a TypeError	passed
+built-ins/Iterator/prototype/chunks/chunks-evenly-divisible.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/chunks-last-chunk-partial.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/chunks-size-1.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/chunks-size-larger-than-iterator.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/completed-after-abrupt-completion.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/exhaustion-does-not-call-return.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/get-next-method-only-once.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/get-next-method-throws.js	added	2	2	Test262Error: Expected a Test262Error but got a TypeError | strict mode: Test262Error: Expected a Test262Error but got a TypeError	passed
+built-ins/Iterator/prototype/chunks/get-return-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/is-function.js	added	2	2	"Test262Error: Expected SameValue(«""undefined""», «""function""») to be true | strict mode: Test262Error: Expected SameValue(«""undefined""», «""function""») to be true"	passed
+built-ins/Iterator/prototype/chunks/iterator-already-exhausted.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/iterator-return-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/length.js	added	2	2	TypeError: Cannot convert undefined or null to object | strict mode: TypeError: Cannot convert undefined or null to object	passed
+built-ins/Iterator/prototype/chunks/name.js	added	2	2	TypeError: Cannot convert undefined or null to object | strict mode: TypeError: Cannot convert undefined or null to object	passed
+built-ins/Iterator/prototype/chunks/next-method-returns-non-object.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/next-method-returns-throwing-done.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/next-method-returns-throwing-value-done.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/next-method-returns-throwing-value.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/next-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/prop-desc.js	added	2	2	Test262Error: chunks should be an own property | strict mode: Test262Error: chunks should be an own property	passed
+built-ins/Iterator/prototype/chunks/proto.js	added	2	2	TypeError: not an object | strict mode: TypeError: not an object	passed
+built-ins/Iterator/prototype/chunks/result-is-iterator.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/return-is-forwarded-to-underlying-iterator.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/return-is-not-forwarded-after-exhaustion.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/this-non-callable-next.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	passed
+built-ins/Iterator/prototype/chunks/this-plain-iterator.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	passed
+built-ins/Iterator/prototype/chunks/throws-typeerror-when-generator-is-running.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	passed
+built-ins/Iterator/prototype/chunks/underlying-iterator-advanced-in-parallel.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/underlying-iterator-closed-in-parallel.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/underlying-iterator-not-closed-when-step-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/chunks/yields-distinct-arrays.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
 built-ins/Iterator/prototype/drop/argument-effect-order.js	passed	2	2	Test262Error: Expected a RangeError to be thrown but no exception was thrown at all | strict mode: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all	passed
 built-ins/Iterator/prototype/drop/argument-validation-failure-closes-underlying.js	passed	2	2	Test262Error: Expected a RangeError but got a Test262Error | strict mode: Test262Error: Expected a RangeError but got a Test262Error	passed
 built-ins/Iterator/prototype/drop/limit-rangeerror.js	passed	2	2	Test262Error: Expected a RangeError to be thrown but no exception was thrown at all | strict mode: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all	passed
@@ -171,43 +171,43 @@ built-ins/Iterator/prototype/join/separator-tostring.js	added	2	2	TypeError: und
 built-ins/Iterator/prototype/take/argument-effect-order.js	passed	2	2	Test262Error: Expected a RangeError to be thrown but no exception was thrown at all | strict mode: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all	passed
 built-ins/Iterator/prototype/take/argument-validation-failure-closes-underlying.js	passed	2	2	Test262Error: Expected a RangeError but got a Test262Error | strict mode: Test262Error: Expected a RangeError but got a Test262Error	passed
 built-ins/Iterator/prototype/take/limit-rangeerror.js	passed	2	2	Test262Error: Expected a RangeError to be thrown but no exception was thrown at all | strict mode: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all	passed
-built-ins/Iterator/prototype/windows/argument-effect-order.js	added	2	2	Test262Error: Expected a RangeError but got a TypeError | strict mode: Test262Error: Expected a RangeError but got a TypeError	failed
-built-ins/Iterator/prototype/windows/argument-validation-failure-close-throws.js	added	2	2	Test262Error: return getter is still consulted Expected SameValue(«0», «1») to be true | strict mode: Test262Error: return getter is still consulted Expected SameValue(«0», «1») to be true	failed
-built-ins/Iterator/prototype/windows/argument-validation-failure-closes-underlying.js	added	2	2	Test262Error: iterator closed when windowSize is undefined Expected SameValue(«false», «true») to be true | strict mode: Test262Error: iterator closed when windowSize is undefined Expected SameValue(«false», «true») to be true	failed
-built-ins/Iterator/prototype/windows/callable.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	failed
-built-ins/Iterator/prototype/windows/completed-after-abrupt-completion.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/exhaustion-does-not-call-return.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/get-next-method-only-once.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/get-next-method-throws.js	added	2	2	Test262Error: Expected a Test262Error but got a TypeError | strict mode: Test262Error: Expected a Test262Error but got a TypeError	failed
-built-ins/Iterator/prototype/windows/get-return-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/is-function.js	added	2	2	"Test262Error: Expected SameValue(«""undefined""», «""function""») to be true | strict mode: Test262Error: Expected SameValue(«""undefined""», «""function""») to be true"	failed
-built-ins/Iterator/prototype/windows/iterator-already-exhausted.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/iterator-return-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/length.js	added	2	2	TypeError: Cannot convert undefined or null to object | strict mode: TypeError: Cannot convert undefined or null to object	failed
-built-ins/Iterator/prototype/windows/name.js	added	2	2	TypeError: Cannot convert undefined or null to object | strict mode: TypeError: Cannot convert undefined or null to object	failed
-built-ins/Iterator/prototype/windows/next-method-returns-non-object.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/next-method-returns-throwing-done.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/next-method-returns-throwing-value-done.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/next-method-returns-throwing-value.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/next-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/prop-desc.js	added	2	2	Test262Error: windows should be an own property | strict mode: Test262Error: windows should be an own property	failed
-built-ins/Iterator/prototype/windows/proto.js	added	2	2	TypeError: not an object | strict mode: TypeError: not an object	failed
-built-ins/Iterator/prototype/windows/result-is-iterator.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/return-is-forwarded-to-underlying-iterator.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/return-is-not-forwarded-after-exhaustion.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/this-non-callable-next.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	failed
-built-ins/Iterator/prototype/windows/this-plain-iterator.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	failed
-built-ins/Iterator/prototype/windows/throws-typeerror-when-generator-is-running.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	failed
-built-ins/Iterator/prototype/windows/underlying-iterator-advanced-in-parallel.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/underlying-iterator-closed-in-parallel.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/underlying-iterator-not-closed-when-step-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/undersized-default.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/windowSize-out-of-range.js	added	2	2	Test262Error: Expected a RangeError but got a TypeError | strict mode: Test262Error: Expected a RangeError but got a TypeError	failed
-built-ins/Iterator/prototype/windows/windows-allow-partial.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/windows-basic.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/windows-size-1.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/windows-size-3.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
-built-ins/Iterator/prototype/windows/yields-distinct-arrays.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	failed
+built-ins/Iterator/prototype/windows/argument-effect-order.js	added	2	2	Test262Error: Expected a RangeError but got a TypeError | strict mode: Test262Error: Expected a RangeError but got a TypeError	passed
+built-ins/Iterator/prototype/windows/argument-validation-failure-close-throws.js	added	2	2	Test262Error: return getter is still consulted Expected SameValue(«0», «1») to be true | strict mode: Test262Error: return getter is still consulted Expected SameValue(«0», «1») to be true	passed
+built-ins/Iterator/prototype/windows/argument-validation-failure-closes-underlying.js	added	2	2	Test262Error: iterator closed when windowSize is undefined Expected SameValue(«false», «true») to be true | strict mode: Test262Error: iterator closed when windowSize is undefined Expected SameValue(«false», «true») to be true	passed
+built-ins/Iterator/prototype/windows/callable.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	passed
+built-ins/Iterator/prototype/windows/completed-after-abrupt-completion.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/exhaustion-does-not-call-return.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/get-next-method-only-once.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/get-next-method-throws.js	added	2	2	Test262Error: Expected a Test262Error but got a TypeError | strict mode: Test262Error: Expected a Test262Error but got a TypeError	passed
+built-ins/Iterator/prototype/windows/get-return-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/is-function.js	added	2	2	"Test262Error: Expected SameValue(«""undefined""», «""function""») to be true | strict mode: Test262Error: Expected SameValue(«""undefined""», «""function""») to be true"	passed
+built-ins/Iterator/prototype/windows/iterator-already-exhausted.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/iterator-return-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/length.js	added	2	2	TypeError: Cannot convert undefined or null to object | strict mode: TypeError: Cannot convert undefined or null to object	passed
+built-ins/Iterator/prototype/windows/name.js	added	2	2	TypeError: Cannot convert undefined or null to object | strict mode: TypeError: Cannot convert undefined or null to object	passed
+built-ins/Iterator/prototype/windows/next-method-returns-non-object.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/next-method-returns-throwing-done.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/next-method-returns-throwing-value-done.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/next-method-returns-throwing-value.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/next-method-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/prop-desc.js	added	2	2	Test262Error: windows should be an own property | strict mode: Test262Error: windows should be an own property	passed
+built-ins/Iterator/prototype/windows/proto.js	added	2	2	TypeError: not an object | strict mode: TypeError: not an object	passed
+built-ins/Iterator/prototype/windows/result-is-iterator.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/return-is-forwarded-to-underlying-iterator.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/return-is-not-forwarded-after-exhaustion.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/this-non-callable-next.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	passed
+built-ins/Iterator/prototype/windows/this-plain-iterator.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	passed
+built-ins/Iterator/prototype/windows/throws-typeerror-when-generator-is-running.js	added	2	2	TypeError: cannot read property 'call' of undefined | strict mode: TypeError: cannot read property 'call' of undefined	passed
+built-ins/Iterator/prototype/windows/underlying-iterator-advanced-in-parallel.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/underlying-iterator-closed-in-parallel.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/underlying-iterator-not-closed-when-step-throws.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/undersized-default.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/windowSize-out-of-range.js	added	2	2	Test262Error: Expected a RangeError but got a TypeError | strict mode: Test262Error: Expected a RangeError but got a TypeError	passed
+built-ins/Iterator/prototype/windows/windows-allow-partial.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/windows-basic.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/windows-size-1.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/windows-size-3.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
+built-ins/Iterator/prototype/windows/yields-distinct-arrays.js	added	2	2	TypeError: undefined is not a function | strict mode: TypeError: undefined is not a function	passed
 built-ins/Promise/try/avoids-wrap-for-subclass.js	added	2	2	Test262Error: Expected SameValue(«[object Promise]», «[object Promise]») to be true | strict mode: Test262Error: Expected SameValue(«[object Promise]», «[object Promise]») to be true	failed
 built-ins/Promise/try/avoids-wrap.js	added	2	2	Test262Error: Expected SameValue(«[object Promise]», «[object Promise]») to be true | strict mode: Test262Error: Expected SameValue(«[object Promise]», «[object Promise]») to be true	failed
 built-ins/Temporal/PlainDate/prototype/since/rounding-near-minimum-date.js	added	2	2	RangeError: invalid calendar difference increment | strict mode: RangeError: invalid calendar difference increment	failed

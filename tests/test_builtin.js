@@ -1171,6 +1171,29 @@ function test_weak_set()
     }
 }
 
+function test_iterator_grouping()
+{
+    const windows = [1, 2, 3].values().windows(2, "allow-partial");
+    const first = windows.next().value;
+    first[1] = 99;
+    assert(windows.next().value, [2, 3]);
+    assert(windows.next().done);
+
+    // A final partial yield has already exhausted the source.
+    for (const method of ["chunks", "windows"]) {
+        let calls = 0;
+        const source = {
+            next() { return {value: 42, done: calls++ > 0}; },
+            return() { throw Error("exhausted source closed twice"); },
+        };
+        const groups = Iterator.prototype[method].call(source, 2 ** 32 - 1, "allow-partial");
+        assert(groups.next().value, [42]);
+        assert(groups.return().done);
+        assert(groups.next().done);
+        assert(calls, 2);
+    }
+}
+
 function test_generator()
 {
     function *f() {
@@ -1354,6 +1377,7 @@ test_map();
 test_weak_map();
 test_set();
 test_weak_set();
+test_iterator_grouping();
 test_generator();
 test_proxy_iter();
 test_proxy_is_array();
