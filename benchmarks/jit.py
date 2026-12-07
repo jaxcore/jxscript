@@ -38,7 +38,7 @@ def samples(log, expected_mode, historical=False):
             raise ValueError("unexpected benchmark sample: " + line)
         target = device
         rows[case].append((count, elapsed, first, entries))
-    if target == "s31" or (historical and not rows["method-call"]):
+    if historical and not rows["method-call"]:
         rows.pop("method-call")
     lengths = {len(group) for group in rows.values()}
     if len(lengths) != 1 or not rows[CASES[0]] or len(rows[CASES[0]]) % 5:

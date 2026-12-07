@@ -903,9 +903,7 @@ typedef struct JSFunctionBytecode {
         uint32_t slot[2];
         int receiver_ref; /* -1 for argument zero */
     } jit_fields;
-#ifdef __APPLE__
     uint32_t jit_method_slot;
-#endif
     bool jit_checked;
 #endif
     uint8_t *byte_code_buf; /* (self pointer) */
@@ -18896,7 +18894,6 @@ static bool js_jit_match_fields(JSFunctionBytecode *b)
     } else {
         return false;
     }
-#ifdef __APPLE__
     /* return receiver.method() */
     bool tail = b->byte_code_len == prefix + 8 && bc[prefix + 5] == OP_tail_call_method;
     bool returned = b->byte_code_len == prefix + 9 && bc[prefix + 5] == OP_call_method &&
@@ -18907,7 +18904,6 @@ static bool js_jit_match_fields(JSFunctionBytecode *b)
         b->jit_code.kind = JX_JIT_METHOD;
         return true;
     }
-#endif
     int read_size = prefix + 5; /* get_field + atom */
     bool pair = b->byte_code_len == 2 * read_size + 2;
     if ((!pair && b->byte_code_len != read_size + 1) ||
@@ -18942,7 +18938,6 @@ static inline const JSValue *js_jit_own_field(JSObject *obj, JSAtom atom, uint32
     return &obj->prop[index].u.value;
 }
 
-#ifdef __APPLE__
 /* Match the current target, including after an own data slot is overwritten.
    Only this exact body can be inlined without running any user code. */
 static bool js_jit_method_fields(JSObject *obj, JSFunctionBytecode *caller,
@@ -18966,7 +18961,6 @@ static bool js_jit_method_fields(JSObject *obj, JSFunctionBytecode *caller,
     *second = get_u32(bc + 10);
     return true;
 }
-#endif
 
 static inline const JSValue *js_jit_int_field(JSObject *obj, JSAtom atom, uint32_t *slot)
 {
@@ -19014,7 +19008,6 @@ static inline bool js_jit_read_fields(JSContext *ctx, JSFunctionBytecode *b,
     return true;
 }
 
-#ifdef __APPLE__
 static bool js_jit_call_method(JSContext *ctx, JSFunctionBytecode *b,
                                JSValue *args, JSVarRef **refs, JSValue *out)
 {
@@ -19033,12 +19026,14 @@ static bool js_jit_call_method(JSContext *ctx, JSFunctionBytecode *b,
         b->jit_code.kind = JX_JIT_CONSTANT;
         return false;
     }
-    js_poll_interrupts(ctx);
+    if (js_poll_interrupts(ctx)) {
+        *out = JS_EXCEPTION;
+        return true;
+    }
     *out = JS_NewInt64(ctx, jx_jit_read(&b->jit_code, a, second));
     ctx->rt->jit_native_entries++;
     return true;
 }
-#endif
 
 static void js_jit_compile(JSRuntime *rt, JSFunctionBytecode *b)
 {
@@ -19220,13 +19215,11 @@ not_a_function:
 #ifdef JXSCRIPT_ENABLE_JIT
     if (!b->jit_checked)
         js_jit_compile(rt, b);
-#ifdef __APPLE__
     if (b->jit_code.kind == JX_JIT_METHOD) {
         if (js_jit_call_method(ctx, b, arg_buf, var_refs, &ret_val))
             goto done;
         goto restart;
     }
-#endif
     if (b->jit_code.entry) {
         const JXJitCode *code = &b->jit_code;
         if (code->kind == JX_JIT_CONSTANT) {

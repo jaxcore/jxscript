@@ -17,7 +17,7 @@ python3 benchmarks/jit.py --baseline build/jit-baseline --save build/jit-candida
 | `constant-call` | Call a JavaScript function returning a signed-byte constant | 42 |
 | `sum-64` | Call a function that sums integers 0 through 63 | 2,016 |
 | `property-read` | Read two properties of a captured object and add them | 42 |
-| `method-call` (Mac) | Call `point.total()`, which returns `this.x + this.y` | 42 |
+| `method-call` | Call `point.total()`, which returns `this.x + this.y` | 42 |
 
 Each executable times the first batch of one call, warms up with a full batch, then times five full batches with a monotonic clock. Every batch verifies its checksum outside the timed interval. Desktop runs use four fresh processes per mode, reversing the order of the binaries on alternate rounds. Throughput is the median of the 20 warmed samples. First-call time includes entry through the JavaScript batch wrapper and any compilation triggered by that call. At microsecond resolution this value can be zero.
 
@@ -40,4 +40,4 @@ Run each image on the same board and save its serial output. Each boot prints fi
 python3 benchmarks/jit.py --logs off.log on.log
 ```
 
-S31 uses smaller batches than desktop. Compare the on/off ratio within each target.
+On S31, each warmed method-call batch makes 32,000 calls, checks a sum of 1,344,000, and expects 32,000 native entries with the JIT enabled. Compare the on/off ratio within each target.

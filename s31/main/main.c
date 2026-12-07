@@ -160,6 +160,37 @@ static int run_property_jit_test(JSContext *ctx)
     return 0;
 }
 
+static int run_method_jit_test(JSContext *ctx)
+{
+    static const char script[] =
+        "{ let p={x:17,y:25,total(){return this.x+this.y;}};"
+        "const call=()=>p.total(); let ok=call()===42;"
+        "p.x=p.y=2147483647; ok=ok && call()===4294967294;"
+        "p.total=function(){return this.x-this.y;}; ok=ok && call()===0;"
+        "let reads=0; const sum=function(){return this.x+this.y;};"
+        "p={x:7,y:9,get total(){reads++; return sum;}};"
+        "ok && call()===16 && reads===1; }";
+    JSRuntime *rt = JS_GetRuntime(ctx);
+    JSJITStats before = JS_GetJITStats(rt);
+    JSValue result = JS_Eval(ctx, script, sizeof(script) - 1, "jit-methods.js", JS_EVAL_TYPE_GLOBAL);
+    if (JS_IsException(result))
+        return -1;
+    bool correct = JS_ToBool(ctx, result) == 1;
+    JS_FreeValue(ctx, result);
+    JS_RunGC(rt);
+    JSJITStats after = JS_GetJITStats(rt);
+    if (!correct || after.compilations - before.compilations != 1 ||
+        after.native_entries - before.native_entries != 2 ||
+        after.live_mappings != before.live_mappings) {
+        JS_ThrowInternalError(ctx, "method JIT correct=%d entries=%" PRIu64 " live=%u/%u",
+                              correct, after.native_entries - before.native_entries,
+                              after.live_mappings, before.live_mappings);
+        return -1;
+    }
+    puts("method JIT PASS: wide sum, replacement, getter and cleanup");
+    return 0;
+}
+
 #endif
 
 void app_main(void)
@@ -182,6 +213,8 @@ void app_main(void)
             status = run_sum_jit_test(ctx);
         if (status == 0)
             status = run_property_jit_test(ctx);
+        if (status == 0)
+            status = run_method_jit_test(ctx);
 #endif
         if (status < 0) {
             JSValue exception = JS_GetException(ctx);

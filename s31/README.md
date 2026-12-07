@@ -36,7 +36,7 @@ cmake --preset "$profile"
 cmake --build --preset "$profile" --parallel
 ```
 
-This preset dedicates 128 bytes of low-power RAM to the smoke firmware. ESP-IDF enables main-CPU execution for this reservation while retaining PMP protection for the rest of internal RAM. The JIT uses fourteen 8-byte slots (one per constant function, two per loop or single field read, five per field pair) and releases each slot with its bytecode function. The reservation must be exclusive to this backend while it runs. This profile does not run a low-power coprocessor program.
+This preset dedicates 128 bytes of low-power RAM to the smoke firmware. ESP-IDF enables main-CPU execution for this reservation while retaining PMP protection for the rest of internal RAM. The JIT uses fourteen 8-byte slots (one per constant function, two per loop or single field read, five per field pair or inlined field-sum method) and releases each slot with its bytecode function. The reservation must be exclusive to this backend while it runs. This profile does not run a low-power coprocessor program.
 
 The board test calls functions returning `42`, `-128`, and `127`, calls an interpreted increment function, and checks native-entry counters and slot cleanup. It repeats the test to exercise slot reuse. After running the firmware, expect this line twice on the serial monitor:
 
@@ -46,7 +46,7 @@ S31 constant JIT PASS: compiled=3 native_entries=4 live_mappings=0
 
 The loop check prints `sumTo JIT PASS: bounds, overflow, coercion, interrupt and cleanup` after exercising the native loop and interpreter exits.
 
-The property check covers live field updates, slot changes, wide sums, missing and nonnumeric fields, and cleanup.
+The property check covers live field updates, slot changes, wide sums, missing and nonnumeric fields, and cleanup. The method check verifies two native calls, a wide integer sum, interpreter fallback after replacing the method or installing a getter, and slot cleanup.
 
 ## Run on an S31
 

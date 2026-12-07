@@ -46,6 +46,7 @@ bool jx_jit_emit(JXJitCode *out)
     switch (out->kind) {
     case JX_JIT_CONSTANT: instructions = constant; size = sizeof(constant); break;
     case JX_JIT_FIELD: instructions = field; size = sizeof(field); break;
+    case JX_JIT_METHOD:
     case JX_JIT_FIELD_ADD: instructions = fields_add; size = sizeof(fields_add); break;
     default: break;
     }

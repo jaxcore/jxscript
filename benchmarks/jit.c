@@ -28,9 +28,7 @@ static const struct workload {
     {"constant-call", "(function kernel() { return 42; })", 32000, 42},
     {"sum-64", "(function kernel() { let s = 0; for (let i = 0; i < 64; ++i) s += i; return s; })", 2000, 2016},
     {"property-read", "(() => { const point = {x:17, y:25}; return function kernel() { return point.x + point.y; }; })()", 32000, 42},
-#ifndef ESP_PLATFORM
     {"method-call", "(() => { const point = {x:17, y:25, total() { return this.x + this.y; }}; return function kernel() { return point.total(); }; })()", 32000, 42},
-#endif
 };
 
 static JSValue eval(JSContext *ctx, const char *source)
