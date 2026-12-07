@@ -959,13 +959,7 @@ function test_regexp()
     eval("/[a-]/");  // accepted with no flag
     eval("/[a-]/u"); // accepted with 'u' flag
 
-    let ex;
-    try {
-        eval("/[a-]/v"); // rejected with 'v' flag
-    } catch (_ex) {
-        ex = _ex;
-    }
-    assert(ex?.message, "invalid class range");
+    assertThrows(SyntaxError, () => eval("/[a-]/v"));
 
     eval("/[\\-]/");
     eval("/[\\-]/u");
