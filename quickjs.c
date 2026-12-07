@@ -49333,17 +49333,21 @@ static JSValue js_array_iterator_next(JSContext *ctx, JSValueConst this_val,
 {
     JSArrayIteratorData *it;
     uint32_t len, idx;
-    JSValue val, obj;
+    JSValue val, obj, array;
     JSObject *p;
 
     it = JS_GetOpaque2(ctx, this_val, JS_CLASS_ARRAY_ITERATOR);
     if (!it) {
-        goto fail1;
+        *pdone = false;
+        return JS_EXCEPTION;
     }
     if (JS_IsUndefined(it->obj)) {
         goto done;
     }
-    p = JS_VALUE_GET_OBJ(it->obj);
+    /* Reading length may reenter next() and advance or exhaust the iterator. */
+    idx = it->idx;
+    array = js_dup(it->obj);
+    p = JS_VALUE_GET_OBJ(array);
     if (is_typed_array(p->class_id)) {
         if (typed_array_is_oob(p)) {
             JS_ThrowTypeErrorArrayBufferOOB(ctx);
@@ -49351,16 +49355,13 @@ static JSValue js_array_iterator_next(JSContext *ctx, JSValueConst this_val,
         }
         len = p->u.array.count;
     } else {
-        if (js_get_length32(ctx, &len, it->obj)) {
-fail1:
-            *pdone = false;
-            return JS_EXCEPTION;
-        }
+        if (js_get_length32(ctx, &len, array))
+            goto fail1;
     }
-    idx = it->idx;
     if (idx >= len) {
         JS_FreeValue(ctx, it->obj);
         it->obj = JS_UNDEFINED;
+        JS_FreeValue(ctx, array);
 done:
         *pdone = true;
         return JS_UNDEFINED;
@@ -49368,9 +49369,11 @@ done:
     it->idx = idx + 1;
     *pdone = false;
     if (it->kind == JS_ITERATOR_KIND_KEY) {
+        JS_FreeValue(ctx, array);
         return js_uint32(idx);
     } else {
-        val = JS_GetPropertyUint32(ctx, it->obj, idx);
+        val = JS_GetPropertyUint32(ctx, array, idx);
+        JS_FreeValue(ctx, array);
         if (JS_IsException(val)) {
             return JS_EXCEPTION;
         }
@@ -49388,6 +49391,10 @@ done:
             return obj;
         }
     }
+fail1:
+    JS_FreeValue(ctx, array);
+    *pdone = false;
+    return JS_EXCEPTION;
 }
 
 typedef struct JSIteratorWrapData {
