@@ -254,6 +254,12 @@ JXWebView runner. Some profiles also use Jaxcore Browse test fixtures. The
 
 JXScript builds on [QuickJS-NG](https://github.com/quickjs-ng/quickjs), itself a fork of [QuickJS](https://bellard.org/quickjs/) by Fabrice Bellard and Charlie Gordon. QuickJS is a small, embeddable engine targeting modern [ECMAScript](https://tc39.es/ecma262/). The Jaxcore tree also incorporates Espressif's ESP32-S31 port; its provenance is recorded in [NOTES.md](NOTES.md).
 
-Thanks to QuickJS-NG maintainers [Ben Noordhuis](https://github.com/bnoordhuis), [Saúl Ibarra Corretgé](https://github.com/saghul), and the [upstream contributors](https://github.com/quickjs-ng/quickjs/graphs/contributors). The [QuickJS-NG documentation](https://quickjs-ng.github.io/quickjs/) covers the upstream engine. See [LICENSE](LICENSE) for this repository's license terms.
+Thanks to QuickJS-NG maintainers [Ben Noordhuis](https://github.com/bnoordhuis), [Saúl Ibarra Corretgé](https://github.com/saghul), and the [upstream contributors](https://github.com/quickjs-ng/quickjs/graphs/contributors). The [QuickJS-NG documentation](https://quickjs-ng.github.io/quickjs/) covers the upstream engine.
+
+## License
+
+JXScript is released under the MIT License. [Full license and copyright notices](LICENSE)
+
+Bundled Unicode data and Espressif port files carry their own license notices. [Unicode data license](LICENSE.unicode) · [Espressif port license](esp-idf/espressif__quickjs-ng/LICENSE)
 
 Copyright © 2026 Jaxcore Technologies Inc.
