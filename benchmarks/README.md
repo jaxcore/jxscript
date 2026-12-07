@@ -1,0 +1,42 @@
+# JXScript JIT benchmark
+
+From the repository root on Apple silicon, run the paired Release builds and save a baseline.
+
+```sh
+python3 benchmarks/jit.py --save build/jit-baseline
+```
+
+Run the same command after a JIT change, choosing a new output directory and supplying the original baseline. The report shows same-revision JIT on/off throughput and JIT-on throughput relative to the saved run. A ratio above 1 means higher throughput. Use the same machine, compiler, power settings, and workload revision for historical comparisons.
+
+```sh
+python3 benchmarks/jit.py --baseline build/jit-baseline --save build/jit-candidate
+```
+
+| Workload | One operation | Result checked |
+| --- | --- | ---: |
+| `constant-call` | Call a JavaScript function returning a signed-byte constant | 42 |
+| `sum-64` | Call a function that sums integers 0 through 63 | 2,016 |
+| `property-read` | Read two properties of a captured object and add them | 42 |
+
+Each executable times the first batch of one call, warms up with a full batch, then times five full batches with a monotonic clock. Every batch verifies its checksum outside the timed interval. Desktop runs use four fresh processes per mode, reversing the order of the binaries on alternate rounds. Throughput is the median of the 20 warmed samples. First-call time includes entry through the JavaScript batch wrapper and any compilation triggered by that call. At microsecond resolution this value can be zero.
+
+`native/batch` counts successful native entries during a timed batch. The constant-return implementation should enter native code once per operation in `constant-call`. The other workloads provide interpreter controls until the JIT covers them. Timing differences with zero native entries can reflect code layout or run-to-run variation. These are in-process operations per second. HTTP throughput would require a server workload.
+
+## ESP32-S31
+
+Use the [S31 build environment](../s31/README.md#build-on-this-mac). From `s31/`, build both images with the same locale profile and LP RAM reservation.
+
+```sh
+cmake --preset s31-benchmark-off
+cmake --build --preset s31-benchmark-off --parallel
+cmake --preset s31-benchmark-on
+cmake --build --preset s31-benchmark-on --parallel
+```
+
+Run each image on the same board and save its serial output. Each boot prints five `JXBENCH` samples for each workload. Use the same number of complete boots for each mode. From the repository root, summarize the two captures with:
+
+```sh
+python3 benchmarks/jit.py --logs off.log on.log
+```
+
+S31 uses smaller batches than desktop. Compare the on/off ratio within each target.

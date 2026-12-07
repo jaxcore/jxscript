@@ -40,6 +40,22 @@
         "JXSCRIPT_ENABLE_JIT": "ON",
         "SDKCONFIG_DEFAULTS": "sdkconfig.defaults;sdkconfig.jit.defaults"
       }
+    },
+    {
+      "name": "s31-benchmark-off",
+      "inherits": "s31-jit",
+      "cacheVariables": {
+        "JXSCRIPT_ENABLE_JIT": "OFF",
+        "JXSCRIPT_BENCHMARK": "ON"
+      }
+    },
+    {
+      "name": "s31-benchmark-on",
+      "inherits": "s31-jit",
+      "cacheVariables": {
+        "JXSCRIPT_ENABLE_JIT": "ON",
+        "JXSCRIPT_BENCHMARK": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -56,6 +72,14 @@
     {
       "name": "s31-jit",
       "configurePreset": "s31-jit"
+    },
+    {
+      "name": "s31-benchmark-off",
+      "configurePreset": "s31-benchmark-off"
+    },
+    {
+      "name": "s31-benchmark-on",
+      "configurePreset": "s31-benchmark-on"
     }
   ]
 }

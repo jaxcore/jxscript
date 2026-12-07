@@ -549,6 +549,11 @@ endif()
 # Interrupt test
 #
 
+if(APPLE AND NOT CMAKE_CROSSCOMPILING)
+    add_executable(jit-benchmark EXCLUDE_FROM_ALL benchmarks/jit.c)
+    target_link_libraries(jit-benchmark PRIVATE qjs)
+endif()
+
 add_executable(api-test
     api-test.c
 )

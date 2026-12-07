@@ -1,1 +1,5 @@
-idf_component_register(SRCS "main.c" PRIV_REQUIRES log espressif__quickjs-ng)
+if(JXSCRIPT_BENCHMARK)
+    idf_component_register(SRCS "../../benchmarks/jit.c" PRIV_REQUIRES esp_timer espressif__quickjs-ng)
+else()
+    idf_component_register(SRCS "main.c" PRIV_REQUIRES log espressif__quickjs-ng esp_timer)
+endif()
