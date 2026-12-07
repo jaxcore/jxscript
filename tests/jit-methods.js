@@ -5,6 +5,7 @@ function capture(o) { return () => o.total(); }
 const p = { x: 17, y: 25, total() { return this.x + this.y; } };
 const run = capture(p);
 assert(call(p), 42);
+assert(Function("o", "return o.total();")(p), 42);
 assert(run(), 42);
 p.x = p.y = 2147483647;
 assert(run(), 4294967294);

@@ -18898,8 +18898,10 @@ static bool js_jit_match_fields(JSFunctionBytecode *b)
     }
 #ifdef __APPLE__
     /* return receiver.method() */
-    if (b->byte_code_len == prefix + 8 && bc[prefix] == OP_get_field2 &&
-        bc[prefix + 5] == OP_tail_call_method && get_u16(bc + prefix + 6) == 0) {
+    bool tail = b->byte_code_len == prefix + 8 && bc[prefix + 5] == OP_tail_call_method;
+    bool returned = b->byte_code_len == prefix + 9 && bc[prefix + 5] == OP_call_method &&
+                    bc[prefix + 8] == OP_return;
+    if ((tail || returned) && bc[prefix] == OP_get_field2 && get_u16(bc + prefix + 6) == 0) {
         b->jit_fields.receiver_ref = ref;
         b->jit_fields.atom[0] = get_u32(bc + prefix + 1);
         b->jit_code.kind = JX_JIT_METHOD;
