@@ -1,9 +1,9 @@
 # Jaxcore JS
 
-Mac JXQuickDraw and the S31 Browse firmware use the same engine source
+Mac JXWebView and the S31 Browse firmware use the same engine source
 from the root of this checkout. The ESP-IDF adapter is in
 `esp-idf/espressif__quickjs-ng`. Keep this repository alongside
-`jxquickdraw`, `jaxcore-control-os` and `jaxcore-libraries`.
+`jxwebview`, `jaxcore-control-os` and `jaxcore-libraries`.
 
 Optional upstream React, Vue and Preact test checkouts live in `compatibility/react`,
 `compatibility/vue` and `compatibility/preact`. See [compatibility/README.md](compatibility/README.md)
@@ -31,9 +31,9 @@ be tested independently.
 
 `JS_EVAL_FLAG_STRIP_SOURCE` is a Jaxcore opt-in evaluation flag for built-in host libraries. It prevents allocating retained function/class source-text copies during parsing, including nested functions. Executable bytecode, lexical environments, names, and line/column information remain available. It does not remove the parser, precompile the library, or change the default behavior of `JS_Eval`.
 
-Use `jaxcore-libraries/runtime/native/bootstrap-eval.h` for built-in QuickDOM/Draw library evaluations. Ordinary application scripts, modules, and dynamic `eval` remain source-retaining. Functions compiled with this flag return a native-style placeholder from `Function.prototype.toString()`; consumers must not depend on recovering their implementation text. Define `JAXCORE_BOOTSTRAP_KEEP_SOURCE` when inspecting host-library source is required. JXQuickDraw exposes this as a CMake option; older upstream engines without the new flag fall back to retaining source.
+Use `jaxcore-libraries/runtime/native/bootstrap-eval.h` for built-in QuickDOM/Draw library evaluations. Ordinary application scripts, modules, and dynamic `eval` remain source-retaining. Functions compiled with this flag return a native-style placeholder from `Function.prototype.toString()`; consumers must not depend on recovering their implementation text. Define `JAXCORE_BOOTSTRAP_KEEP_SOURCE` when inspecting host-library source is required. JXWebView exposes this as a CMake option; older upstream engines without the new flag fall back to retaining source.
 
-The regression in `jxquickdraw/tests/bootstrap-source.cpp` covers nested closures, expression arrows, class constructors and inheritance, generators, async functions, direct eval, dynamic source preservation, application source preservation, stack locations, and bytecode serialization. See [bootstrap memory measurements](../jxquickdraw/reports/BOOTSTRAP-MEMORY.md) for the desktop impact and embedded limitations.
+The regression in `jxwebview/tests/bootstrap-source.cpp` covers nested closures, expression arrows, class constructors and inheritance, generators, async functions, direct eval, dynamic source preservation, application source preservation, stack locations, and bytecode serialization. See [bootstrap memory measurements](../jxwebview/reports/BOOTSTRAP-MEMORY.md) for the desktop impact and embedded limitations.
 
 ### Global Buffer
 

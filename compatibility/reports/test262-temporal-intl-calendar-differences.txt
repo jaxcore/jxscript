@@ -1,0 +1,120 @@
+Intl Temporal Test262 — non-ISO month-end and leap-year differences
+Test262 revision a6f387de323eb9ae56448bdb71c5d315df631ce4
+Release arm64 macOS with named time zones, Hebrew, and Browse locale packs.
+
+Core Temporal: 4,577 files passed, 0 failed, 0 skipped (9,154 executions).
+Intl Temporal before: 1,197 files passed, 805 failed, 2 skipped.
+Intl Temporal after: 1,263 files passed, 739 failed, 2 skipped.
+All 66 month-end and leap-year failures for supported calendars now pass.
+No previously passing files failed.
+
+Core rerun:
+  build/temporal/run-test262 -t 1 -c test262.conf -c test262-temporal.conf -a \
+    -d test262/test/built-ins/Temporal
+Intl rerun (set JAXCORE_TEST_LOCALE_DIR to the Browse locale pack directory):
+  build/temporal/run-test262 -t 1 -c test262-intl.conf -c test262-temporal.conf \
+    -d test262/test/intl402/Temporal
+
+Remaining Intl diagnostics
+  675 files report an unsupported calendar.
+  64 report other errors. Mixed-calendar files stop at their first failure.
+     25 prototype/toLocaleString
+     21 from
+      3 prototype/round
+      3 prototype/withCalendar
+      3 prototype/since
+      3 prototype/until
+      2 (namespace)
+      1 prototype/toZonedDateTime
+      1 prototype/with
+      1 prototype/equals
+      1 prototype/withPlainTime
+
+Still skipped
+
+Duration/prototype/toLocaleString/returns-same-results-as-DurationFormat.js
+Duration/prototype/toLocaleString/taint-duration-prototype.js
+
+Remaining since()/until() failures after calendar selection
+
+ZonedDateTime/prototype/since/dst-balancing-result.js
+  Test262Error: 24 hours does not balance to 1 day in 25-hour day: hours result: Expected SameValue(«-23», «-24») to be true
+ZonedDateTime/prototype/since/dst-rounding-result.js
+  Test262Error: 1-month rounding window is shortened by DST: hours result: Expected SameValue(«-12», «-11») to be true
+ZonedDateTime/prototype/since/same-date-reverse-wallclock.js
+  Test262Error: same-day, positive epoch-nanoseconds delta, negative wall-clock delta: minutes result: Expected SameValue(«-1», «59») to be true
+ZonedDateTime/prototype/until/dst-balancing-result.js
+  Test262Error: 24 hours does not balance to 1 day in 25-hour day: hours result: Expected SameValue(«23», «24») to be true
+ZonedDateTime/prototype/until/dst-rounding-result.js
+  Test262Error: Difference when date portion ends inside day skipped by Samoa's 24hr 2011 transition: days result: Expected SameValue(«2», «1») to be true
+ZonedDateTime/prototype/until/same-date-reverse-wallclock.js
+  Test262Error: same-day, negative epoch-nanoseconds delta, positive wall-clock delta: minutes result: Expected SameValue(«1», «-59») to be true
+
+Newly passing files
+
+PlainDate/prototype/since/intercalary-month-coptic.js
+PlainDate/prototype/since/intercalary-month-ethioaa.js
+PlainDate/prototype/since/intercalary-month-ethiopic.js
+PlainDate/prototype/since/wrapping-at-end-of-month-buddhist.js
+PlainDate/prototype/since/wrapping-at-end-of-month-coptic.js
+PlainDate/prototype/since/wrapping-at-end-of-month-ethioaa.js
+PlainDate/prototype/since/wrapping-at-end-of-month-ethiopic.js
+PlainDate/prototype/since/wrapping-at-end-of-month-gregory.js
+PlainDate/prototype/since/wrapping-at-end-of-month-islamic-civil.js
+PlainDate/prototype/since/wrapping-at-end-of-month-islamic-tbla.js
+PlainDate/prototype/since/wrapping-at-end-of-month-roc.js
+PlainDate/prototype/until/intercalary-month-coptic.js
+PlainDate/prototype/until/intercalary-month-ethioaa.js
+PlainDate/prototype/until/intercalary-month-ethiopic.js
+PlainDate/prototype/until/wrapping-at-end-of-month-buddhist.js
+PlainDate/prototype/until/wrapping-at-end-of-month-coptic.js
+PlainDate/prototype/until/wrapping-at-end-of-month-ethioaa.js
+PlainDate/prototype/until/wrapping-at-end-of-month-ethiopic.js
+PlainDate/prototype/until/wrapping-at-end-of-month-gregory.js
+PlainDate/prototype/until/wrapping-at-end-of-month-islamic-civil.js
+PlainDate/prototype/until/wrapping-at-end-of-month-islamic-tbla.js
+PlainDate/prototype/until/wrapping-at-end-of-month-roc.js
+PlainDateTime/prototype/since/intercalary-month-coptic.js
+PlainDateTime/prototype/since/intercalary-month-ethioaa.js
+PlainDateTime/prototype/since/intercalary-month-ethiopic.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-buddhist.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-coptic.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-ethioaa.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-ethiopic.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-gregory.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-islamic-civil.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-islamic-tbla.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-roc.js
+PlainDateTime/prototype/until/intercalary-month-coptic.js
+PlainDateTime/prototype/until/intercalary-month-ethioaa.js
+PlainDateTime/prototype/until/intercalary-month-ethiopic.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-buddhist.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-coptic.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-ethioaa.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-ethiopic.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-gregory.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-islamic-civil.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-islamic-tbla.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-roc.js
+ZonedDateTime/prototype/since/intercalary-month-coptic.js
+ZonedDateTime/prototype/since/intercalary-month-ethioaa.js
+ZonedDateTime/prototype/since/intercalary-month-ethiopic.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-buddhist.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-coptic.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-ethioaa.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-ethiopic.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-gregory.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-islamic-civil.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-islamic-tbla.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-roc.js
+ZonedDateTime/prototype/until/intercalary-month-coptic.js
+ZonedDateTime/prototype/until/intercalary-month-ethioaa.js
+ZonedDateTime/prototype/until/intercalary-month-ethiopic.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-buddhist.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-coptic.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-ethioaa.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-ethiopic.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-gregory.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-islamic-civil.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-islamic-tbla.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-roc.js

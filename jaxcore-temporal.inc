@@ -1,18 +1,5 @@
 /* Phase one: precise instants, independent of calendar and zone providers. */
 #define INSTANT_LIMIT_SECONDS INT64_C(8640000000000)
-#define INSTANT_NS_PER_SECOND 1000000000
-
-typedef struct {
-    int64_t seconds;
-    int32_t nanos; /* always in [0, 1 second) */
-} JSTemporalInstant;
-
-static JSTemporalInstant instant_normalize(int64_t seconds, int64_t nanos)
-{
-    int64_t carry = floor_div_int64(nanos, INSTANT_NS_PER_SECOND);
-    return (JSTemporalInstant){ seconds + carry, nanos - carry * INSTANT_NS_PER_SECOND };
-}
-
 static bool instant_in_range(JSTemporalInstant instant)
 {
     return instant.seconds >= -INSTANT_LIMIT_SECONDS &&
@@ -103,15 +90,6 @@ static const char *instant_digits(const char *p, int n, int *v)
     }
     *v = value;
     return p;
-}
-
-static bool instant_sign(const char **p, int *sign)
-{
-    if (**p == '+' || **p == '-') {
-        *sign = *(*p)++ == '-' ? -1 : 1;
-        return true;
-    }
-    return false;
 }
 
 static const char *instant_clock(const char *p, bool offset, int64_t *ns)
@@ -299,6 +277,24 @@ static JSValue js_instant_from(JSContext *ctx, JSValueConst self,
     return instant_new(ctx, JS_UNDEFINED, instant);
 }
 
+static JSValue instant_from_milliseconds(JSContext *ctx, double ms)
+{
+    if (!isfinite(ms) || fabs(ms) > 8640000000000000.0 || trunc(ms) != ms)
+        return JS_ThrowRangeError(ctx, "invalid epoch milliseconds");
+    int64_t millis = ms;
+    return instant_new(ctx, JS_UNDEFINED, instant_normalize(millis / 1000,
+                                                          millis % 1000 * 1000000));
+}
+
+static JSValue js_date_toTemporalInstant(JSContext *ctx, JSValueConst self,
+                                         int argc, JSValueConst *argv)
+{
+    double ms;
+    if (JS_ThisTimeValue(ctx, &ms, self))
+        return JS_EXCEPTION;
+    return instant_from_milliseconds(ctx, ms);
+}
+
 static JSValue js_instant_from_epoch(JSContext *ctx, JSValueConst self,
                                      int argc, JSValueConst *argv, int ns)
 {
@@ -307,11 +303,7 @@ static JSValue js_instant_from_epoch(JSContext *ctx, JSValueConst self,
     double ms;
     if (JS_ToFloat64(ctx, &ms, argv[0]))
         return JS_EXCEPTION;
-    if (!isfinite(ms) || fabs(ms) > 8640000000000000.0 || trunc(ms) != ms)
-        return JS_ThrowRangeError(ctx, "invalid epoch milliseconds");
-    int64_t millis = ms;
-    return instant_new(ctx, JS_UNDEFINED, instant_normalize(millis / 1000,
-                                                          millis % 1000 * 1000000));
+    return instant_from_milliseconds(ctx, ms);
 }
 
 static JSValue instant_epoch_value(JSContext *ctx, const JSTemporalInstant *p, int ns)
@@ -669,7 +661,9 @@ static JSValue js_temporal_intl(JSContext *ctx, JSValueConst self, int argc, JSV
             return JS_EXCEPTION;
         if (cal < CAL_ISLAMIC_CIVIL || cal > CAL_ETHIOAA || month < 0 || month >= calendar_month_count(cal, 0))
             return JS_ThrowRangeError(ctx, "invalid localized calendar month");
-        int family = calendar_islamic(cal) ? 0 : cal == CAL_COPTIC ? 1 : 2;
+        const char *const *labels = islamic_month_labels[JS_ToBool(ctx, argv[2])][width == 3 ? 1 : width == 5 ? 2 : 0];
+        if (calendar_islamic(cal)) return JS_NewString(ctx, labels[month]);
+        int family = cal == CAL_COPTIC ? 0 : 1;
         return JS_NewString(ctx, calendar_month_labels[family][JS_ToBool(ctx, argv[2])]
                              [width == 3 ? 1 : width == 5 ? 2 : 0][month]);
     }
@@ -685,12 +679,14 @@ static JSValue js_temporal_intl(JSContext *ctx, JSValueConst self, int argc, JSV
         ISOPlain p = iso_from_day(day, 0);
         p.calendar = cal;
         CalendarFields fields = calendar_project(p);
+        bool lunisolar = calendar_lunisolar(cal);
         JSValue values[] = {js_int32(fields.year), js_int32(fields.month),
                             js_int32(fields.day), fields.era ? js_int32(fields.era_year) : JS_UNDEFINED,
-                            fields.era ? JS_NewString(ctx, fields.era) : JS_UNDEFINED};
+                            fields.era ? JS_NewString(ctx, fields.era) : JS_UNDEFINED,
+                            lunisolar ? js_int32(calendar_month_code(cal, fields.year, fields.month)) : JS_UNDEFINED};
         if (JS_IsException(values[4]))
             return JS_EXCEPTION;
-        return JS_NewArrayFrom(ctx, countof(values), values);
+        return JS_NewArrayFrom(ctx, lunisolar ? countof(values) : countof(values) - 1, values);
     }
     int type;
     double ms;

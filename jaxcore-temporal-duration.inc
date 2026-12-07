@@ -1,26 +1,3 @@
-/* Fixed-length duration arithmetic uses the same exact seconds/nanos pair as
-   Instant. Calendar fields are retained for later calendar-relative operations. */
-enum { DUR_YEAR, DUR_MONTH, DUR_WEEK, DUR_DAY, DUR_HOUR, DUR_MINUTE, DUR_SECOND,
-       DUR_MILLI, DUR_MICRO, DUR_NANO, DUR_FIELDS };
-typedef struct { double field[DUR_FIELDS]; } JSTemporalDuration;
-
-static const char *const duration_names[] = {
-    "years", "months", "weeks", "days", "hours", "minutes", "seconds",
-    "milliseconds", "microseconds", "nanoseconds"
-};
-static const int64_t duration_unit_ns[] = {
-    0, 0, 0, INT64_C(86400000000000), INT64_C(3600000000000), INT64_C(60000000000),
-    1000000000, 1000000, 1000, 1
-};
-
-static int duration_sign(const JSTemporalDuration *d)
-{
-    for (int i = 0; i < DUR_FIELDS; i++)
-        if (d->field[i])
-            return d->field[i] < 0 ? -1 : 1;
-    return 0;
-}
-
 static int duration_largest(const JSTemporalDuration *d)
 {
     for (int i = 0; i < DUR_NANO; i++)
@@ -32,47 +9,6 @@ static int duration_largest(const JSTemporalDuration *d)
 static JSTemporalInstant temporal_negate(JSTemporalInstant a)
 {
     return instant_normalize(-a.seconds, -a.nanos);
-}
-
-/* Split represented integer Numbers using radix 2^32, avoiding a rounded
-   floating-point division at the seconds boundary for large subsecond fields. */
-static JSTemporalInstant duration_fixed(const JSTemporalDuration *d)
-{
-    const double radix = 0x1p32;
-    int64_t sec = 0, ns = 0;
-    for (int i = DUR_DAY; i < DUR_FIELDS; i++) {
-        double v = fabs(d->field[i]);
-        if (!v)
-            continue;
-        if (i <= DUR_SECOND) {
-            sec += (int64_t)v * (duration_unit_ns[i] / INSTANT_NS_PER_SECOND);
-        } else {
-            uint64_t divisor = INSTANT_NS_PER_SECOND / duration_unit_ns[i];
-            uint64_t high = (uint64_t)(v / radix);
-            uint64_t low = ((high % divisor) << 32) + (uint64_t)(v - (double)high * radix);
-            sec += ((high / divisor) << 32) + low / divisor;
-            ns += (low % divisor) * duration_unit_ns[i];
-        }
-    }
-    int sign = duration_sign(d);
-    return instant_normalize(sec * sign, ns * sign);
-}
-
-static bool duration_valid(const JSTemporalDuration *d)
-{
-    int sign = duration_sign(d);
-    for (int i = 0; i < DUR_FIELDS; i++) {
-        double n = d->field[i];
-        if (!isfinite(n) || trunc(n) != n || (n && (n < 0 ? -1 : 1) != sign))
-            return false;
-        if (i < DUR_DAY ? fabs(n) >= 0x1p32 :
-            fabs(n) >= 0x1p53 * (INSTANT_NS_PER_SECOND / (double)duration_unit_ns[i]))
-            return false;
-    }
-    JSTemporalInstant value = duration_fixed(d);
-    return value.seconds < INT64_C(9007199254740992) &&
-           (value.seconds > -INT64_C(9007199254740992) ||
-            (value.seconds == -INT64_C(9007199254740992) && value.nanos));
 }
 
 static void js_duration_finalizer(JSRuntime *rt, JSValueConst obj)
@@ -97,19 +33,6 @@ static JSValue duration_new(JSContext *ctx, JSValueConst target, const JSTempora
     return obj;
 }
 
-static int duration_number(JSContext *ctx, JSValueConst arg, double *n)
-{
-    if (JS_ToFloat64(ctx, n, arg))
-        return -1;
-    if (isnan(*n) || !*n)
-        *n = 0;
-    if (!isfinite(*n) || trunc(*n) != *n) {
-        JS_ThrowRangeError(ctx, "expected integral duration field");
-        return -1;
-    }
-    return 0;
-}
-
 static JSValue js_duration_constructor(JSContext *ctx, JSValueConst target,
                                         int argc, JSValueConst *argv)
 {
@@ -120,120 +43,17 @@ static JSValue js_duration_constructor(JSContext *ctx, JSValueConst target,
     return duration_new(ctx, target, &d);
 }
 
-static bool duration_parse(const char *p, JSTemporalDuration *d)
+#if JX_INTL_LEVEL
+static JSValue js_duration_locale_string(JSContext *ctx, JSValueConst self,
+                                         int argc, JSValueConst *argv)
 {
-    int sign = 1, previous = -1;
-    bool time = false;
-    instant_sign(&p, &sign);
-    if ((*p | 32) != 'p')
-        return false;
-    p++;
-    while (*p) {
-        if ((*p | 32) == 't' && !time) {
-            time = true;
-            if (!*++p)
-                return false;
-        }
-        double whole = 0;
-        if (*p < '0' || *p > '9')
-            return false;
-        do {
-            whole = whole * 10 + (*p++ - '0');
-        } while (*p >= '0' && *p <= '9');
-        int fraction = 0, digits = 0;
-        bool fractional = *p == '.' || *p == ',';
-        if (fractional) {
-            for (++p; *p >= '0' && *p <= '9' && digits < 9; p++, digits++)
-                fraction = fraction * 10 + *p - '0';
-            if (!digits || !time)
-                return false;
-        }
-        if (!*p)
-            return false;
-        static const char date_units[] = "ymwd";
-        static const char time_units[] = "hms";
-        const char *unit_codes = time ? time_units : date_units;
-        const char *letter = strchr(unit_codes, *p++ | 32);
-        if (!letter)
-            return false;
-        int unit = letter - unit_codes + (time ? DUR_HOUR : DUR_YEAR);
-        if (unit <= previous || (fractional && *p))
-            return false;
-        previous = unit;
-        d->field[unit] = whole;
-        if (fractional) {
-            while (digits++ < 9)
-                fraction *= 10;
-            int64_t rest = (int64_t)fraction * (duration_unit_ns[unit] / INSTANT_NS_PER_SECOND);
-            for (int i = unit + 1; i < DUR_FIELDS; i++) {
-                d->field[i] = rest / duration_unit_ns[i];
-                rest %= duration_unit_ns[i];
-            }
-        }
-    }
-    for (int i = 0; i < DUR_FIELDS; i++)
-        if (d->field[i])
-            d->field[i] *= sign;
-    return previous >= 0;
+    if (!JS_GetOpaque2(ctx, self, JS_CLASS_TEMPORAL_DURATION))
+        return JS_EXCEPTION;
+    JSValueConst args[] = {self, argc > 0 ? argv[0] : JS_UNDEFINED,
+                          argc > 1 ? argv[1] : JS_UNDEFINED, js_int32(5)};
+    return js_call_number_formatter(ctx, countof(args), args);
 }
-
-static int duration_fields(JSContext *ctx, JSValueConst arg, JSTemporalDuration *d)
-{
-    static const int order[] = { DUR_DAY, DUR_HOUR, DUR_MICRO, DUR_MILLI, DUR_MINUTE,
-                                 DUR_MONTH, DUR_NANO, DUR_SECOND, DUR_WEEK, DUR_YEAR };
-    bool any = false;
-    for (int j = 0; j < DUR_FIELDS; j++) {
-        int i = order[j];
-        JSValue field = JS_GetPropertyStr(ctx, arg, duration_names[i]);
-        if (JS_IsException(field))
-            return -1;
-        if (!JS_IsUndefined(field)) {
-            any = true;
-            int ret = duration_number(ctx, field, &d->field[i]);
-            JS_FreeValue(ctx, field);
-            if (ret)
-                return -1;
-        }
-    }
-    if (!any) {
-        JS_ThrowTypeError(ctx, "duration object has no fields");
-        return -1;
-    }
-    return 0;
-}
-
-static int duration_read(JSContext *ctx, JSValueConst arg, JSTemporalDuration *d)
-{
-    *d = (JSTemporalDuration){0};
-    const JSTemporalDuration *original = JS_GetOpaque(arg, JS_CLASS_TEMPORAL_DURATION);
-    if (original) {
-        *d = *original;
-        return 0;
-    }
-    if (JS_IsObject(arg)) {
-        if (duration_fields(ctx, arg, d))
-            return -1;
-    } else if (JS_IsString(arg)) {
-        size_t len;
-        const char *str = JS_ToCStringLen(ctx, &len, arg);
-        if (!str)
-            return -1;
-        bool valid = strlen(str) == len && duration_parse(str, d);
-        JS_FreeCString(ctx, str);
-        if (!valid) {
-            JS_ThrowRangeError(ctx, "invalid ISO duration");
-            return -1;
-        }
-    } else {
-        JS_ThrowTypeError(ctx, "expected a duration object or string");
-        return -1;
-    }
-    if (!duration_valid(d)) {
-        JS_ThrowRangeError(ctx, "invalid duration");
-        return -1;
-    }
-    return 0;
-}
+#endif
 
 static JSValue js_duration_from(JSContext *ctx, JSValueConst self,
                                 int argc, JSValueConst *argv)
@@ -546,6 +366,8 @@ typedef struct {
 static int iso_relative_read(JSContext *ctx, JSValueConst options, TemporalRelative *ref);
 static int iso_relative_span(JSContext *ctx, const TemporalRelative *ref, const JSTemporalDuration *d,
                              ISOPlain *end, JSTemporalInstant *span);
+static int iso_compare_span(JSContext *ctx, const ISOPlain *ref, const JSTemporalDuration *d,
+                            JSTemporalInstant *span);
 static JSValue iso_relative_total(JSContext *ctx, const ISOPlain *ref, const ISOPlain *end, int unit);
 static JSValue iso_difference(JSContext *ctx, const ISOPlain *a, const ISOPlain *b,
                               int largest, int smallest, int increment, int mode);
@@ -565,16 +387,25 @@ static JSValue js_duration_compare(JSContext *ctx, JSValueConst self, int argc, 
     int relative = iso_relative_read(ctx, argc > 2 ? argv[2] : JS_UNDEFINED, &ref);
     if (relative < 0)
         return JS_EXCEPTION;
-    if (relative) {
+    bool equal = true;
+    for (int i = 0; i < DUR_FIELDS; i++)
+        equal &= a.field[i] == b.field[i];
+    if (equal)
+        return JS_NewInt32(ctx, 0);
+    int largest = min_int(duration_largest(&a), duration_largest(&b));
+    if (relative && ref.has_zone && largest <= DUR_DAY) {
         JSTemporalInstant x, y;
         if (iso_relative_span(ctx, &ref, &a, &end, &x) || iso_relative_span(ctx, &ref, &b, &end, &y))
             return JS_EXCEPTION;
         return js_int32(instant_compare(x, y));
     }
-    if (duration_largest(&a) < DUR_DAY || duration_largest(&b) < DUR_DAY) {
-        if (!memcmp(a.field, b.field, sizeof(a.field)))
-            return js_int32(0);
-        return JS_ThrowRangeError(ctx, "calendar units require relativeTo");
+    if (largest < DUR_DAY) {
+        if (!relative)
+            return JS_ThrowRangeError(ctx, "calendar units require relativeTo");
+        JSTemporalInstant x, y;
+        if (iso_compare_span(ctx, &ref.local, &a, &x) || iso_compare_span(ctx, &ref.local, &b, &y))
+            return JS_EXCEPTION;
+        return js_int32(instant_compare(x, y));
     }
     return js_int32(instant_compare(duration_fixed(&a), duration_fixed(&b)));
 }
@@ -595,6 +426,42 @@ static JSValue js_duration_arithmetic(JSContext *ctx, JSValueConst self, int arg
     if (subtract)
         y = temporal_negate(y);
     return temporal_duration_result(ctx, instant_normalize(x.seconds + y.seconds, x.nanos + y.nanos), largest);
+}
+
+/* Divide the fractional part before converting the complete decimal to a
+   Number. Calendar unit spans fit in int64 nanoseconds, and 40 decimal
+   places are sufficient to distinguish these ratios from binary midpoints. */
+static JSValue duration_decimal_total(JSContext *ctx, char *text, char *out,
+                                      uint64_t remainder, uint64_t divisor)
+{
+    if (remainder) {
+        *out++ = '.';
+        for (int i = 0; i < 40 && remainder; i++) {
+            remainder *= 10;
+            *out++ = '0' + remainder / divisor;
+            remainder %= divisor;
+        }
+    }
+    *out = '\0';
+    const char *parsed;
+    return js_atof(ctx, text, &parsed, 10, 0);
+}
+
+static JSValue duration_calendar_total(JSContext *ctx, int64_t whole,
+                                       JSTemporalInstant part, JSTemporalInstant span)
+{
+    bool negative = span.seconds < 0;
+    if (negative) {
+        part = temporal_negate(part);
+        span = temporal_negate(span);
+    }
+    uint64_t numerator = (uint64_t)part.seconds * INSTANT_NS_PER_SECOND + part.nanos;
+    uint64_t denominator = (uint64_t)span.seconds * INSTANT_NS_PER_SECOND + span.nanos;
+    /* A non-ISO difference can end exactly at the constrained far anchor. */
+    int64_t integral = (negative ? -whole : whole) + (int64_t)(numerator / denominator);
+    char text[80];
+    char *out = text + sprintf(text, "%s%" PRId64, negative ? "-" : "", integral);
+    return duration_decimal_total(ctx, text, out, numerator % denominator, denominator);
 }
 
 static JSValue js_duration_total(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)
@@ -650,20 +517,7 @@ static JSValue js_duration_total(JSContext *ctx, JSValueConst self, int argc, JS
         out += sprintf(out, "%" PRId64 "%0*d", value.seconds, width, (int)(value.nanos / divisor));
         rem = value.nanos % divisor;
     }
-    /* Decimal long division preserves the exact integer fields until the
-       final conversion to the nearest Number. The bounded divisors and
-       minimum nonzero result (1 ns in days) make 40 places sufficient. */
-    if (rem) {
-        *out++ = '.';
-        for (int i = 0; i < 40 && rem; i++) {
-            rem *= 10;
-            *out++ = '0' + rem / divisor;
-            rem %= divisor;
-        }
-    }
-    *out = '\0';
-    const char *parsed;
-    return js_atof(ctx, text, &parsed, 10, 0);
+    return duration_decimal_total(ctx, text, out, rem, divisor);
 }
 
 static JSValue js_duration_round(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)
@@ -868,7 +722,11 @@ static const JSCFunctionListEntry duration_proto[] = {
     JS_CFUNC_DEF("total", 1, js_duration_total),
     JS_CFUNC_MAGIC_DEF("toString", 0, js_duration_string, 0),
     JS_CFUNC_MAGIC_DEF("toJSON", 0, js_duration_string, 1),
+#if JX_INTL_LEVEL
+    JS_CFUNC_DEF("toLocaleString", 0, js_duration_locale_string),
+#else
     JS_CFUNC_MAGIC_DEF("toLocaleString", 0, js_duration_string, 1),
+#endif
     JS_CFUNC_DEF("valueOf", 0, js_instant_value_of),
     JS_PROP_STRING_DEF("[Symbol.toStringTag]", "Temporal.Duration", JS_PROP_CONFIGURABLE),
 };

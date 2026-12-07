@@ -85,25 +85,3 @@ static CalendarFields hebrew_project(int64_t day)
     }
     return (CalendarFields){year, month, ordinal + 1, year, "am"};
 }
-
-/* Find the latest occurrence at or before the ISO reference year end. */
-static bool hebrew_monthday_reference(int code, int *day, bool reject, int64_t *result)
-{
-    const int64_t reference = 1095; /* 1972-12-31 */
-    int start = hebrew_project(reference).year;
-    int max_day = code <= 3 || (code & 1) || code == HEBREW_ADAR_I ? 30 : 29;
-    if (reject && *day > max_day)
-        return false;
-    *day = min_int(*day, max_day);
-    for (int year = start; year > start - 19; year--) {
-        int month = hebrew_month_from_code(year, code, true);
-        if (month && *day <= hebrew_month_days(year, month)) {
-            int64_t date = hebrew_day(year, month, *day);
-            if (date <= reference) {
-                *result = date;
-                return true;
-            }
-        }
-    }
-    return false;
-}

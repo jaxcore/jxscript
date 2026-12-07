@@ -43,6 +43,8 @@ typedef enum {
 
 int lre_case_conv(uint32_t *res, uint32_t c, int conv_type);
 int lre_canonicalize(uint32_t c, bool is_unicode);
+int unicode_get_cc(uint32_t c);
+bool lre_is_soft_dotted(uint32_t c);
 bool lre_is_cased(uint32_t c);
 bool lre_is_case_ignorable(uint32_t c);
 
@@ -60,6 +62,7 @@ typedef enum {
     CR_OP_UNION,
     CR_OP_INTER,
     CR_OP_XOR,
+    CR_OP_SUB,
 } CharRangeOpEnum;
 
 void cr_init(CharRange *cr, void *mem_opaque, void *(*realloc_func)(void *opaque, void *ptr, size_t size));

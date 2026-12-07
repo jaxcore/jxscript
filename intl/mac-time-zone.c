@@ -10,6 +10,40 @@ static pthread_once_t catalog_once = PTHREAD_ONCE_INIT;
 static CFMutableDictionaryRef catalog;
 static CFMutableSetRef primary_names;
 
+#ifdef JAXCORE_JS_TEMPORAL_NAMED_ZONES
+static CFStringRef temporal_primary_override(const char *id)
+{
+    static const struct {
+        const char *alias;
+        CFStringRef primary;
+    } mappings[] = {
+        /* Preserve territorial primaries when the system tzdb merges rules.
+           Sources: IANA backzone, CLDR timezone.xml, and ECMA-402 for Jan Mayen. */
+        {"Africa/Asmera", CFSTR("Africa/Asmara")},
+        {"Africa/Timbuktu", CFSTR("Africa/Bamako")},
+        {"America/Coral_Harbour", CFSTR("America/Atikokan")},
+        {"America/Virgin", CFSTR("America/St_Thomas")},
+        {"Antarctica/South_Pole", CFSTR("Antarctica/McMurdo")},
+        {"Atlantic/Jan_Mayen", CFSTR("Arctic/Longyearbyen")},
+        {"Iceland", CFSTR("Atlantic/Reykjavik")},
+        {"Pacific/Ponape", CFSTR("Pacific/Pohnpei")},
+        {"Pacific/Truk", CFSTR("Pacific/Chuuk")},
+        {"Pacific/Yap", CFSTR("Pacific/Chuuk")},
+        /* Keep the IANA 2025b backward links used by the desktop profile.
+           Some later system databases expose these names as separate Zones. */
+        {"CST6CDT", CFSTR("America/Chicago")},
+        {"EST5EDT", CFSTR("America/New_York")},
+        {"MST7MDT", CFSTR("America/Denver")},
+        {"PST8PDT", CFSTR("America/Los_Angeles")},
+    };
+    for (size_t i = 0; i < sizeof(mappings) / sizeof(mappings[0]); i++) {
+        if (!strcmp(id, mappings[i].alias))
+            return mappings[i].primary;
+    }
+    return NULL;
+}
+#endif
+
 static void add_name(CFStringRef name) {
     CFMutableStringRef lower = CFStringCreateMutableCopy(NULL, 0, name);
     if (lower) {
@@ -23,6 +57,10 @@ static void add_system_name(const char *id, bool primary) {
     CFStringRef name = CFStringCreateWithCString(NULL, id, kCFStringEncodingASCII);
     if (!name) return;
     add_name(name);
+#ifdef JAXCORE_JS_TEMPORAL_NAMED_ZONES
+    if (primary && temporal_primary_override(id))
+        primary = false;
+#endif
     if (primary && primary_names &&
         strcmp(id, "Etc/GMT") && strcmp(id, "Etc/UTC") && strcmp(id, "GMT"))
         CFSetAddValue(primary_names, name);
@@ -112,6 +150,41 @@ static JSValue offset_seconds(JSContext *ctx, JSValueConst self, int argc, JSVal
     return JS_NewFloat64(ctx, CFTimeZoneGetSecondsFromGMT(zone, time));
 }
 
+#ifdef JAXCORE_JS_TEMPORAL
+static JSValue localized_zone_name(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv,
+                                   int magic, void *zone) {
+    double ms;
+    if (JS_ToFloat64(ctx, &ms, argv[0])) return JS_EXCEPTION;
+    const char *id = JS_ToCString(ctx, argv[1]);
+    if (!id) return JS_EXCEPTION;
+    CFStringRef locale_id = CFStringCreateWithCString(NULL, id, kCFStringEncodingUTF8);
+    JS_FreeCString(ctx, id);
+    if (!locale_id) return JS_UNDEFINED;
+    CFLocaleRef locale = CFLocaleCreate(NULL, locale_id);
+    CFRelease(locale_id);
+    if (!locale) return JS_UNDEFINED;
+
+    bool long_name = JS_ToBool(ctx, argv[2]);
+    bool generic = JS_ToBool(ctx, argv[3]);
+    CFAbsoluteTime time = ms / 1000 - kCFAbsoluteTimeIntervalSince1970;
+    CFTimeZoneNameStyle style;
+    if (generic)
+        style = long_name ? kCFTimeZoneNameStyleGeneric : kCFTimeZoneNameStyleShortGeneric;
+    else if (CFTimeZoneIsDaylightSavingTime(zone, time))
+        style = long_name ? kCFTimeZoneNameStyleDaylightSaving : kCFTimeZoneNameStyleShortDaylightSaving;
+    else
+        style = long_name ? kCFTimeZoneNameStyleStandard : kCFTimeZoneNameStyleShortStandard;
+
+    CFStringRef name = CFTimeZoneCopyLocalizedName(zone, style, locale);
+    CFRelease(locale);
+    if (!name) return JS_UNDEFINED;
+    char text[256];
+    bool converted = CFStringGetCString(name, text, sizeof(text), kCFStringEncodingUTF8);
+    CFRelease(name);
+    return converted ? JS_NewString(ctx, text) : JS_UNDEFINED;
+}
+#endif
+
 JSValue jx_mac_time_zone(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv) {
     size_t length;
     const char *bytes = JS_ToCStringLen(ctx, &length, argv[0]);
@@ -124,13 +197,16 @@ JSValue jx_mac_time_zone(JSContext *ctx, JSValueConst self, int argc, JSValueCon
     CFStringRef name = catalog ? CFDictionaryGetValue(catalog, key) : NULL;
     CFRelease(key);
     if (!name) return JS_UNDEFINED;
+    char id[256];
+    if (!CFStringGetCString(name, id, sizeof(id), kCFStringEncodingASCII))
+        return JS_UNDEFINED;
+#ifdef JAXCORE_JS_TEMPORAL_NAMED_ZONES
+    CFStringRef primary = temporal_primary_override(id);
+    if (primary)
+        name = primary;
+#endif
     CFTimeZoneRef zone = CFTimeZoneCreateWithName(NULL, name, false);
     if (!zone) return JS_UNDEFINED;
-    char id[256];
-    if (!CFStringGetCString(name, id, sizeof(id), kCFStringEncodingASCII)) {
-        CFRelease(zone);
-        return JS_UNDEFINED;
-    }
 
     // Keep the immutable native zone with this formatter for repeated calls.
     JSValue seconds_at = JS_NewCClosure(ctx, offset_seconds, NULL, release_zone, 1, 0, (void *)zone);
@@ -146,6 +222,15 @@ JSValue jx_mac_time_zone(JSContext *ctx, JSValueConst self, int argc, JSValueCon
     if (JS_DefinePropertyValueStr(ctx, result, "secondsAt", seconds_at, 0) < 0) goto fail;
     JSValue identifier = JS_NewString(ctx, id);
     if (JS_IsException(identifier) || JS_DefinePropertyValueStr(ctx, result, "id", identifier, 0) < 0) goto fail;
+#ifdef JAXCORE_JS_TEMPORAL
+    CFRetain(zone);
+    JSValue name_at = JS_NewCClosure(ctx, localized_zone_name, NULL, release_zone, 4, 0, (void *)zone);
+    if (JS_IsException(name_at)) {
+        CFRelease(zone);
+        goto fail;
+    }
+    if (JS_DefinePropertyValueStr(ctx, result, "nameAt", name_at, 0) < 0) goto fail;
+#endif
     return result;
 fail:
     JS_FreeValue(ctx, result);
@@ -261,12 +346,17 @@ JXTemporalMacZone *jx_temporal_mac_zone(const char *id, size_t length)
     char display[256];
     if (!CFStringGetCString(name, display, sizeof(display), kCFStringEncodingASCII))
         return NULL;
-    /* Territory primaries stay distinct even if the host data shares rules. */
-    for (int i = 0; i < 8 && temporal_links && !(primary_names && CFSetContainsValue(primary_names, name)); i++) {
-        CFStringRef target = CFDictionaryGetValue(temporal_links, name);
-        if (!target)
-            break;
-        name = target;
+    CFStringRef primary = temporal_primary_override(display);
+    if (primary) {
+        name = primary;
+    } else {
+        /* Territory primaries stay distinct even if the host data shares rules. */
+        for (int i = 0; i < 8 && temporal_links && !(primary_names && CFSetContainsValue(primary_names, name)); i++) {
+            CFStringRef target = CFDictionaryGetValue(temporal_links, name);
+            if (!target)
+                break;
+            name = target;
+        }
     }
     pthread_mutex_lock(&temporal_zone_mutex);
     JXTemporalMacZone *zone;

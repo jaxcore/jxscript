@@ -19,13 +19,12 @@ Both portable runs skipped 5,165 files and excluded 4,943. All 465 focused files
 ```sh
 cmake -S . -B build/temporal -DCMAKE_BUILD_TYPE=Release -DJAXCORE_JS_TEMPORAL=ON
 cmake --build build/temporal --target run-test262 --parallel
-focus=$(mktemp)
-printf '[features]\nTemporal\n' > "$focus"
-build/temporal/run-test262 -t 1 -c test262.conf -c "$focus" -a -d test262/test/built-ins/Temporal/Instant
+build/temporal/run-test262 -t 1 -c test262.conf -c test262-temporal.conf -a \
+  -d test262/test/built-ins/Temporal
 build/temporal/run-test262 -m -c test262.conf -a
 ```
 
-The focused command reports failures while the implementation is partial. A separate smoke test confirmed exact round trips at both supported limits, at one nanosecond on either side of the epoch, and for a numeric offset that crosses midnight.
+The focused command runs the full Core Temporal directory. The milestone counts above describe the original Instant-only run. A separate smoke test confirmed exact round trips at both supported limits, at one nanosecond on either side of the epoch, and for a numeric offset that crosses midnight.
 
 ## Control OS minimal on ESP32-S31
 
@@ -168,7 +167,7 @@ The second batch adds `islamic-civil`, `islamic-tbla`, `coptic`, `ethiopic`, and
 
 ### Desktop builds
 
-Browse's JXQuickDraw renderer and jxnode enable Temporal by default when built against a checkout containing the feature. Use `-DQUICKJS_SOURCE=/absolute/path/to/jaxcore-js-optional-atomics` when configuring `jaxcore-browse/macos`, or `-DQJSNAPI_QUICKJS_DIR=/absolute/path/to/jaxcore-js-optional-atomics` when configuring jxnode. `-DJAXCORE_JS_TEMPORAL=OFF` overrides either desktop default. Browse's WKWebView uses the system WebKit engine. Control OS on S31 keeps Temporal OFF by default.
+Browse's JXWebView renderer and jxnode enable Temporal by default when built against a checkout containing the feature. Use `-DQUICKJS_SOURCE=/absolute/path/to/jaxcore-js-optional-atomics` when configuring `jaxcore-browse/macos`, or `-DQJSNAPI_QUICKJS_DIR=/absolute/path/to/jaxcore-js-optional-atomics` when configuring jxnode. `-DJAXCORE_JS_TEMPORAL=OFF` overrides either desktop default. Browse's WKWebView uses the system WebKit engine. Control OS on S31 keeps Temporal OFF by default.
 
 ### Test262 and Intl results
 
@@ -196,7 +195,7 @@ The standard Intl survey selection on milestone 5 passed 588 of 598 cases and sk
 
 The separate Test262 `intl402/Temporal` directory exercises non-ISO calendars directly. It passed 562 of 2,001 executions after the first batch and 819 of 2,001 after the second, with three additional skips in each run. Unsupported calendars and gaps in the implemented calendars both contribute to the remaining failures.
 
-Use the existing focused Test262 command for all nine directories above. Run the Intl selection with `TZ=UTC JAXCORE_TEST_LOCALE_DIR=/path/to/browse/locales build/temporal/run-test262 -t 1 -c test262-intl.conf -c "$focus"`. Append `-d test262/test/intl402/Temporal` for the separate calendar run. Run `build/temporal/qjs tests/temporal-calendars.js` against each batch to check calendar projection, month arithmetic, era rollover, and formatter dispatch.
+Use the focused Test262 command above to run all nine directories and the Temporal namespace tests. Run the Intl selection with `TZ=UTC JAXCORE_TEST_LOCALE_DIR=/path/to/browse/locales build/temporal/run-test262 -t 1 -c test262-intl.conf -c test262-temporal.conf`. Append `-d test262/test/intl402/Temporal` for the separate calendar run. Run `build/temporal/qjs tests/temporal-calendars.js` against each batch to check calendar projection, month arithmetic, era rollover, and formatter dispatch.
 
 ### Control OS minimal on ESP32-S31
 
@@ -223,3 +222,278 @@ Run `build/temporal/qjs tests/temporal-hebrew.js` to check calendar arithmetic, 
 | Static DIRAM | 61,702 B | 61,702 B | 61,702 B |
 
 With only the Hebrew switch changed, the firmware application increases by 4,448 B and its linked image increases by 4,440 B. The complete change since the preceding 909,200 B milestone 6 image is 4,848 B, including 400 B of shared changes present with Hebrew disabled. The Temporal OFF image matches the preceding 855,088 B measurement. SDK settings and 555 compiler commands match after accounting for the feature defines. Use `-D JAXCORE_JS_TEMPORAL_HEBREW=OFF` and `ON` with the S31 commands above to reproduce the Hebrew comparison. S31 verification covered cross-compilation and image size.
+
+## Core Temporal property-bag conformance
+
+The desktop Test262 profile enables both `Temporal` and `Intl.Era-monthcode`.
+The ten Gregorian round-trip and day-constraining files previously gated by
+`Intl.Era-monthcode` pass in both strict and non-strict mode.
+
+The shared field reader now separates field coercion from calendar validation.
+ZonedDateTime conversion and Duration relative references read the zoned fields
+in lexical order. The `with()` methods reject incompatible Temporal instances
+before reading their properties.
+
+On macOS arm64 with named time zones enabled, the complete
+`test/built-ins/Temporal` directory passes 4,543 of 4,577 files in both strict
+and non-strict mode, with 34 failures and zero skips. The remaining failures
+cover string parsing (11 files) and calendar-relative bounds, rounding, and
+precision (23 files). The desktop profile does not change the portable Test262
+selection or the S31 build defaults. [Full failure list](../compatibility/reports/test262-temporal-core-validation.txt)
+
+## Core Temporal string parsing
+
+A time without a `T` designator is rejected if its time and numeric offset
+also form a valid ISO month-day or year-month. Bracketed annotations do not
+resolve this ambiguity. ISO `PlainMonthDay` validates the input month and day,
+then uses the reference year 1972, so valid ISO strings can use extended years
+beyond the representable date range. Non-ISO month-days still validate the
+input date against the representable range.
+
+The desktop profile now passes 4,554 of 4,577 Core Temporal files in both
+strict and non-strict mode, with 23 failures and zero skips. The parsing batch
+cleared all 11 targeted files. The remaining failures cover calendar-relative
+range limits, rounding, and precision. [Full failure list](../compatibility/reports/test262-temporal-core-parsing.txt)
+
+## Core Temporal range limits, rounding, and precision
+
+Duration comparisons now distinguish fixed-length units from calendar units and
+check the range after balancing. Duration totals preserve the exact calendar
+fraction until the final Number conversion. PlainYearMonth arithmetic validates
+the first day of the calendar month and the boundaries used for rounding.
+Date-time differences rebalance rounded results across calendar units and
+check the adjacent zoned boundary where rounding requires it.
+
+The desktop profile passes all 4,577 Core Temporal files in both strict and
+non-strict mode, with zero failures and zero skips. The portable suite passed
+82,146 executions with Temporal enabled and with the default-off build. S31
+still defaults to Temporal OFF. The separate `intl402/Temporal` directory
+still has outstanding failures.
+[Batch 3 Test262 report](../compatibility/reports/test262-temporal-core-range-rounding.txt)
+
+## Intl era fields for supported calendars
+
+Temporal projects and resolves Buddhist `be`, Coptic `am`, Ethiopic
+Amete Alem `aa`, and Islamic civil and tabular `ah` and `bh`. The shared
+era-field validation also applies when `PlainMonthDay.toPlainDate()` receives
+an era and era year. Temporal locale formatting now uses the default date and
+time fields for Instant when an era is requested on its own.
+
+The Intl Temporal suite passes 1,197 files, with 805 failures and two
+`Intl.DurationFormat` skips. The Intl profile enables `exponentiation`, and the
+previously skipped offset test passes. All 4,577 Core Temporal files pass, with
+zero skips. S31 still defaults to Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-intl-eras.txt)
+
+## Non-ISO calendar differences
+
+Forward month and year differences now compare the original day against the
+target month before applying calendar overflow. The constrained date still
+anchors the remainder. Rounding and totals recognize an exact landing at the
+constrained boundary.
+
+The Intl Temporal suite passes 1,263 files, with 739 failures and two skips.
+All 66 targeted month-end and leap-year files pass. Six `ZonedDateTime`
+difference files still cover DST gaps, overlaps, and rounding. All 4,577 Core
+Temporal files pass, with zero skips. S31 still defaults to Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-intl-calendar-differences.txt)
+
+## Temporal locale formatting
+
+ISO PlainDate and PlainDateTime use the resolved locale's calendar and
+formatting defaults. PlainYearMonth and PlainMonthDay require a matching
+formatter calendar, and Temporal date-only and time-only methods reject
+incompatible style options. The formatter retains the requested hour cycle
+when it adds default fields. On macOS, the Temporal profile gets localized
+regional time-zone names from CoreFoundation for the date being formatted.
+
+All 25 targeted `toLocaleString()` failures pass. Intl Temporal passes 1,288
+files, with 714 failures and two `Intl.DurationFormat` skips. All 4,577 Core
+Temporal files pass in both modes. S31 still defaults to Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-intl-localization.txt)
+
+## Zoned differences across time-zone transitions
+
+Zoned differences match the starting wall time in the destination zone to
+find a calendar-day anchor. They measure the time remainder between actual
+instants, including when the local clock goes backward during an overlap.
+Rounding uses the adjacent zoned day boundary, and the anchor search accounts
+for gaps that skip an entire civil day.
+
+All six targeted `ZonedDateTime.since()` and `until()` files pass, along with
+three `Duration.round()` files that share the calculation. Intl Temporal
+passes 1,297 files, with 705 failures and two `Intl.DurationFormat` skips.
+All 4,577 Core Temporal files pass in both modes. S31 still defaults to
+Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-intl-zoned-differences.txt)
+
+## Japanese calendar
+
+The Temporal-enabled build supports the Japanese calendar and its Meiji,
+Taishō, Shōwa, Heisei, and Reiwa era boundaries. Era property bags resolve
+through the era's year numbering and project back to the era of the resolved
+date. Dates before adoption of the Gregorian calendar on 1873-01-01 use
+CE or BCE. The Japanese calendar uses Gregorian months and leap years.
+
+`Intl.DateTimeFormat` accepts `calendar: "japanese"` and the
+`u-ca-japanese` locale extension. It formats era years and preserves each
+era's label in range parts that cross a transition.
+
+All 127 Japanese-named Test262 files pass. Intl Temporal passes 1,442 files,
+with 560 failures and two `Intl.DurationFormat` skips. All 4,577 Core Temporal
+files pass in both modes. S31 still defaults to Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-intl-japanese.txt)
+
+## Indian (Saka) calendar
+
+The Temporal-enabled build supports the Indian national calendar, including
+the `shaka` era and Gregorian date conversion. Chaitra 1 falls on March 22
+in common years and March 21 in Gregorian leap years. The leap day extends
+Chaitra to 31 days. PlainMonthDay reference dates are chosen on or before
+1972-12-31.
+
+`Intl.DateTimeFormat` accepts `calendar: "indian"` and the `u-ca-indian`
+locale extension. The formatter includes Saka era years and English, French,
+and Hindi month labels.
+
+All 74 Indian-named Test262 files pass. Intl Temporal passes 1,515 files,
+with 487 failures and two `Intl.DurationFormat` skips. All 4,577 Core Temporal
+files pass in both modes. S31 still defaults to Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-intl-indian.txt)
+
+## Persian (Solar Hijri) calendar
+
+The Temporal-enabled build supports the Persian calendar with the `ap` era,
+Gregorian conversion, and Esfand leap days. The 33-year cycle matches the
+293 published Nowruz dates in the pinned Test262 data. ICU 78 leap-day
+adjustments cover later years where the unadjusted cycle diverges. Outside
+those adjustments the engine uses the arithmetic cycle.
+
+`Intl.DateTimeFormat` accepts `calendar: "persian"` and the
+`u-ca-persian` locale extension. The desktop verification used the existing
+Browse locale packs.
+
+All 84 Persian-named Test262 files pass. Intl Temporal passes 1,602 files,
+with 400 failures and two `Intl.DurationFormat` skips. All 4,577 Core Temporal
+files pass in both modes. S31 still defaults to Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-intl-persian.txt)
+
+## Islamic Umm al-Qura calendar
+
+The Temporal arithmetic-calendar profile includes `islamic-umalqura`.
+The ICU 78 month table covers 1300–1600 AH, with an Islamic civil fallback
+outside that range. The calendar supports the `ah` and `bh` eras and searches
+the month table for PlainMonthDay reference dates, including the 30th day
+of months that vary in length.
+
+`Intl.DateTimeFormat` accepts `calendar: "islamic-umalqura"` and the
+`u-ca-islamic-umalqura` locale extension. Formatting checks with the Browse
+locale packs covered English, French, and Arabic.
+
+All 83 Umm al-Qura-named Test262 files pass. Intl Temporal passes 1,692
+files, with 310 failures and two `Intl.DurationFormat` skips. All 4,577 Core
+Temporal files pass in both modes. S31 still defaults to Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-intl-umalqura.txt)
+
+## Chinese and Dangi calendar arithmetic
+
+The Temporal arithmetic-calendar profile converts Gregorian dates to and from
+the Chinese and Dangi calendars. It tracks ordinal months separately from
+month codes such as `M06L`. Addition, subtraction, differences, and
+PlainMonthDay reference dates account for leap months.
+
+The packed data covers lunar years 1899–2101, including the published Chinese
+range of 1900–2100 and Dangi range of 1900–2050. The engine uses a continuous
+mean-lunation approximation outside the table. The formatter uses the same projection for its calendar fields.
+
+All 130 Chinese-named and 124 Dangi-named Test262 files pass. Core Temporal
+passes all 4,577 files in both modes. Intl Temporal passes 1,975 files, with
+27 failures and two `Intl.DurationFormat` skips. S31 still defaults to
+Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-intl-chinese-dangi.md)
+
+
+## Chinese and Dangi date formatting
+
+Use `calendar: "chinese"` or `calendar: "dangi"` with
+`Intl.DateTimeFormat`, or select the calendar through the locale's
+`-u-ca-` extension. The formatter uses CLDR 47 locale patterns, month
+names and leap-month markers. For example, English long format gives
+`Fourth Monthbis 1, 2020(geng-zi)` for May 23, 2020. The matching
+`formatToParts()` includes the leap label as a single `month` part,
+with separate `relatedYear` and `yearName` parts.
+
+`formatRange()` and `formatRangeToParts()` preserve leap-month labels
+and identify which endpoint supplied each part. When a compact interval
+pattern drops a field selected by the formatter, the locale's fallback
+range pattern shows both endpoints in full.
+
+Core Temporal passes 4,577 files in both modes. Intl Temporal passes
+1,975 files, with 27 failures and two `Intl.DurationFormat` skips.
+The focused DateTimeFormat suite passes 247 of 248 files. S31 still
+defaults to Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-intl-chinese-dangi-format.md)
+
+## PlainMonthDay field validation and reference dates
+
+Non-ISO `PlainMonthDay.from()` and `with()` require a year or an era
+and era year when the input specifies an ordinal month. An explicit
+non-ISO year must overlap the representable ISO date range. A month code
+alone can select a month without a year.
+
+When no year is supplied, overflow constrains to the largest day that
+occurs in the month, including leap days. Reference dates use the latest
+matching occurrence through 1972 for the supported non-ISO calendars.
+Chinese and Dangi use their specified month-code reference tables.
+
+All 87 Intl PlainMonthDay files now pass. Core Temporal passes all
+4,577 files in both modes. Intl Temporal passes 1,987 files, with 15
+failures and two `Intl.DurationFormat` skips. S31 still defaults to
+Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-intl-plainmonthday.md)
+
+## Start of day and time-zone aliases
+
+On a date where an offset change skips midnight, an omitted time selects
+the first valid local time. An explicit midnight still goes through
+Temporal's normal wall-time disambiguation. For Toronto on March 31,
+1919, the results are 00:30 and 01:00, respectively.
+
+The desktop named-zone profile preserves territorial aliases and uses
+the IANA 2025b link targets for the four legacy U.S. names `CST6CDT`,
+`EST5EDT`, `MST7MDT`, and `PST8PDT`. Alias parsing, offset lookup, and
+primary-zone enumeration use these choices consistently.
+
+Core Temporal passes all 4,577 files in both modes. Intl Temporal passes
+all 2,002 executed files. The two remaining skips require
+`Intl.DurationFormat`. S31 still defaults to Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-time-zones.md)
+
+## Intl.DurationFormat
+
+The Intl-enabled Temporal build supports `Intl.DurationFormat` and uses
+it for `Temporal.Duration.prototype.toLocaleString()`. It accepts
+duration objects, duration-like property bags, and ISO duration strings.
+The formatter supports long, short, narrow, and digital styles, including
+fractional seconds and `formatToParts()`. It reads Temporal duration
+values from internal slots, so replacing their prototype getters does
+not affect formatting.
+
+Both previously skipped Intl Temporal files now pass. Core Temporal
+passes all 4,577 files in both modes, and Intl Temporal passes all
+2,004 files with no skips. S31 still defaults to Temporal OFF.
+[Report and rerun commands](../compatibility/reports/test262-temporal-duration-format.md)
+
+## Intl.ListFormat
+
+The desktop Intl-enabled Temporal profile includes `Intl.ListFormat`
+with conjunction, disjunction, and unit patterns in long, short, and
+narrow styles. Its `format()` and `formatToParts()` methods accept
+iterables of strings. DurationFormat shares its CLDR unit-list
+formatting logic.
+
+All 81 ListFormat and 111 DurationFormat Test262 files pass with the
+Browse locale pack, which now includes Serbian (`sr`). Core and Intl
+Temporal also pass all 4,577 and 2,004 files, respectively. Temporal
+remains OFF by default on S31.
+[Report and rerun commands](../compatibility/reports/test262-intl-list-format.md)

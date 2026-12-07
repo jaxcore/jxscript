@@ -1,3 +1,7 @@
+#if (defined(JAXCORE_JS_INTL_LUNISOLAR) || defined(JAXCORE_JS_INTL_ISLAMIC_CIVIL)) && !(defined(JAXCORE_JS_TEMPORAL) && defined(JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS))
+#define JX_INTL_STANDALONE_CALENDARS
+static JSValue js_standalone_calendar_intl(JSContext *, JSValueConst, int, JSValueConst *);
+#endif
 /* Private CLDR and host time-zone access for the DateTimeFormat factory. */
 #ifdef JAXCORE_JS_TEMPORAL
 #ifdef JAXCORE_JS_TEMPORAL_HEBREW
@@ -17,12 +21,28 @@ static JSValue js_temporal_intl(JSContext *, JSValueConst, int, JSValueConst *);
 #endif
 #ifdef JX_INTL_MAC_ZONES
 #ifndef JAXCORE_JS_TEMPORAL
+#if defined(JAXCORE_JS_INTL_LUNISOLAR) && defined(JAXCORE_JS_INTL_ISLAMIC_CIVIL)
+#include "date-format-lunisolar-civil-mac.h"
+#elif defined(JAXCORE_JS_INTL_ISLAMIC_CIVIL)
+#include "date-format-civil-mac.h"
+#elif defined(JAXCORE_JS_INTL_LUNISOLAR)
+#include "date-format-lunisolar-mac.h"
+#else
 #include "date-format-mac.h"
+#endif
 #endif
 extern const char *jx_mac_hour_cycle(void);
 extern JSValue jx_mac_time_zone(JSContext *, JSValueConst, int, JSValueConst *);
 #elif !defined(JAXCORE_JS_TEMPORAL)
+#if defined(JAXCORE_JS_INTL_LUNISOLAR) && defined(JAXCORE_JS_INTL_ISLAMIC_CIVIL)
+#include "date-format-lunisolar-civil.h"
+#elif defined(JAXCORE_JS_INTL_ISLAMIC_CIVIL)
+#include "date-format-civil.h"
+#elif defined(JAXCORE_JS_INTL_LUNISOLAR)
+#include "date-format-lunisolar.h"
+#else
 #include "date-format.h"
+#endif
 #endif
 #if (defined(__APPLE__) || defined(__linux__)) && !defined(ESP_PLATFORM)
 #include <unistd.h>
@@ -85,7 +105,7 @@ static JSValue js_date_field(JSContext *ctx, JSValueConst self, int argc, JSValu
 }
 
 static JSValue js_create_date_format(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv) {
-    JSValue code = JS_ReadObject(ctx,qjsc_date_format,sizeof(qjsc_date_format),JS_READ_OBJ_BYTECODE);
+    JSValue code = JS_ReadObject(ctx,qjsc_date_format,sizeof(qjsc_date_format),JX_READ_INTL_BYTECODE);
     if (JS_IsException(code)) return code;
     JSValue factory = JS_EvalFunction(ctx,code);
     if (JS_IsException(factory)) return factory;
@@ -95,7 +115,9 @@ static JSValue js_create_date_format(JSContext *ctx, JSValueConst self, int argc
     regional = JS_NewCFunction(ctx, jx_mac_time_zone, "regionalTimeZone", 1);
 #endif
     JSValue temporal = JS_UNDEFINED;
-#ifdef JAXCORE_JS_TEMPORAL
+#ifdef JX_INTL_STANDALONE_CALENDARS
+    temporal = JS_NewCFunction(ctx, js_standalone_calendar_intl, "calendarDateField", 2);
+#elif defined(JAXCORE_JS_TEMPORAL)
     temporal = JS_NewCFunction(ctx, js_temporal_intl, "temporalDateField", 2);
 #endif
     JSValueConst args[] = {argv[0],argv[1],field,argv[2],argv[3],argv[4],argv[5],argv[6],regional,temporal};

@@ -1,0 +1,90 @@
+Core Temporal Test262 — desktop property-bag and validation batch
+Test262 revision a6f387de323eb9ae56448bdb71c5d315df631ce4
+Release arm64 macOS with named time zones and Hebrew enabled
+
+build/temporal/run-test262 -t 1 -c test262.conf -c test262-temporal.conf -a \
+    -d test262/test/built-ins/Temporal
+
+4,543 passed, 34 failed, 0 skipped across 4,577 source files.
+9,086 strict or non-strict executions passed and 68 failed.
+43 previously failing files and all 10 previously skipped files now pass.
+
+Remaining failures by type
+  Duration         9
+  PlainDate        2
+  PlainDateTime    3
+  PlainMonthDay    2
+  PlainTime        5
+  PlainYearMonth   8
+  ZonedDateTime    5
+
+Remaining failures and first diagnostics
+
+Duration/compare/relativeto-string-limits.js:25
+  RangeError: zoned instant outside supported range
+Duration/prototype/round/next-day-out-of-range.js:12
+  Test262Error: Next day boundary is out of range Expected a RangeError to be thrown but no exception was thrown at all
+Duration/prototype/round/relativeto-date-limits.js:14
+  RangeError: invalid ISO string
+Duration/prototype/round/relativeto-string-limits.js:32
+  RangeError: invalid ISO string
+Duration/prototype/total/precision-exact-mathematical-values-5.js:14
+  Test262Error: NudgeToCalendarUnit should implement floating-point calculation correctly for largestUnit months Expected SameValue(«1.3548387096774195», «1.3548387096774193») to be true
+Duration/prototype/total/relativeto-date-limits.js:13
+  RangeError: invalid ISO string
+Duration/prototype/total/relativeto-string-limits.js:32
+  RangeError: invalid ISO string
+Duration/prototype/total/throws-if-date-time-invalid-with-plaindate-relative.js:41
+  Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+Duration/prototype/total/throws-if-date-time-invalid-with-zoneddatetime-relative.js:41
+  Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+PlainDate/prototype/toPlainDateTime/argument-string-time-designator-required-for-disambiguation.js:11
+  Test262Error: '202112' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+PlainDate/prototype/toZonedDateTime/argument-string-time-designator-required-for-disambiguation.js:11
+  Test262Error: '202112' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+PlainDateTime/prototype/since/round-cross-unit-boundary.js:13
+  Test262Error: rounding down 1 ns balances to -2 years: years result: Expected SameValue(«-1», «-2») to be true
+PlainDateTime/prototype/until/round-cross-unit-boundary.js:13
+  Test262Error: rounding up 1 ns balances to 2 years: years result: Expected SameValue(«1», «2») to be true
+PlainDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js:11
+  Test262Error: '202112' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/fields-string.js:12
+  RangeError: invalid ISO string
+PlainMonthDay/prototype/equals/argument-string.js:13
+  RangeError: invalid ISO string
+PlainTime/compare/argument-string-time-designator-required-for-disambiguation.js:11
+  Test262Error: '202112' is ambiguous and requires T prefix (first argument) Expected a RangeError to be thrown but no exception was thrown at all
+PlainTime/from/argument-string-time-designator-required-for-disambiguation.js:15
+  Test262Error: '202112' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+PlainTime/prototype/equals/argument-string-time-designator-required-for-disambiguation.js:11
+  Test262Error: '202112' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+PlainTime/prototype/since/argument-string-time-designator-required-for-disambiguation.js:11
+  Test262Error: '202112' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js:11
+  Test262Error: '202112' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+PlainYearMonth/prototype/add/subtract-from-last-representable-month.js:13
+  RangeError: year-month anchor outside ISO date range
+PlainYearMonth/prototype/since/argument-string-limits.js:10
+  Test262Error: "-271821-04" is outside the representable range of PlainYearMonth Expected a RangeError to be thrown but no exception was thrown at all
+PlainYearMonth/prototype/since/roundingincrement-as-expected.js:11
+  Test262Error: rounds to an increment of months mixed with years: months result: Expected SameValue(«6», «5») to be true
+PlainYearMonth/prototype/since/throws-if-year-outside-valid-iso-range.js:25
+  Test262Error: minYearMonth.since(maxYearMonth) Expected a RangeError to be thrown but no exception was thrown at all
+PlainYearMonth/prototype/subtract/subtract-from-last-representable-month.js:13
+  RangeError: year-month anchor outside ISO date range
+PlainYearMonth/prototype/until/argument-string-limits.js:10
+  Test262Error: "-271821-04" is outside the representable range of PlainYearMonth Expected a RangeError to be thrown but no exception was thrown at all
+PlainYearMonth/prototype/until/roundingincrement-as-expected.js:11
+  Test262Error: rounds to an increment of months mixed with years: months result: Expected SameValue(«6», «5») to be true
+PlainYearMonth/prototype/until/throws-if-year-outside-valid-iso-range.js:25
+  Test262Error: minYearMonth.until(maxYearMonth) Expected a RangeError to be thrown but no exception was thrown at all
+ZonedDateTime/prototype/since/round-cross-unit-boundary.js:13
+  Test262Error: rounding down 1 ns balances to -2 years: years result: Expected SameValue(«-1», «-2») to be true
+ZonedDateTime/prototype/since/roundingincrement-addition-out-of-range.js:24
+  Test262Error: ending bound of 1e8 + 1 days is out of range when added to 1970-01-01 Expected a RangeError to be thrown but no exception was thrown at all
+ZonedDateTime/prototype/until/round-cross-unit-boundary.js:13
+  Test262Error: rounding up 1 ns balances to 2 years: years result: Expected SameValue(«1», «2») to be true
+ZonedDateTime/prototype/until/roundingincrement-addition-out-of-range.js:24
+  Test262Error: ending bound of 1e8 + 1 days is out of range when added to 1970-01-01 Expected a RangeError to be thrown but no exception was thrown at all
+ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js:11
+  Test262Error: '202112' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all

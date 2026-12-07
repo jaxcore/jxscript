@@ -1223,6 +1223,11 @@ JS_EXTERN void JS_SetModuleNormalizeFunc2(JSRuntime *rt,
 /* return the import.meta object of a module */
 JS_EXTERN JSValue JS_GetImportMeta(JSContext *ctx, JSModuleDef *m);
 JS_EXTERN JSAtom JS_GetModuleName(JSContext *ctx, JSModuleDef *m);
+#ifdef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+JS_EXTERN JSValue JS_GetAbstractModuleSource(JSContext *ctx);
+/* Create and retain the source representation of a host module during loading. */
+JS_EXTERN JSValue JS_NewModuleSource(JSContext *ctx, JSModuleDef *m, const char *class_name);
+#endif
 JS_EXTERN JSValue JS_GetModuleNamespace(JSContext *ctx, JSModuleDef *m);
 
 /* associate a JSValue to a C module */

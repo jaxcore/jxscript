@@ -382,6 +382,99 @@ static void module_serde(void)
     JS_FreeRuntime(rt);
 }
 
+#ifdef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+static int source_evaluations;
+
+static int evaluate_source_fixture(JSContext *ctx, JSModuleDef *m)
+{
+    source_evaluations++;
+    return 0;
+}
+
+static void module_source_serde(void)
+{
+    JSRuntime *rt = JS_NewRuntime();
+    JSContext *ctx = JS_NewContext(rt);
+    JSModuleDef *host = JS_NewCModule(ctx, "host", evaluate_source_fixture);
+    assert(host);
+    JSValue source = JS_NewModuleSource(ctx, host, "FixtureModule");
+    assert(JS_IsObject(source));
+    JSValue global = JS_GetGlobalObject(ctx);
+    JS_SetPropertyStr(ctx, global, "expected", source);
+    JS_FreeValue(ctx, global);
+
+    static const char code[] =
+        "import source a from 'host';"
+        "const b = await import.source('host');"
+        "if (a !== expected || a !== b || Object.prototype.toString.call(b) !== '[object FixtureModule]')"
+        "  throw Error('source identity or brand');";
+    JSValue mod = JS_Eval(ctx, code, strlen(code), "consumer",
+                          JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+    assert(JS_IsModule(mod));
+    size_t len;
+    uint8_t *buf = JS_WriteObject(ctx, &len, mod, JS_WRITE_OBJ_BYTECODE);
+    assert(buf);
+    JS_FreeValue(ctx, mod);
+    mod = JS_ReadObject(ctx, buf, len, JS_READ_OBJ_BYTECODE);
+    js_free(ctx, buf);
+    assert(JS_IsModule(mod));
+    JSValue result = JS_EvalFunction(ctx, mod);
+    assert(JS_IsPromise(result));
+    JSContext *job_ctx;
+    int status;
+    while ((status = JS_ExecutePendingJob(rt, &job_ctx)) > 0) {}
+    assert(status == 0 && JS_PromiseState(ctx, result) == JS_PROMISE_FULFILLED);
+    assert(source_evaluations == 0);
+    JS_FreeValue(ctx, result);
+
+    result = eval(ctx, "import('host')");
+    while ((status = JS_ExecutePendingJob(rt, &job_ctx)) > 0) {}
+    assert(status == 0 && JS_PromiseState(ctx, result) == JS_PROMISE_FULFILLED);
+    assert(source_evaluations == 1);
+    JS_FreeValue(ctx, result);
+    JS_FreeContext(ctx);
+    JS_FreeRuntime(rt);
+}
+#endif
+
+#ifdef JAXCORE_JS_DEFERRED_IMPORTS
+static void deferred_import_serde(void)
+{
+    JSRuntime *rt = JS_NewRuntime();
+    JSContext *ctx = JS_NewContext(rt);
+    const char dep[] = "globalThis.calls = (globalThis.calls || 0) + 1; export const x = 42;";
+    const char consumer[] =
+        "import defer * as ns from 'dep';"
+        "const dynamic = await import.defer('dep');"
+        "if (ns !== dynamic || globalThis.calls !== undefined) throw Error('early evaluation');"
+        "if (ns.x !== 42 || calls !== 1) throw Error('deferred evaluation');"
+        "const eager = await import('dep');"
+        "if (ns === eager || eager.x !== ns.x || calls !== 1) throw Error('namespace identity');";
+    const int flags = JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY;
+    JSValue module = JS_Eval(ctx, dep, strlen(dep), "dep", flags);
+    assert(JS_IsModule(module));
+    JS_FreeValue(ctx, module);
+    module = JS_Eval(ctx, consumer, strlen(consumer), "consumer", flags);
+    assert(JS_IsModule(module));
+    size_t len;
+    uint8_t *bytes = JS_WriteObject(ctx, &len, module, JS_WRITE_OBJ_BYTECODE);
+    assert(bytes);
+    JS_FreeValue(ctx, module);
+    module = JS_ReadObject(ctx, bytes, len, JS_READ_OBJ_BYTECODE);
+    js_free(ctx, bytes);
+    assert(JS_IsModule(module));
+    JSValue result = JS_EvalFunction(ctx, module);
+    assert(JS_IsPromise(result));
+    JSContext *job_ctx;
+    int status;
+    while ((status = JS_ExecutePendingJob(rt, &job_ctx)) > 0) {}
+    assert(status == 0 && JS_PromiseState(ctx, result) == JS_PROMISE_FULFILLED);
+    JS_FreeValue(ctx, result);
+    JS_FreeContext(ctx);
+    JS_FreeRuntime(rt);
+}
+#endif
+
 static void runtime_cstring_free(void)
 {
     JSRuntime *rt = JS_NewRuntime();
@@ -994,6 +1087,12 @@ int main(void)
     raw_context_global_var();
     is_array();
     module_serde();
+#ifdef JAXCORE_JS_DEFERRED_IMPORTS
+    deferred_import_serde();
+#endif
+#ifdef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+    module_source_serde();
+#endif
     runtime_cstring_free();
     utf16_string();
     weak_map_gc_check();

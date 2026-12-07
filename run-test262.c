@@ -957,15 +957,15 @@ static JSValue add_helpers1(JSContext *ctx)
 
     JS_SetPropertyStr(ctx, global_obj, "print",
                       JS_NewCFunction(ctx, js_print_262, "print", 1));
-    JS_SetPropertyStr(ctx, global_obj, "gc",
-                      JS_NewCFunction(ctx, js_gc, "gc", 0));
+    JSValue gc = JS_NewCFunction(ctx, js_gc, "gc", 0);
+    JS_SetPropertyStr(ctx, global_obj, "gc", JS_DupValue(ctx, gc));
 
     is_html_dda = JS_NewCFunction(ctx, js_IsHTMLDDA, "IsHTMLDDA", 0);
     JS_SetIsHTMLDDA(ctx, is_html_dda);
-#define N 7
+#define N 8
     static const char *props[N] = {
         "detachArrayBuffer", "evalScript", "codePointRange",
-        "agent", "global", "createRealm", "IsHTMLDDA",
+        "agent", "global", "createRealm", "IsHTMLDDA", "gc",
     };
     JSValue values[N] = {
         JS_NewCFunction(ctx, js_detachArrayBuffer, "detachArrayBuffer", 1),
@@ -975,9 +975,13 @@ static JSValue add_helpers1(JSContext *ctx)
         JS_DupValue(ctx, global_obj),
         JS_NewCFunction(ctx, js_createRealm, "createRealm", 0),
         is_html_dda,
+        gc,
     };
     /* $262 special object used by the tests */
     obj262 = JS_NewObjectFromStr(ctx, N, props, values);
+#ifdef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+    JS_SetPropertyStr(ctx, obj262, "AbstractModuleSource", JS_GetAbstractModuleSource(ctx));
+#endif
     JS_SetPropertyStr(ctx, global_obj, "$262", JS_DupValue(ctx, obj262));
 #undef N
 
@@ -1241,6 +1245,15 @@ void load_config(const char *filename, const char *ignore)
             namelist_add(&exclude_list, base_name, p);
             break;
         case SECTION_FEATURES:
+#ifndef JAXCORE_JS_LEGACY_REGEXP
+            if (str_equal(p, "legacy-regexp")) q = "skip";
+#endif
+#ifndef JAXCORE_JS_DEFERRED_IMPORTS
+            if (str_equal(p, "import-defer")) q = "skip";
+#endif
+#ifndef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+            if (str_equal(p, "source-phase-imports") || str_equal(p, "source-phase-imports-module-source")) q = "skip";
+#endif
 #ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
             if (str_equal(p, "explicit-resource-management")) q = "skip";
 #endif

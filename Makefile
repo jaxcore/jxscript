@@ -79,6 +79,20 @@ date-codegen: $(QJSC)
 	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-mac.js
 	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-mac.h $(BUILD_DIR)/date-format-mac.js
 
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_LUNISOLAR intl/date-format.js -o $(BUILD_DIR)/date-format-lunisolar.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-lunisolar.h $(BUILD_DIR)/date-format-lunisolar.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_LUNISOLAR -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-lunisolar-mac.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-lunisolar-mac.h $(BUILD_DIR)/date-format-lunisolar-mac.js
+
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_ISLAMIC_CIVIL intl/date-format.js -o $(BUILD_DIR)/date-format-civil.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-civil.h $(BUILD_DIR)/date-format-civil.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_ISLAMIC_CIVIL -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-civil-mac.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-civil-mac.h $(BUILD_DIR)/date-format-civil-mac.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_ISLAMIC_CIVIL -DJX_INTL_LUNISOLAR intl/date-format.js -o $(BUILD_DIR)/date-format-lunisolar-civil.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-lunisolar-civil.h $(BUILD_DIR)/date-format-lunisolar-civil.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_ISLAMIC_CIVIL -DJX_INTL_LUNISOLAR -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-lunisolar-civil-mac.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-lunisolar-civil-mac.h $(BUILD_DIR)/date-format-lunisolar-civil-mac.js
+
 temporal-intl-codegen: $(QJSC)
 	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL intl/date-format.js -o $(BUILD_DIR)/date-format-temporal.js
 	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-temporal.h $(BUILD_DIR)/date-format-temporal.js

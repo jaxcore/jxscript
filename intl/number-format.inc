@@ -1,11 +1,93 @@
 /* Private bridge used by the lazy Intl factory. */
+#if defined(JAXCORE_JS_INTL_DURATION_FORMAT) && !defined(JAXCORE_JS_TEMPORAL)
+#ifdef JAXCORE_JS_INTL_LOCALE
+#if defined(JAXCORE_JS_INTL_RELATIVE_TIME_FORMAT)
+#include "number-format-locale-relative-duration.h"
+#elif defined(JAXCORE_JS_INTL_PLURAL_RULES)
+#include "number-format-locale-plural-duration.h"
+#else
+#include "number-format-locale-duration.h"
+#endif
+#else
+#if defined(JAXCORE_JS_INTL_RELATIVE_TIME_FORMAT)
+#include "number-format-relative-duration.h"
+#elif defined(JAXCORE_JS_INTL_PLURAL_RULES)
+#include "number-format-plural-duration.h"
+#else
+#include "number-format-duration.h"
+#endif
+#endif
+#elif defined(JAXCORE_JS_INTL_LIST_FORMAT) && !defined(JAXCORE_JS_TEMPORAL)
+#ifdef JAXCORE_JS_INTL_LOCALE
+#if defined(JAXCORE_JS_INTL_RELATIVE_TIME_FORMAT)
+#include "number-format-locale-relative-list.h"
+#elif defined(JAXCORE_JS_INTL_PLURAL_RULES)
+#include "number-format-locale-plural-list.h"
+#else
+#include "number-format-locale-list.h"
+#endif
+#else
+#if defined(JAXCORE_JS_INTL_RELATIVE_TIME_FORMAT)
+#include "number-format-relative-list.h"
+#elif defined(JAXCORE_JS_INTL_PLURAL_RULES)
+#include "number-format-plural-list.h"
+#else
+#include "number-format-list.h"
+#endif
+#endif
+#elif defined(JAXCORE_JS_INTL_RELATIVE_TIME_FORMAT)
+#if defined(JAXCORE_JS_TEMPORAL) && defined(JAXCORE_JS_INTL_LOCALE)
+#include "number-format-temporal-locale-relative.h"
+#elif defined(JAXCORE_JS_TEMPORAL)
+#include "number-format-temporal-relative.h"
+#elif defined(JAXCORE_JS_INTL_LOCALE)
+#include "number-format-locale-relative.h"
+#else
+#include "number-format-relative.h"
+#endif
+#else
 #ifdef JAXCORE_JS_TEMPORAL
+#ifdef JAXCORE_JS_INTL_LOCALE
+#ifdef JAXCORE_JS_INTL_PLURAL_RULES
+#include "number-format-temporal-locale-plural.h"
+#else
+#include "number-format-temporal-locale.h"
+#endif
+#else
+#ifdef JAXCORE_JS_INTL_PLURAL_RULES
+#include "number-format-temporal-plural.h"
+#else
 #include "number-format-temporal.h"
-static JSValue js_temporal_calendar_ids(JSContext *ctx);
+#endif
+#endif
+#else
+#ifdef JAXCORE_JS_INTL_LOCALE
+#ifdef JAXCORE_JS_INTL_PLURAL_RULES
+#include "number-format-locale-plural.h"
+#else
+#include "number-format-locale.h"
+#endif
+#else
+#ifdef JAXCORE_JS_INTL_PLURAL_RULES
+#include "number-format-plural.h"
 #else
 #include "number-format.h"
 #endif
+#endif
+#endif
+#endif
+#ifdef JAXCORE_JS_TEMPORAL
+static JSValue js_temporal_calendar_ids(JSContext *ctx);
+#endif
+#if defined(JAXCORE_JS_TEMPORAL) || defined(JAXCORE_JS_INTL_DURATION_FORMAT)
+static JSValue js_intl_duration_record(JSContext *ctx, JSValueConst self,
+                                      int argc, JSValueConst *argv);
+#endif
 #include "date-format.inc"
+
+#ifdef JAXCORE_JS_INTL_LOCALE
+static JSValue js_locale_slots(JSContext *, JSValueConst, int, JSValueConst *);
+#endif
 
 static JSValue js_currency_field(JSContext *ctx, const JSFormatLocale *locale,
                                  JSLocaleField field, const char *code) {
@@ -183,7 +265,7 @@ static JSValue js_collation_elements(JSContext *ctx, JSValueConst self, int argc
 }
 
 static JSValue js_create_collator(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv) {
-    JSValue code = JS_ReadObject(ctx,qjsc_collator,sizeof(qjsc_collator),JS_READ_OBJ_BYTECODE);
+    JSValue code = JS_ReadObject(ctx,qjsc_collator,sizeof(qjsc_collator),JX_READ_INTL_BYTECODE);
     if (JS_IsException(code)) return code;
     JSValue factory = JS_EvalFunction(ctx,code);
     if (JS_IsException(factory)) return factory;
@@ -221,6 +303,10 @@ static JSValue js_call_number_formatter(JSContext *ctx, int argc, JSValueConst *
 static JSContext *JS_GetFunctionRealm(JSContext *ctx, JSValueConst func_obj);
 
 /* GetPrototypeFromConstructor uses the new target's realm for a non-object prototype. */
+#ifdef JAXCORE_JS_INTL_SEGMENTER
+static JSValue js_segmenter_constructor(JSContext *ctx);
+#endif
+
 static JSValue js_intl_create_instance(JSContext *ctx, JSValueConst self,
                                       int argc, JSValueConst *argv)
 {
@@ -232,7 +318,11 @@ static JSValue js_intl_create_instance(JSContext *ctx, JSValueConst self,
         JSContext *realm = JS_GetFunctionRealm(ctx, argv[0]);
         if (!realm)
             return JS_EXCEPTION;
-        JSValue ctor = js_call_number_formatter(realm, 1, argv + 1);
+        JSValue ctor =
+#ifdef JAXCORE_JS_INTL_SEGMENTER
+            JS_VALUE_GET_INT(argv[1]) == 6 ? js_segmenter_constructor(realm) :
+#endif
+            js_call_number_formatter(realm, 1, argv + 1);
         if (JS_IsException(ctor))
             return ctor;
         proto = JS_GetProperty(ctx, ctor, JS_ATOM_prototype);
@@ -280,17 +370,58 @@ static JSValue js_intl_enumeration_data(JSContext *ctx, JSValueConst self,
 #endif
     if (key == 2)
         return JS_NewArray(ctx);
-#ifdef JAXCORE_JS_TEMPORAL
+#ifdef JX_INTL_STANDALONE_CALENDARS
+    if (key == 3) return js_standalone_calendar_intl(ctx, self, 0, NULL);
+#elif defined(JAXCORE_JS_TEMPORAL)
     if (key == 3)
         return js_temporal_calendar_ids(ctx);
+#else
+    if (key == 3) return JS_UNDEFINED;
 #endif
     if (key == 0)
         return js_intl_currency_codes(ctx);
     return JS_NewString(ctx, JS_FormatLocaleField(&format_locales[0], JS_LOCALE_unitNames));
 }
 
+#ifdef JAXCORE_JS_INTL_RELATIVE_TIME_FORMAT
+static JSValue js_relative_patterns(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)
+{
+    if (!ctx->format_locale_directory)
+        return JS_UNDEFINED;
+    size_t n;
+    const char *tag = JS_ToCStringLen(ctx, &n, argv[0]);
+    if (!tag)
+        return JS_EXCEPTION;
+    char path[1024];
+    bool valid = n > 0 && n < 32;
+    for (size_t i = 0; valid && i < n; ++i)
+        valid = locale_alpha(tag[i]) || locale_digit(tag[i]) || tag[i] == '-';
+    int length = valid ? snprintf(path, sizeof(path), "%s/%s.jxr", ctx->format_locale_directory, tag) : -1;
+    JS_FreeCString(ctx, tag);
+    if (length < 0 || (size_t)length >= sizeof(path))
+        return JS_UNDEFINED;
+    FILE *file = open_format_record(path);
+    if (!file)
+        return JS_UNDEFINED;
+    JSValue result = JS_UNDEFINED;
+    long size = fseek(file, 0, SEEK_END) == 0 ? ftell(file) : -1;
+    if (size > 0 && size <= 65536 && fseek(file, 0, SEEK_SET) == 0) {
+        char *buf = js_malloc(ctx, size);
+        if (!buf)
+            result = JS_EXCEPTION;
+        else {
+            if (fread(buf, 1, size, file) == (size_t)size)
+                result = JS_NewStringLen(ctx, buf, size);
+            js_free(ctx, buf);
+        }
+    }
+    fclose(file);
+    return result;
+}
+#endif
+
 static JSValue js_load_number_formatter(JSContext *ctx) {
-    JSValue script = JS_ReadObject(ctx, qjsc_number_format, sizeof(qjsc_number_format), JS_READ_OBJ_BYTECODE);
+    JSValue script = JS_ReadObject(ctx, qjsc_number_format, sizeof(qjsc_number_format), JX_READ_INTL_BYTECODE);
     if (JS_IsException(script))
         return script;
     JSValue factory = JS_EvalFunction(ctx, script);
@@ -303,9 +434,51 @@ static JSValue js_load_number_formatter(JSContext *ctx) {
     JSValue labels = JS_NewCFunction(ctx, js_display_label, "displayLabel", 1);
     JSValue instance = JS_NewCFunction(ctx, js_intl_create_instance, "createInstance", 2);
     JSValue data = JS_NewCFunction(ctx, js_intl_enumeration_data, "enumerationData", 1);
-    JSValueConst args[] = {lookup,dates,region,collator,labels,instance,data};
-    JSValue result = JS_IsException(lookup) || JS_IsException(dates) || JS_IsException(region) || JS_IsException(collator) || JS_IsException(labels) || JS_IsException(instance) || JS_IsException(data) ? JS_EXCEPTION :
-                     JS_Call(ctx, factory, JS_UNDEFINED, countof(args), args);
+#if defined(JAXCORE_JS_TEMPORAL) || defined(JAXCORE_JS_INTL_DURATION_FORMAT)
+    JSValue duration = JS_NewCFunction(ctx, js_intl_duration_record, "durationRecord", 1);
+#endif
+#ifdef JAXCORE_JS_INTL_LOCALE
+    JSValue slots = JS_NewCFunction(ctx, js_locale_slots, "localeSlots", 1);
+#endif
+#ifdef JAXCORE_JS_INTL_RELATIVE_TIME_FORMAT
+    JSValue relative = JS_NewCFunction(ctx, js_relative_patterns, "relativePatterns", 1);
+#endif
+    JSValueConst args[] = {lookup, dates, region, collator, labels, instance, data,
+#if defined(JAXCORE_JS_TEMPORAL) || defined(JAXCORE_JS_INTL_DURATION_FORMAT)
+                          duration,
+#endif
+#if defined(JAXCORE_JS_INTL_DURATION_FORMAT) && !defined(JAXCORE_JS_TEMPORAL)
+#ifdef JAXCORE_JS_INTL_LIST_FORMAT
+                          JS_TRUE,
+#else
+                          JS_FALSE,
+#endif
+#endif
+#ifdef JAXCORE_JS_INTL_RELATIVE_TIME_FORMAT
+                          relative,
+#ifdef JAXCORE_JS_INTL_PLURAL_RULES
+                          JS_TRUE,
+#else
+                          JS_FALSE,
+#endif
+#endif
+#ifdef JAXCORE_JS_INTL_LOCALE
+                          slots,
+#endif
+    };
+    bool failed = false;
+    for (int i = 0; i < countof(args); i++)
+        failed |= JS_IsException(args[i]);
+    JSValue result = failed ? JS_EXCEPTION : JS_Call(ctx, factory, JS_UNDEFINED, countof(args), args);
+#if defined(JAXCORE_JS_TEMPORAL) || defined(JAXCORE_JS_INTL_DURATION_FORMAT)
+    JS_FreeValue(ctx, duration);
+#endif
+#ifdef JAXCORE_JS_INTL_LOCALE
+    JS_FreeValue(ctx, slots);
+#endif
+#ifdef JAXCORE_JS_INTL_RELATIVE_TIME_FORMAT
+    JS_FreeValue(ctx, relative);
+#endif
     JS_FreeValue(ctx,data);
     JS_FreeValue(ctx,instance);
     JS_FreeValue(ctx,labels);

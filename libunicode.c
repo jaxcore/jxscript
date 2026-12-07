@@ -312,20 +312,11 @@ static int get_index_pos(uint32_t *pcode, uint32_t c,
     return (idx_min + 1) * UNICODE_INDEX_BLOCK_LEN + (v >> 21);
 }
 
-static bool lre_is_in_table(uint32_t c, const uint8_t *table,
-                            const uint8_t *index_table, int index_table_len)
+static bool unicode_table_contains(uint32_t c, uint32_t code, const uint8_t *p,
+                                   const uint8_t *end)
 {
-    uint32_t code, b, bit;
-    int pos;
-    const uint8_t *p;
-
-    pos = get_index_pos(&code, c, index_table, index_table_len);
-    if (pos < 0) {
-        return false;    /* outside the table */
-    }
-    p = table + pos;
-    bit = 0;
-    for (;;) {
+    uint32_t b, bit = 0;
+    while (p != end) {
         b = *p++;
         if (b < 64) {
             code += (b >> 3) + 1;
@@ -348,6 +339,21 @@ static bool lre_is_in_table(uint32_t c, const uint8_t *table,
         }
         bit ^= 1;
     }
+    return false;
+}
+
+static bool lre_is_in_table(uint32_t c, const uint8_t *table,
+                            const uint8_t *index_table, int index_table_len)
+{
+    uint32_t code;
+    int pos = get_index_pos(&code, c, index_table, index_table_len);
+    return pos >= 0 && unicode_table_contains(c, code, table + pos, NULL);
+}
+
+bool lre_is_soft_dotted(uint32_t c)
+{
+    return unicode_table_contains(c, 0, unicode_prop_Soft_Dotted_table,
+                                  unicode_prop_Soft_Dotted_table + sizeof(unicode_prop_Soft_Dotted_table));
 }
 
 bool lre_is_cased(uint32_t c)
@@ -505,6 +511,9 @@ b_add:
             break;
         case CR_OP_INTER:
             is_in = (a_idx & 1) & (b_idx & 1);
+            break;
+        case CR_OP_SUB:
+            is_in = (a_idx & 1) && !(b_idx & 1);
             break;
         case CR_OP_XOR:
             is_in = (a_idx & 1) ^ (b_idx & 1);
@@ -851,7 +860,7 @@ static int unicode_compose_pair(uint32_t c0, uint32_t c1)
 }
 
 /* return the combining class of character c (between 0 and 255) */
-static int unicode_get_cc(uint32_t c)
+int unicode_get_cc(uint32_t c)
 {
     uint32_t code, n, type, cc, c1, b;
     int pos;

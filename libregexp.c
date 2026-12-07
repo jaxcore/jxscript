@@ -224,6 +224,17 @@ static int cr_init_char_range(REParseState *s, CharRange *cr, uint32_t c)
             goto fail;
         }
     }
+    /* Long s and Kelvin sign are the non-ASCII code points that fold to
+       ASCII word characters. Include them before complementing the set. */
+    if ((c >> 1) == (CHAR_RANGE_w >> 1) &&
+        s->is_unicode && (s->scoped_flags & LRE_FLAG_IGNORECASE)) {
+        if (cr_add_interval(cr, 0x017f, 0x0180) ||
+            cr_add_interval(cr, 0x212a, 0x212b))
+            goto fail;
+    }
+    if (s->unicode_sets && (s->scoped_flags & LRE_FLAG_IGNORECASE) &&
+        cr_regexp_canonicalize(cr, true))
+        goto fail;
     if (invert) {
         if (cr_invert(cr)) {
             goto fail;
@@ -681,9 +692,9 @@ unknown_property_name:
         return re_parse_error(s, "unknown unicode property name");
     }
 
-    /* Bracketed ranges are folded by re_parse_char_class. For a standalone
-       Unicode property, /v folds before taking the complement and /u after. */
-    bool fold = !inclass && (s->scoped_flags & LRE_FLAG_IGNORECASE);
+    /* Unicode sets fold each property before complement and set operations.
+       Legacy bracketed classes fold the completed range. */
+    bool fold = (!inclass || s->unicode_sets) && (s->scoped_flags & LRE_FLAG_IGNORECASE);
     if ((fold && s->unicode_sets && cr_regexp_canonicalize(cr, true)) ||
         (is_inv && cr_invert(cr)) ||
         (fold && !s->unicode_sets && cr_regexp_canonicalize(cr, true))) {
@@ -823,12 +834,12 @@ static inline int re_scoped_opcode(REParseState *s, int opcode, int flag)
     return opcode | (((s->re_flags ^ s->scoped_flags) & flag) ? REOP_INVERT_FLAG : 0);
 }
 
-static int re_emit_range(REParseState *s, const CharRange *cr)
+static int re_emit_intervals(REParseState *s, const uint32_t *points, int point_count)
 {
     int len, i;
     uint32_t high;
 
-    len = (unsigned)cr->len / 2;
+    len = (unsigned)point_count / 2;
     if (len >= 65535) {
         return re_parse_error(s, "too many ranges");
     }
@@ -837,17 +848,17 @@ static int re_emit_range(REParseState *s, const CharRange *cr)
            false */
         re_emit_op_u32(s, REOP_char32, -1);
     } else {
-        high = cr->points[cr->len - 1];
+        high = points[point_count - 1];
         if (high == UINT32_MAX) {
-            high = cr->points[cr->len - 2];
+            high = points[point_count - 2];
         }
         if (high <= 0xffff) {
             /* can use 16 bit ranges with the conversion that 0xffff =
                infinity */
             re_emit_op_u16(s, re_scoped_opcode(s, REOP_range, LRE_FLAG_IGNORECASE), len);
-            for (i = 0; i < cr->len; i += 2) {
-                dbuf_put_u16(&s->byte_code, cr->points[i]);
-                high = cr->points[i + 1] - 1;
+            for (i = 0; i < point_count; i += 2) {
+                dbuf_put_u16(&s->byte_code, points[i]);
+                high = points[i + 1] - 1;
                 if (high == UINT32_MAX - 1) {
                     high = 0xffff;
                 }
@@ -855,17 +866,386 @@ static int re_emit_range(REParseState *s, const CharRange *cr)
             }
         } else {
             re_emit_op_u16(s, re_scoped_opcode(s, REOP_range32, LRE_FLAG_IGNORECASE), len);
-            for (i = 0; i < cr->len; i += 2) {
-                dbuf_put_u32(&s->byte_code, cr->points[i]);
-                dbuf_put_u32(&s->byte_code, cr->points[i + 1] - 1);
+            for (i = 0; i < point_count; i += 2) {
+                dbuf_put_u32(&s->byte_code, points[i]);
+                dbuf_put_u32(&s->byte_code, points[i + 1] - 1);
             }
         }
     }
     return 0;
 }
 
+static int re_emit_range(REParseState *s, const CharRange *cr)
+{
+    return re_emit_intervals(s, cr->points, cr->len);
+}
+
+/* A Unicode set contains code points and a finite set of strings. Single-code-
+   point strings belong in the range so all operand spellings compare equally. */
+typedef struct REClassString {
+    struct REClassString *next;
+    size_t length;
+    uint32_t chars[];
+} REClassString;
+
+typedef struct {
+    CharRange range;
+    REClassString *strings;
+    bool may_contain_strings; /* static semantics, even for an empty result */
+} REClassSet;
+
+static void re_free_set(REParseState *s, REClassSet *set)
+{
+    cr_free(&set->range);
+    while (set->strings) {
+        REClassString *item = set->strings;
+        set->strings = item->next;
+        lre_realloc(s->opaque, item, 0);
+    }
+}
+
+static int re_compare_strings(const REClassString *a, const REClassString *b)
+{
+    if (a->length != b->length)
+        return a->length > b->length ? -1 : 1;
+    return memcmp(a->chars, b->chars, a->length * sizeof(uint32_t));
+}
+
+static int re_add_string(REParseState *s, REClassSet *set, const uint32_t *chars,
+                         size_t length)
+{
+    if (length == 1)
+        return cr_union_interval(&set->range, chars[0], chars[0]);
+    set->may_contain_strings = true;
+    if (length > (SIZE_MAX - sizeof(REClassString)) / sizeof(uint32_t))
+        return -1;
+    REClassString *item = lre_realloc(s->opaque, NULL, sizeof(*item) + length * sizeof(uint32_t));
+    if (!item)
+        return -1;
+    item->length = length;
+    if (length)
+        memcpy(item->chars, chars, length * sizeof(uint32_t));
+    REClassString **link = &set->strings;
+    while (*link) {
+        int cmp = re_compare_strings(*link, item);
+        if (cmp == 0) {
+            lre_realloc(s->opaque, item, 0);
+            return 0;
+        }
+        if (cmp > 0)
+            break;
+        link = &(*link)->next;
+    }
+    item->next = *link;
+    *link = item;
+    return 0;
+}
+
+/* Consume the right operand, merging the two longest-first string lists. */
+static int re_combine_sets(REParseState *s, REClassSet *left, REClassSet *right, int op)
+{
+    CharRange old = left->range;
+    cr_init(&left->range, s->opaque, lre_realloc);
+    int ret = cr_op(&left->range, old.points, old.len, right->range.points, right->range.len, op);
+    cr_free(&old);
+    if (ret)
+        return re_parse_out_of_memory(s);
+
+    REClassString **dest = &left->strings;
+    REClassString *a = *dest, *b = right->strings;
+    right->strings = NULL;
+    while (a || b) {
+        int cmp = !a ? 1 : !b ? -1 : re_compare_strings(a, b);
+        REClassString *item;
+        bool keep;
+        if (cmp <= 0) {
+            item = a;
+            a = a->next;
+            keep = op == CR_OP_UNION || (op == CR_OP_INTER ? cmp == 0 : cmp != 0);
+            if (cmp == 0) {
+                REClassString *duplicate = b;
+                b = b->next;
+                lre_realloc(s->opaque, duplicate, 0);
+            }
+        } else {
+            item = b;
+            b = b->next;
+            keep = op == CR_OP_UNION;
+        }
+        if (keep) {
+            *dest = item;
+            dest = &item->next;
+        } else {
+            lre_realloc(s->opaque, item, 0);
+        }
+    }
+    *dest = NULL;
+    if (op == CR_OP_UNION)
+        left->may_contain_strings |= right->may_contain_strings;
+    else if (op == CR_OP_INTER)
+        left->may_contain_strings &= right->may_contain_strings;
+    return 0;
+}
+
+static int re_set_atom(REParseState *s, CharRange *range, const uint8_t **pp)
+{
+    const uint8_t *p = *pp;
+    const char *punct = "!#$%&*+,.:;<=>?@^" "\x60" "~";
+    if (*p == '\\' && p[1] && strchr(punct, p[1])) {
+        *pp = p + 2;
+        return p[1];
+    }
+    if (*p && (strchr("()[]{}/-|", *p) || (*p == p[1] && strchr(punct, *p))))
+        return re_parse_error(s, "invalid class set character");
+    return get_class_atom(s, range, pp, true);
+}
+
+static int re_parse_class_strings(REParseState *s, REClassSet *set, const uint8_t **pp)
+{
+    const uint8_t *p = *pp + 3; /* \q{ */
+    DynBuf chars;
+    dbuf_init2(&chars, s->opaque, lre_realloc);
+    int ret = -1;
+    for (;;) {
+        if (*p == '|' || *p == '}') {
+            if (re_add_string(s, set, (uint32_t *)chars.buf, chars.size / sizeof(uint32_t)))
+                goto oom;
+            chars.size = 0;
+            if (*p++ == '}') {
+                *pp = p;
+                ret = 0;
+                break;
+            }
+        } else {
+            CharRange range;
+            int c = re_set_atom(s, &range, &p);
+            if (c < 0)
+                break;
+            if (c == CLASS_RANGE_BASE) {
+                cr_free(&range);
+                re_parse_error(s, "expected class string character");
+                break;
+            }
+            if (s->scoped_flags & LRE_FLAG_IGNORECASE)
+                c = lre_canonicalize(c, true);
+            if (dbuf_put_u32(&chars, c))
+                goto oom;
+        }
+    }
+    dbuf_free(&chars);
+    return ret;
+oom:
+    dbuf_free(&chars);
+    return re_parse_out_of_memory(s);
+}
+
+static int re_parse_set(REParseState *s, REClassSet *set, const uint8_t **pp);
+
+/* Return the property index and consume a positive string-property escape.
+   Complement escapes and non-v patterns use the ordinary property parser. */
+static int re_emoji_property(const uint8_t **pp)
+{
+    const char *p = (const char *)*pp;
+    if (strncmp(p, "\\p{", 3))
+        return -1;
+    p += 3;
+    for (int i = 0; i < countof(re_emoji_names); i++) {
+        size_t n = strlen(re_emoji_names[i]);
+        if (!strncmp(p, re_emoji_names[i], n) && p[n] == '}') {
+            *pp = (const uint8_t *)(p + n + 1);
+            return i;
+        }
+    }
+    return -1;
+}
+
+/* Rows contain a property ID, a length, and that many character-class offsets. */
+static const uint16_t *re_next_emoji_product(const uint16_t *row, int prop)
+{
+    const uint16_t *end = re_emoji_products + countof(re_emoji_products);
+    while (row < end) {
+        if (row[0] == prop || prop == countof(re_emoji_names) - 1)
+            return row;
+        row += 2 + row[1];
+    }
+    return NULL;
+}
+
+/* Expand a product only for class-set algebra. Recursion is bounded by
+   RE_EMOJI_MAX_LENGTH in the generated data. */
+static int re_add_emoji_product(REParseState *s, REClassSet *set,
+                                const uint16_t *tokens, int length,
+                                uint32_t *chars, int pos)
+{
+    const uint32_t *ranges = re_emoji_ranges + tokens[pos];
+    if (length == 1)
+        return cr_union1(&set->range, ranges + 1, ranges[0]);
+    for (unsigned i = 1; i <= ranges[0]; i += 2) {
+        for (uint32_t c = ranges[i]; c < ranges[i + 1]; c++) {
+            chars[pos] = c;
+            int ret = pos + 1 == length ? re_add_string(s, set, chars, length) :
+                re_add_emoji_product(s, set, tokens, length, chars, pos + 1);
+            if (ret)
+                return -1;
+        }
+    }
+    return 0;
+}
+
+static int re_set_operand(REParseState *s, REClassSet *set, const uint8_t **pp, bool *is_range)
+{
+    const uint8_t *p = *pp;
+    if (*p == '[')
+        return re_parse_set(s, set, pp);
+    if (!strncmp((const char *)p, "\\q{", 3))
+        return re_parse_class_strings(s, set, pp);
+    int prop = re_emoji_property(&p);
+    if (prop >= 0) {
+        uint32_t chars[RE_EMOJI_MAX_LENGTH];
+        for (const uint16_t *row = re_next_emoji_product(re_emoji_products, prop);
+             row; row = re_next_emoji_product(row + 2 + row[1], prop)) {
+            if (re_add_emoji_product(s, set, row + 2, row[1], chars, 0))
+                return re_parse_out_of_memory(s);
+        }
+        *pp = p;
+        return 0;
+    }
+    CharRange atom;
+    int lo = re_set_atom(s, &atom, &p);
+    if (lo < 0)
+        return -1;
+    if (lo == CLASS_RANGE_BASE) {
+        set->range = atom;
+    } else {
+        int hi = lo;
+        if (*p == '-' && p[1] != '-') {
+            p++;
+            hi = re_set_atom(s, &atom, &p);
+            if (hi < 0)
+                return -1;
+            if (hi == CLASS_RANGE_BASE) {
+                cr_free(&atom);
+                return re_parse_error(s, "invalid class range");
+            }
+            if (hi < lo)
+                return re_parse_error(s, "invalid class range");
+            *is_range = true;
+        }
+        if (cr_add_interval(&set->range, lo, hi + 1) ||
+            ((s->scoped_flags & LRE_FLAG_IGNORECASE) && cr_regexp_canonicalize(&set->range, true)))
+            return re_parse_out_of_memory(s);
+    }
+    *pp = p;
+    return 0;
+}
+
+static int re_parse_set(REParseState *s, REClassSet *set, const uint8_t **pp)
+{
+    if (lre_check_stack_overflow(s->opaque, 0))
+        return re_parse_error(s, "stack overflow");
+    const uint8_t *p = *pp + 1;
+    bool invert = *p == '^';
+    p += invert;
+    if (*p != ']') {
+        bool first_range = false;
+        if (re_set_operand(s, set, &p, &first_range))
+            return -1;
+        int mode = -1;
+        while (*p != ']') {
+            int op = CR_OP_UNION;
+            if (*p == '-' && p[1] == '-') op = CR_OP_SUB;
+            if (*p == '&' && p[1] == '&') {
+                if (p[2] == '&')
+                    return re_parse_error(s, "invalid class intersection");
+                op = CR_OP_INTER;
+            }
+            if ((mode != -1 && mode != op) || (first_range && op != CR_OP_UNION))
+                return re_parse_error(s, "invalid class set operation");
+            mode = op;
+            if (op != CR_OP_UNION)
+                p += 2;
+            REClassSet right = {0};
+            cr_init(&right.range, s->opaque, lre_realloc);
+            bool range = false;
+            int ret = re_set_operand(s, &right, &p, &range);
+            if (!ret && range && op != CR_OP_UNION)
+                ret = re_parse_error(s, "invalid class set range operand");
+            if (!ret)
+                ret = re_combine_sets(s, set, &right, op);
+            re_free_set(s, &right);
+            if (ret)
+                return -1;
+        }
+    }
+    if (invert) {
+        if (set->may_contain_strings)
+            return re_parse_error(s, "cannot negate a class containing strings");
+        if (cr_invert(&set->range))
+            return re_parse_out_of_memory(s);
+    }
+    *pp = p + 1;
+    return 0;
+}
+
+static void re_emit_char(REParseState *s, uint32_t c)
+{
+    if (c <= 0x7f)
+        re_emit_op_u8(s, re_scoped_opcode(s, REOP_char8, LRE_FLAG_IGNORECASE), c);
+    else if (c <= 0xffff)
+        re_emit_op_u16(s, re_scoped_opcode(s, REOP_char16, LRE_FLAG_IGNORECASE), c);
+    else
+        re_emit_op_u32(s, re_scoped_opcode(s, REOP_char32, LRE_FLAG_IGNORECASE), c);
+}
+
+static int re_emit_set(REParseState *s, const uint8_t **pp, bool backward)
+{
+    REClassSet set = {0};
+    cr_init(&set.range, s->opaque, lre_realloc);
+    bool range = false;
+    int ret = re_set_operand(s, &set, pp, &range);
+    if (!ret) {
+        /* Match long strings first, then a single code point, then epsilon.
+           Every successful alternative jumps to the end of the atom. */
+        REClassString *item = set.strings;
+        int jumps = -1;
+        while (item && item->length) {
+            bool more = item->next || set.range.len;
+            int split = more ? re_emit_op_u32(s, REOP_split_next_first, 0) : -1;
+            for (size_t i = 0; i < item->length; i++) {
+                if (backward) re_emit_op(s, REOP_prev);
+                re_emit_char(s, item->chars[backward ? item->length - 1 - i : i]);
+                if (backward) re_emit_op(s, REOP_prev);
+            }
+            if (more) {
+                jumps = re_emit_op_u32(s, REOP_goto, jumps);
+                if (s->byte_code.error) goto oom;
+                put_u32(s->byte_code.buf + split, s->byte_code.size - split - 4);
+            }
+            item = item->next;
+        }
+        if (set.range.len || !set.strings) {
+            int split = item ? re_emit_op_u32(s, REOP_split_next_first, 0) : -1;
+            if (backward) re_emit_op(s, REOP_prev);
+            ret = re_emit_range(s, &set.range);
+            if (backward) re_emit_op(s, REOP_prev);
+            if (s->byte_code.error) goto oom;
+            if (item)
+                put_u32(s->byte_code.buf + split, s->byte_code.size - split - 4);
+        }
+        while (jumps != -1) {
+            int next = get_u32(s->byte_code.buf + jumps);
+            put_u32(s->byte_code.buf + jumps, s->byte_code.size - jumps - 4);
+            jumps = next;
+        }
+    }
+    re_free_set(s, &set);
+    return ret;
+oom:
+    re_free_set(s, &set);
+    return re_parse_out_of_memory(s);
+}
+
 // s->unicode turns patterns like []] into syntax errors
-// s->unicode_sets turns more patterns into errors, like [a-] or [[]
 static int re_parse_char_class(REParseState *s, const uint8_t **pp)
 {
     const uint8_t *p;
@@ -877,28 +1257,6 @@ static int re_parse_char_class(REParseState *s, const uint8_t **pp)
     cr_init(cr, s->opaque, lre_realloc);
     p = *pp;
     p++;    /* skip '[' */
-
-    if (s->unicode_sets) {
-        static const char verboten[] =
-            "()[{}/-|"                              "\0"
-            "&&!!##$$%%**++,,..::;;<<==>>??@@``~~"  "\0"
-            "^^^_^^";
-        const char *s = verboten;
-        int n = 1;
-        do {
-            // not memcmp because some implementations compare word instead
-            // of byte at a time and will happily read past end of input
-            if (!strncmp(s, (const char *)p, n))
-                if (p[n] == ']') {
-                    goto invalid_class_range;
-                }
-            s += n;
-            if (!*s) {
-                s++;
-                n++;
-            }
-        } while (n < 4);
-    }
 
     invert = false;
     if (*p == '^') {
@@ -913,12 +1271,6 @@ static int re_parse_char_class(REParseState *s, const uint8_t **pp)
         c1 = get_class_atom(s, cr1, &p, true);
         if ((int)c1 < 0) {
             goto fail;
-        }
-        if (*p == '-' && p[1] == ']' && s->unicode_sets) {
-            if (c1 >= CLASS_RANGE_BASE) {
-                cr_free(cr1);
-            }
-            goto invalid_class_range;
         }
         if (*p == '-' && p[1] != ']') {
             const uint8_t *p0 = p + 1;
@@ -1253,19 +1605,39 @@ static bool group_name_in_same_alternative(REParseState *s, const char *name)
 
 static int re_parse_disjunction(REParseState *s, bool is_backward_dir);
 
-static int re_emit_rgi_emoji(REParseState *s, bool is_backward_dir)
+/* Emit compact range alternatives directly for standalone properties. The
+   same length-ordered rows serve individual properties and the full RGI set. */
+static int re_emit_emoji_property(REParseState *s, int prop, bool backward)
 {
-    const uint8_t *start = s->buf_start, *end = s->buf_end, *ptr = s->buf_ptr;
-    int ret;
-
-    /* Compile only noncapturing branches from the generated Unicode data. */
-    s->buf_start = s->buf_ptr = unicode_rgi_emoji_pattern;
-    s->buf_end = unicode_rgi_emoji_pattern + sizeof(unicode_rgi_emoji_pattern) - 1;
-    ret = re_parse_disjunction(s, is_backward_dir);
-    s->buf_start = start;
-    s->buf_end = end;
-    s->buf_ptr = ptr;
-    return ret;
+    int jumps = -1;
+    const uint16_t *row = re_next_emoji_product(re_emoji_products, prop);
+    while (row) {
+        int length = row[1];
+        const uint16_t *next = re_next_emoji_product(row + 2 + length, prop);
+        int split = next ? re_emit_op_u32(s, REOP_split_next_first, 0) : -1;
+        for (int i = 0; i < length; i++) {
+            const uint32_t *ranges = re_emoji_ranges + row[2 + (backward ? length - 1 - i : i)];
+            if (backward) re_emit_op(s, REOP_prev);
+            if (ranges[0] == 2 && ranges[2] == ranges[1] + 1)
+                re_emit_char(s, ranges[1]);
+            else if (re_emit_intervals(s, ranges + 1, ranges[0]))
+                return -1;
+            if (backward) re_emit_op(s, REOP_prev);
+        }
+        if (next) {
+            jumps = re_emit_op_u32(s, REOP_goto, jumps);
+            if (s->byte_code.error)
+                return re_parse_out_of_memory(s);
+            put_u32(s->byte_code.buf + split, s->byte_code.size - split - 4);
+        }
+        row = next;
+    }
+    while (jumps != -1) {
+        int next = get_u32(s->byte_code.buf + jumps);
+        put_u32(s->byte_code.buf + jumps, s->byte_code.size - jumps - 4);
+        jumps = next;
+    }
+    return 0;
 }
 
 static int re_parse_modifiers(REParseState *s, const uint8_t **pp)
@@ -1469,14 +1841,15 @@ parse_capture:
         }
         break;
     case '\\':
-        if (s->unicode_sets &&
-            !strncmp((const char *)p, "\\p{RGI_Emoji}", sizeof("\\p{RGI_Emoji}") - 1)) {
-            last_atom_start = s->byte_code.size;
-            last_capture_count = s->capture_count;
-            if (re_emit_rgi_emoji(s, is_backward_dir))
-                return -1;
-            p += sizeof("\\p{RGI_Emoji}") - 1;
-            break;
+        if (s->unicode_sets) {
+            int prop = re_emoji_property(&p);
+            if (prop >= 0) {
+                last_atom_start = s->byte_code.size;
+                last_capture_count = s->capture_count;
+                if (re_emit_emoji_property(s, prop, is_backward_dir))
+                    return -1;
+                break;
+            }
         }
         switch (p[1]) {
         case 'b':
@@ -1579,6 +1952,11 @@ parse_capture:
     case '[':
         last_atom_start = s->byte_code.size;
         last_capture_count = s->capture_count;
+        if (s->unicode_sets) {
+            if (re_emit_set(s, &p, is_backward_dir))
+                return -1;
+            break;
+        }
         if (is_backward_dir) {
             re_emit_op(s, REOP_prev);
         }
@@ -1619,13 +1997,7 @@ normal_char:
             if (s->scoped_flags & LRE_FLAG_IGNORECASE) {
                 c = lre_canonicalize(c, s->is_unicode);
             }
-            if (c <= 0x7f) {
-                re_emit_op_u8(s, re_scoped_opcode(s, REOP_char8, LRE_FLAG_IGNORECASE), c);
-            } else if (c <= 0xffff) {
-                re_emit_op_u16(s, re_scoped_opcode(s, REOP_char16, LRE_FLAG_IGNORECASE), c);
-            } else {
-                re_emit_op_u32(s, re_scoped_opcode(s, REOP_char32, LRE_FLAG_IGNORECASE), c);
-            }
+            re_emit_char(s, c);
         }
         if (is_backward_dir) {
             re_emit_op(s, REOP_prev);

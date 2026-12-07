@@ -1,0 +1,107 @@
+Intl Temporal Test262 — ZonedDateTime differences across time-zone transitions
+Test262 revision a6f387de323eb9ae56448bdb71c5d315df631ce4
+Release arm64 macOS with named time zones, Hebrew, and Browse locale packs.
+
+Core Temporal: 4,577 files passed, 0 failed, 0 skipped (9,154 executions).
+Intl Temporal before: 1,288 files passed, 714 failed, 2 skipped.
+Intl Temporal after: 1,297 files passed, 705 failed, 2 skipped.
+All six targeted ZonedDateTime files and three Duration.round files pass.
+No previously passing files failed.
+
+Core rerun:
+  build/temporal/run-test262 -t 1 -c test262.conf -c test262-temporal.conf -a \
+    -d test262/test/built-ins/Temporal
+Intl rerun (set JAXCORE_TEST_LOCALE_DIR to the Browse locale pack directory):
+  build/temporal/run-test262 -t 1 -c test262-intl.conf -c test262-temporal.conf \
+    -d test262/test/intl402/Temporal
+
+Remaining Intl diagnostics
+  675 files report an unsupported calendar.
+  30 report other errors. Mixed-calendar files stop at their first failure.
+     21 from
+      3 prototype/withCalendar
+      2 (namespace)
+      1 prototype/toZonedDateTime
+      1 prototype/with
+      1 prototype/equals
+      1 prototype/withPlainTime
+
+Still skipped
+
+Duration/prototype/toLocaleString/returns-same-results-as-DurationFormat.js
+Duration/prototype/toLocaleString/taint-duration-prototype.js
+
+Newly passing files
+
+Duration/prototype/round/adjust-rounded-duration-days.js
+Duration/prototype/round/dst-balancing-result.js
+Duration/prototype/round/relativeto-string-datetime.js
+ZonedDateTime/prototype/since/dst-balancing-result.js
+ZonedDateTime/prototype/since/dst-rounding-result.js
+ZonedDateTime/prototype/since/same-date-reverse-wallclock.js
+ZonedDateTime/prototype/until/dst-balancing-result.js
+ZonedDateTime/prototype/until/dst-rounding-result.js
+ZonedDateTime/prototype/until/same-date-reverse-wallclock.js
+
+Other failures and first diagnostics
+
+PlainDate/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainDate/from/calendarresolvefields-error-ordering-japanese.js
+  Test262Error: Missing year/era throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainDate/from/roundtrip-from-string.js
+  RangeError: invalid ISO string
+PlainDate/prototype/toZonedDateTime/dst-skipped-cross-midnight.js
+  Test262Error: start of day is 30 minutes earlier than following the disambiguation strategy for midnight: minutes result: Expected SameValue(«0», «30») to be true
+PlainDate/prototype/withCalendar/calendar-time-string.js
+  Test262Error: Calendar created from string "T11:30[u-ca=buddhist]" Expected SameValue(«"iso8601"», «"buddhist"») to be true
+PlainDateTime/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainDateTime/from/roundtrip-from-string.js
+  RangeError: invalid ISO string
+PlainDateTime/prototype/withCalendar/calendar-time-string.js
+  Test262Error: Calendar created from string "T11:30[u-ca=buddhist]" Expected SameValue(«"iso8601"», «"buddhist"») to be true
+PlainMonthDay/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainMonthDay/from/calendarresolvefields-error-ordering-islamic.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainMonthDay/from/coptic-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/dont-calculate-month-info-for-out-of-range-year.js
+  Test262Error: buddhist bails out when year is -999999 Expected a RangeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/ethioaa-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/ethiopic-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/fields-missing-properties.js
+  Test262Error: month, day with non-iso8601 calendar Expected a TypeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/fields-object.js
+  Test262Error: month and non-ISO string calendar Expected a TypeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/fields-underspecified.js
+  Test262Error: no monthCode or year specification, non-ISO Gregorian Expected a TypeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/islamic-civil-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/islamic-tbla-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/prototype/with/fields-missing-properties.js
+  Test262Error: nonIso8601MonthDay.with({month}) Expected a TypeError to be thrown but no exception was thrown at all
+PlainYearMonth/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainYearMonth/from/calendarresolvefields-error-ordering-japanese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+ZonedDateTime/construct-non-utc-non-iso.js
+  Test262Error: weekOfYear Expected SameValue(«47», «undefined») to be true
+ZonedDateTime/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+ZonedDateTime/from/dst-skipped-cross-midnight.js
+  Test262Error: start of day is 30 minutes earlier than following the disambiguation strategy for midnight: minutes result: Expected SameValue(«0», «30») to be true
+ZonedDateTime/from/roundtrip-from-string.js
+  RangeError: expected an ISO zoned string with UTC or a fixed offset
+ZonedDateTime/links.js
+  Test262Error: link=Africa/Asmera, zone=Africa/Asmara Expected SameValue(«false», «true») to be true
+ZonedDateTime/prototype/equals/canonicalize-timezone.js
+  Test262Error: Time zone name Atlantic/Jan_Mayen should be canonicalized to Arctic/Longyearbyen
+ZonedDateTime/prototype/withCalendar/calendar-time-string.js
+  Test262Error: Calendar created from string "T11:30[u-ca=buddhist]" Expected SameValue(«"iso8601"», «"buddhist"») to be true
+ZonedDateTime/prototype/withPlainTime/dst-skipped-cross-midnight.js
+  Test262Error: start of day is 30 minutes earlier than following the disambiguation strategy for midnight: minutes result: Expected SameValue(«0», «30») to be true

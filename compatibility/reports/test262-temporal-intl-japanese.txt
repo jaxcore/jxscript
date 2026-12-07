@@ -1,0 +1,240 @@
+Intl Temporal Test262 — Japanese calendar
+Test262 revision a6f387de323eb9ae56448bdb71c5d315df631ce4
+Release arm64 macOS with named time zones, Hebrew, and Browse locale packs.
+
+Core Temporal: 4,577 files passed, 0 failed, 0 skipped (9,154 executions).
+Intl Temporal before: 1,297 files passed, 705 failed, 2 skipped.
+Intl Temporal after: 1,442 files passed, 560 failed, 2 skipped.
+All 127 Japanese-named files passed. 145 files are newly passing, with no new failures.
+Separate Intl survey with Temporal enabled: 650 passed, 13 failed.
+Smoke tests verify all five era transitions and formatter parts across Heisei and Reiwa.
+
+Core rerun:
+  build/temporal/run-test262 -t 1 -c test262.conf -c test262-temporal.conf -a \
+    -d test262/test/built-ins/Temporal
+Intl rerun (set JAXCORE_TEST_LOCALE_DIR to the Browse locale pack directory):
+  build/temporal/run-test262 -t 1 -c test262-intl.conf -c test262-temporal.conf \
+    -d test262/test/intl402/Temporal
+
+Remaining Intl diagnostics
+  532 files report an unsupported calendar.
+  28 report other errors. Mixed-calendar files stop at their first failure.
+     19 from
+      3 prototype/withCalendar
+      2 (namespace)
+      1 prototype/toZonedDateTime
+      1 prototype/with
+      1 prototype/equals
+      1 prototype/withPlainTime
+
+Still skipped
+
+Duration/prototype/toLocaleString/returns-same-results-as-DurationFormat.js
+Duration/prototype/toLocaleString/taint-duration-prototype.js
+
+Newly passing files
+
+PlainDate/from/calendarresolvefields-error-ordering-japanese.js
+PlainDate/from/canonicalize-era-codes-non-gregorian.js
+PlainDate/from/era-boundary-japanese.js
+PlainDate/from/era-japanese.js
+PlainDate/from/japanese-pre-meiji.js
+PlainDate/from/remapping-era.js
+PlainDate/prototype/add/basic-japanese.js
+PlainDate/prototype/add/constrain-day-japanese.js
+PlainDate/prototype/add/era-boundary-japanese.js
+PlainDate/prototype/add/leap-year-japanese.js
+PlainDate/prototype/add/month-boundary-japanese.js
+PlainDate/prototype/add/proleptic-japanese.js
+PlainDate/prototype/daysInMonth/basic-japanese.js
+PlainDate/prototype/daysInYear/basic-japanese.js
+PlainDate/prototype/inLeapYear/basic-japanese.js
+PlainDate/prototype/monthsInYear/basic-japanese.js
+PlainDate/prototype/since/basic-japanese.js
+PlainDate/prototype/since/calendar-mismatch.js
+PlainDate/prototype/since/era-boundary-japanese.js
+PlainDate/prototype/since/leap-year-japanese.js
+PlainDate/prototype/since/proleptic-japanese.js
+PlainDate/prototype/since/wrapping-at-end-of-month-japanese.js
+PlainDate/prototype/subtract/basic-japanese.js
+PlainDate/prototype/subtract/constrain-day-japanese.js
+PlainDate/prototype/subtract/era-boundary-japanese.js
+PlainDate/prototype/subtract/leap-year-japanese.js
+PlainDate/prototype/subtract/month-boundary-japanese.js
+PlainDate/prototype/subtract/proleptic-japanese.js
+PlainDate/prototype/until/basic-japanese.js
+PlainDate/prototype/until/calendar-mismatch.js
+PlainDate/prototype/until/era-boundary-japanese.js
+PlainDate/prototype/until/leap-year-japanese.js
+PlainDate/prototype/until/proleptic-japanese.js
+PlainDate/prototype/until/wrapping-at-end-of-month-japanese.js
+PlainDate/prototype/with/basic-japanese.js
+PlainDate/prototype/with/calendarresolvefields-error-ordering-japanese.js
+PlainDate/prototype/with/constrain-day-japanese.js
+PlainDate/prototype/with/cross-era-boundary.js
+PlainDate/prototype/with/leap-year-japanese.js
+PlainDate/prototype/with/mutually-exclusive-fields-japanese.js
+PlainDate/prototype/with/wrapping-at-end-of-month-japanese.js
+PlainDateTime/from/canonicalize-era-codes-non-gregorian.js
+PlainDateTime/from/era-boundary-japanese.js
+PlainDateTime/from/era-japanese.js
+PlainDateTime/prototype/add/basic-japanese.js
+PlainDateTime/prototype/add/constrain-day-japanese.js
+PlainDateTime/prototype/add/era-boundary-japanese.js
+PlainDateTime/prototype/add/leap-year-japanese.js
+PlainDateTime/prototype/add/month-boundary-japanese.js
+PlainDateTime/prototype/add/proleptic-japanese.js
+PlainDateTime/prototype/daysInMonth/basic-japanese.js
+PlainDateTime/prototype/daysInYear/basic-japanese.js
+PlainDateTime/prototype/inLeapYear/basic-japanese.js
+PlainDateTime/prototype/monthsInYear/basic-japanese.js
+PlainDateTime/prototype/since/basic-japanese.js
+PlainDateTime/prototype/since/era-boundary-japanese.js
+PlainDateTime/prototype/since/leap-year-japanese.js
+PlainDateTime/prototype/since/proleptic-japanese.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-japanese.js
+PlainDateTime/prototype/subtract/basic-japanese.js
+PlainDateTime/prototype/subtract/constrain-day-japanese.js
+PlainDateTime/prototype/subtract/era-boundary-japanese.js
+PlainDateTime/prototype/subtract/leap-year-japanese.js
+PlainDateTime/prototype/subtract/month-boundary-japanese.js
+PlainDateTime/prototype/subtract/proleptic-japanese.js
+PlainDateTime/prototype/until/basic-japanese.js
+PlainDateTime/prototype/until/era-boundary-japanese.js
+PlainDateTime/prototype/until/leap-year-japanese.js
+PlainDateTime/prototype/until/proleptic-japanese.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-japanese.js
+PlainDateTime/prototype/with/basic-japanese.js
+PlainDateTime/prototype/with/calendarresolvefields-error-ordering-japanese.js
+PlainDateTime/prototype/with/constrain-day-japanese.js
+PlainDateTime/prototype/with/leap-year-japanese.js
+PlainDateTime/prototype/with/mutually-exclusive-fields-japanese.js
+PlainDateTime/prototype/with/wrapping-at-end-of-month-japanese.js
+PlainMonthDay/from/japanese-month-codes.js
+PlainYearMonth/from/calendarresolvefields-error-ordering-japanese.js
+PlainYearMonth/from/canonicalize-era-codes-non-gregorian.js
+PlainYearMonth/from/era-boundary-japanese.js
+PlainYearMonth/from/era-japanese.js
+PlainYearMonth/from/reference-day-japanese.js
+PlainYearMonth/from/remapping-era.js
+PlainYearMonth/prototype/add/basic-japanese.js
+PlainYearMonth/prototype/add/era-boundary-japanese.js
+PlainYearMonth/prototype/add/leap-year-japanese.js
+PlainYearMonth/prototype/daysInMonth/basic-japanese.js
+PlainYearMonth/prototype/daysInYear/basic-japanese.js
+PlainYearMonth/prototype/inLeapYear/basic-japanese.js
+PlainYearMonth/prototype/monthsInYear/basic-japanese.js
+PlainYearMonth/prototype/since/basic-japanese.js
+PlainYearMonth/prototype/since/calendar-mismatch.js
+PlainYearMonth/prototype/since/era-boundary-japanese.js
+PlainYearMonth/prototype/subtract/basic-japanese.js
+PlainYearMonth/prototype/subtract/era-boundary-japanese.js
+PlainYearMonth/prototype/subtract/leap-year-japanese.js
+PlainYearMonth/prototype/until/basic-japanese.js
+PlainYearMonth/prototype/until/calendar-mismatch.js
+PlainYearMonth/prototype/until/era-boundary-japanese.js
+PlainYearMonth/prototype/with/basic-japanese.js
+PlainYearMonth/prototype/with/calendarresolvefields-error-ordering-japanese.js
+PlainYearMonth/prototype/with/cross-era-boundary.js
+PlainYearMonth/prototype/with/mutually-exclusive-fields-japanese.js
+ZonedDateTime/compare/disregards-calendar-if-exact-times-equal.js
+ZonedDateTime/from/canonicalize-era-codes-non-gregorian.js
+ZonedDateTime/from/era-boundary-japanese.js
+ZonedDateTime/from/era-japanese.js
+ZonedDateTime/prototype/add/basic-japanese.js
+ZonedDateTime/prototype/add/constrain-day-japanese.js
+ZonedDateTime/prototype/add/era-boundary-japanese.js
+ZonedDateTime/prototype/add/leap-year-japanese.js
+ZonedDateTime/prototype/add/month-boundary-japanese.js
+ZonedDateTime/prototype/add/proleptic-japanese.js
+ZonedDateTime/prototype/daysInMonth/basic-japanese.js
+ZonedDateTime/prototype/daysInYear/basic-japanese.js
+ZonedDateTime/prototype/inLeapYear/basic-japanese.js
+ZonedDateTime/prototype/monthsInYear/basic-japanese.js
+ZonedDateTime/prototype/since/basic-japanese.js
+ZonedDateTime/prototype/since/calendar-mismatch.js
+ZonedDateTime/prototype/since/era-boundary-japanese.js
+ZonedDateTime/prototype/since/leap-year-japanese.js
+ZonedDateTime/prototype/since/proleptic-japanese.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-japanese.js
+ZonedDateTime/prototype/subtract/basic-japanese.js
+ZonedDateTime/prototype/subtract/constrain-day-japanese.js
+ZonedDateTime/prototype/subtract/era-boundary-japanese.js
+ZonedDateTime/prototype/subtract/leap-year-japanese.js
+ZonedDateTime/prototype/subtract/month-boundary-japanese.js
+ZonedDateTime/prototype/subtract/proleptic-japanese.js
+ZonedDateTime/prototype/until/basic-japanese.js
+ZonedDateTime/prototype/until/calendar-mismatch.js
+ZonedDateTime/prototype/until/era-boundary-japanese.js
+ZonedDateTime/prototype/until/leap-year-japanese.js
+ZonedDateTime/prototype/until/proleptic-japanese.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-japanese.js
+ZonedDateTime/prototype/with/basic-japanese.js
+ZonedDateTime/prototype/with/calendarresolvefields-error-ordering-japanese.js
+ZonedDateTime/prototype/with/constrain-day-japanese.js
+ZonedDateTime/prototype/with/leap-year-japanese.js
+ZonedDateTime/prototype/with/mutually-exclusive-fields-japanese.js
+ZonedDateTime/prototype/with/wrapping-at-end-of-month-japanese.js
+ZonedDateTime/prototype/withCalendar/basic.js
+ZonedDateTime/prototype/withCalendar/calendar-case-insensitive.js
+ZonedDateTime/prototype/withCalendar/preserves-instant.js
+ZonedDateTime/prototype/withCalendar/preserves-time-zone.js
+
+Other failures and first diagnostics
+
+PlainDate/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainDate/from/roundtrip-from-string.js
+  RangeError: invalid ISO string
+PlainDate/prototype/toZonedDateTime/dst-skipped-cross-midnight.js
+  Test262Error: start of day is 30 minutes earlier than following the disambiguation strategy for midnight: minutes result: Expected SameValue(«0», «30») to be true
+PlainDate/prototype/withCalendar/calendar-time-string.js
+  Test262Error: Calendar created from string "T11:30[u-ca=buddhist]" Expected SameValue(«"iso8601"», «"buddhist"») to be true
+PlainDateTime/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainDateTime/from/roundtrip-from-string.js
+  RangeError: invalid ISO string
+PlainDateTime/prototype/withCalendar/calendar-time-string.js
+  Test262Error: Calendar created from string "T11:30[u-ca=buddhist]" Expected SameValue(«"iso8601"», «"buddhist"») to be true
+PlainMonthDay/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainMonthDay/from/calendarresolvefields-error-ordering-islamic.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainMonthDay/from/coptic-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/dont-calculate-month-info-for-out-of-range-year.js
+  Test262Error: buddhist bails out when year is -999999 Expected a RangeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/ethioaa-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/ethiopic-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/fields-missing-properties.js
+  Test262Error: month, day with non-iso8601 calendar Expected a TypeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/fields-object.js
+  Test262Error: month and non-ISO string calendar Expected a TypeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/fields-underspecified.js
+  Test262Error: no monthCode or year specification, non-ISO Gregorian Expected a TypeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/islamic-civil-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/islamic-tbla-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/prototype/with/fields-missing-properties.js
+  Test262Error: nonIso8601MonthDay.with({month}) Expected a TypeError to be thrown but no exception was thrown at all
+PlainYearMonth/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+ZonedDateTime/construct-non-utc-non-iso.js
+  Test262Error: weekOfYear Expected SameValue(«47», «undefined») to be true
+ZonedDateTime/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+ZonedDateTime/from/dst-skipped-cross-midnight.js
+  Test262Error: start of day is 30 minutes earlier than following the disambiguation strategy for midnight: minutes result: Expected SameValue(«0», «30») to be true
+ZonedDateTime/from/roundtrip-from-string.js
+  RangeError: expected an ISO zoned string with UTC or a fixed offset
+ZonedDateTime/links.js
+  Test262Error: link=Africa/Asmera, zone=Africa/Asmara Expected SameValue(«false», «true») to be true
+ZonedDateTime/prototype/equals/canonicalize-timezone.js
+  Test262Error: Time zone name Atlantic/Jan_Mayen should be canonicalized to Arctic/Longyearbyen
+ZonedDateTime/prototype/withCalendar/calendar-time-string.js
+  Test262Error: Calendar created from string "T11:30[u-ca=buddhist]" Expected SameValue(«"iso8601"», «"buddhist"») to be true
+ZonedDateTime/prototype/withPlainTime/dst-skipped-cross-midnight.js
+  Test262Error: start of day is 30 minutes earlier than following the disambiguation strategy for midnight: minutes result: Expected SameValue(«0», «30») to be true

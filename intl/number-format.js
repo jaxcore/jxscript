@@ -1,3 +1,6 @@
+#ifdef JX_INTL_TEMPORAL
+#define JX_INTL_DURATION_FORMAT
+#endif
 // Loaded on first access to Intl. The native lookup reads this realm's default.
 (function (lookup, createDateFormat, canonicalRegion, createCollator, displayLabel, createInstance, enumerationData) {
     "use strict";
@@ -32,24 +35,49 @@
     }
     function invalidTag() { throw new RangeError("Invalid locale"); }
 
-    function canonicalBase(parts,dateLookup) {
+    // Build locale subtags without consulting replaceable Array prototype methods.
+    function subtags(parts, start = 0, end = parts.length) {
+        let text = "";
+        for (let i = start; i < end; i++) text += (i === start ? "" : "-") + parts[i];
+        return text;
+    }
+    function sorted(values) {
+        const list = [...values];
+        for (let i = 1; i < list.length; i++) {
+            const value = list[i];
+            let j = i;
+            while (j && list[j - 1] > value) {
+                list[j] = list[j - 1];
+                j--;
+            }
+            list[j] = value;
+        }
+        return list;
+    }
+
+    function canonicalBase(parts, end, dateLookup) {
         // The engine lookup also validates language, script, region and variants.
         const language = parts[0];
         if (language === "eng") parts[0] = "en";
         if (language === "fra" || language === "fre") parts[0] = "fr";
         let i = 1;
-        if (/^[a-z]{4}$/.test(parts[i] || "")) {
+        if (/^[a-z]{4}$/.test(i < end ? parts[i] : "")) {
             parts[i] = parts[i] === "qaai" ? "Zinh" : parts[i][0].toUpperCase() + parts[i].slice(1);
             i++;
         }
-        if (/^(?:[a-z]{2}|[0-9]{3})$/.test(parts[i] || "")) {
+        if (/^(?:[a-z]{2}|[0-9]{3})$/.test(i < end ? parts[i] : "")) {
             parts[i] = canonicalRegion(parts[i].toUpperCase());
             i++;
         }
-        const tag = parts.join("-");
+        const tag = subtags(parts, 0, end);
         const base = dateLookup ? lookup(tag,false) : lookup(tag);
-        const variants = parts.slice(i).map(v => v === "heploc" ? "alalc97" : v === "polytoni" ? "polyton" : v);
-        return {base, tag:parts.slice(0,i).concat([...new Set(variants)].sort()).join("-")};
+        if (i === end) return {__proto__: null, base, tag};
+        const variants = new Set();
+        for (let j = i; j < end; j++) {
+            const v = parts[j];
+            variants.add(v === "heploc" ? "alalc97" : v === "polytoni" ? "polyton" : v);
+        }
+        return {__proto__: null, base, tag:subtags(parts, 0, i) + "-" + subtags(sorted(variants))};
     }
 
     function unicodeExtension(parts) {
@@ -61,27 +89,33 @@
             if (!/^[a-z0-9][a-z]$/.test(key)) invalidTag();
             const start = i;
             while (i < parts.length && parts[i].length >= 3) i++;
-            let value = parts.slice(start,i).join("-");
+            let value = subtags(parts, start, i);
             if (value === "true" || (key === "kn" && value === "yes")) value = "";
             if (key === "ca" && value === "islamicc") value = "islamic-civil";
             if (!keywords.has(key)) keywords.set(key,value);
         }
-        return [...attributes].sort().concat([...keywords.keys()].sort().map(key =>
-            keywords.get(key) ? key + "-" + keywords.get(key) : key)).join("-");
+        let text = subtags(sorted(attributes));
+        for (const key of sorted(keywords.keys())) {
+            const value = keywords.get(key);
+            text += (text ? "-" : "") + key + (value ? "-" + value : "");
+        }
+        return text;
     }
 
     function transformExtension(parts) {
         let i = 0;
         while (i < parts.length && !/^[a-z][0-9]$/.test(parts[i])) i++;
-        const language = i ? canonicalBase(parts.slice(0,i)).tag.toLowerCase() : "";
-        const fields = [];
+        const language = i ? canonicalBase(parts, i).tag.toLowerCase() : "";
+        // Compact complete fields into the already-consumed slots.
+        let count = 0;
         while (i < parts.length) {
             const key = parts[i++], start = i;
             while (i < parts.length && parts[i].length >= 3) i++;
             if (!/^[a-z][0-9]$/.test(key) || i === start) invalidTag();
-            fields.push(key + "-" + parts.slice(start,i).join("-"));
+            parts[count++] = key + "-" + subtags(parts, start, i);
         }
-        return [language,...fields.sort()].filter(Boolean).join("-");
+        parts.length = count;
+        return language + (language && count ? "-" : "") + subtags(sorted(parts));
     }
 
     function parseLocale(tag,dateLookup) {
@@ -89,7 +123,7 @@
         const parts = tag.toLowerCase().split("-");
         let i = 0;
         do { i++; } while (i < parts.length && parts[i].length !== 1);
-        const result = canonicalBase(parts.slice(0,i),dateLookup);
+        const result = canonicalBase(parts, i, dateLookup);
         const extensions = new Map();
         let privateUse = "";
         while (i < parts.length) {
@@ -99,22 +133,32 @@
                 i++;
             }
             if (start === i || extensions.has(key)) invalidTag();
-            const values = parts.slice(start,i);
-            if (key === "x") privateUse = "-x-" + values.join("-");
+            const values = subtags(parts, start, i);
+            if (key === "x") privateUse = "-x-" + values;
             else {
-                const suffix = key === "u" ? unicodeExtension(values) :
-                    key === "t" ? transformExtension(values) : values.join("-");
+                const suffix = key === "u" ? unicodeExtension(values.split("-")) :
+                    key === "t" ? transformExtension(values.split("-")) : values;
                 extensions.set(key,suffix);
             }
         }
         result.unicode = extensions.get("u") || "";
         result.nu = /(?:^|-)nu-([a-z0-9]{3,8})(?=$|-[a-z0-9]{2}(?:-|$))/.exec(extensions.get("u") || "")?.[1];
-        for (const key of [...extensions.keys()].sort()) result.tag += "-" + key + "-" + extensions.get(key);
+        for (const key of sorted(extensions.keys())) result.tag += "-" + key + "-" + extensions.get(key);
         result.tag += privateUse;
         return result;
     }
 
+#ifdef JX_INTL_LOCALE
+    const localeSlots = arguments[arguments.length - 1];
+#endif
     function forEachLocale(locales, visit, dateLookup) {
+#ifdef JX_INTL_LOCALE
+        const single = localeSlots(locales)?.locale;
+        if (single !== undefined) {
+            visit(parseLocale(single,dateLookup));
+            return;
+        }
+#endif
         if (locales === undefined) return;
         if (locales === null) throw new TypeError("Invalid locales");
         const list = typeof locales === "string" ? [locales] : Object(locales);
@@ -124,14 +168,29 @@
             const item = list[i];
             if (item === null || !["string", "object", "function"].includes(typeof item))
                 throw new TypeError("Invalid locale");
+#ifdef JX_INTL_LOCALE
+            visit(parseLocale(localeSlots(item)?.locale ?? `${item}`,dateLookup));
+#else
             visit(parseLocale(`${item}`,dateLookup));
+#endif
         }
+    }
+
+    // Chinese data bundles use script tags even when lookup matched a shorter
+    // language or a traditional-Chinese region. Keep the public match separate.
+    function matchedLocale(base, tag) {
+        if (base === "zh-Hans" && !/^zh-Hans(?:-|$)/.test(tag)) return "zh";
+        if (base === "zh-Hant") return /^zh-(?:TW|HK|MO)(?=-|$)/.exec(tag)?.[0] ?? base;
+        return base;
     }
 
     function resolve(locales,dateLookup) {
         let matched;
-        forEachLocale(locales, ({base,nu,unicode}) => {
-            if (!matched && base) matched = dateLookup ? [base,unicode,nu] : [base,nu];
+        forEachLocale(locales, ({base,nu,unicode,tag}) => {
+            if (!matched && base) {
+                const locale = matchedLocale(base, tag);
+                matched = dateLookup ? [base,unicode,nu,locale] : [base,nu,locale];
+            }
         },dateLookup);
         return matched || [dateLookup ? lookup(undefined,false) : lookup(), false];
     }
@@ -414,7 +473,19 @@
         if (state.labels) {
             const singular = !m.special && !m.power && (french ?
                 m.integer === "0" || m.integer === "1" : m.integer === "1" && !m.fraction);
+#ifdef JX_INTL_DURATION_FORMAT
+            let form = singular ? 0 : 1;
+            if (!state.named && !m.special && (o.locale === "sr" || o.locale.startsWith("sr-"))) {
+                // Serbian uses the visible fraction digits when present.
+                const lastTwo = Number((m.fraction || m.integer).slice(-2));
+                const last = lastTwo % 10;
+                form = last === 1 && lastTwo !== 11 ? 0 :
+                    last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 2 : 1;
+            }
+            const label = state.labels[form] ?? state.labels[1];
+#else
             const label = state.labels[singular ? 0 : 1];
+#endif
             const name = label.trimStart();
             if (name.length < label.length) emit("literal",label.slice(0,label.length-name.length));
             emit(state.named ? "currency" : "unit",name);
@@ -521,6 +592,9 @@
             return pattern.includes("{0}") ? pattern : "{0}" + pattern;
         }
         const forms = [labels[offset],labels[offset+1] || labels[offset]];
+#ifdef JX_INTL_DURATION_FORMAT
+        if (labels.length > 9) forms.push(labels[9 + offset / 3] || forms[1]);
+#endif
         return forms.map(form => expand(per).replace("{0}",() => expand(form)).split("{0}"));
     }
 
@@ -539,7 +613,7 @@
     }
 
     function initializeNumberFormat(instance, locales, options) {
-        const [base, extension] = resolve(locales);
+        const [base, extension, locale = base] = resolve(locales);
         if (options === null) throw new TypeError("Invalid options");
         const opts = options === undefined ? {__proto__: null} : Object(options);
         choice(opts,"localeMatcher","best fit",["best fit","lookup"]);
@@ -579,9 +653,15 @@
         let labels;
         let unitPrefix;
         if (style === "unit") {
+#ifdef JX_INTL_DURATION_FORMAT
+            const forms = unitLabels(rows,unitDisplay);
+            unitPrefix = forms[0][0];
+            labels = forms.map(form => form[1]);
+#else
             const [one,other] = unitLabels(rows,unitDisplay);
             unitPrefix = one[0];
             labels = [one[1],other[1]];
+#endif
         }
         if (named) {
             const [prefix,one,other,suffix] = (data.currencyName ?? currency).split("^");
@@ -634,7 +714,7 @@
         else if (!grouping) grouping = false;
         else if (grouping === true) grouping = "always";
         else grouping = choice({useGrouping:grouping},"useGrouping","auto",["auto","min2","always"]);
-        const o = {__proto__: null, locale:base + (extension === numberingSystem ? "-u-nu-"+extension : ""),
+        const o = {__proto__: null, locale:locale + (extension === numberingSystem ? "-u-nu-"+extension : ""),
             numberingSystem, style};
         if (style === "currency") Object.assign(o,{currency,currencyDisplay:display,currencySign});
         if (style === "unit") Object.assign(o,{unit,unitDisplay});
@@ -767,7 +847,7 @@
 #ifdef JX_INTL_TEMPORAL
                 return enumerationData(3).sort();
 #else
-                return ["gregory", "iso8601"];
+                return enumerationData(3)?.sort() ?? ["gregory", "iso8601"];
 #endif
             case "collation": return ["eor", "phonebk"];
             case "currency": return enumerationData(0);
@@ -787,29 +867,85 @@
             }
         }
     };
+#ifdef JX_INTL_DURATION_FORMAT
+    const durationRecord = arguments[7];
+#ifndef JX_INTL_TEMPORAL
+    const exposeListFormat = arguments[8];
+#endif
+#endif
+#if defined(JX_INTL_DURATION_FORMAT) || defined(JX_INTL_LIST_FORMAT)
+#include "list-format.js"
+#endif
+#ifdef JX_INTL_DURATION_FORMAT
+#include "duration-format.js"
+#endif
     let dates, collation;
     function collatorService() {
         return collation ??= createCollator(forEachLocale,choice,() => lookup(undefined,true), wrapConstructor);
     }
+#ifdef JX_INTL_PLURAL_RULES
+#include "plural-rules.js"
+#endif
+#ifdef JX_INTL_RELATIVE_TIME_FORMAT
+#include "relative-time-format.js"
+#endif
     function dateService() { return dates ??= createDateFormat(locales => resolve(locales,true), choice, supportedLocales, selectNumberingSystem, digitSets, localizeDigits, wrapConstructor); }
     return function (value, locales, options, dateMethod) {
+        // String locale casing uses the first request, even without formatting data.
+        if (arguments.length === 2) {
+            let first;
+            forEachLocale(locales, ({tag}) => { first ??= tag; });
+            return first;
+        }
         if (arguments.length === 1) {
             if (value === 0) return NumberFormat;
             if (value === 1) return DisplayNames;
+#ifdef JX_INTL_PLURAL_RULES
+#ifdef JX_INTL_RELATIVE_TIME_FORMAT
+            if (value === 5) return RelativeTimeFormat;
+#endif
+            if (value === 4) return PluralRules;
+#endif
+#ifdef JX_INTL_DURATION_FORMAT
+            if (value === 2) return DurationFormat;
+#endif
+#if defined(JX_INTL_DURATION_FORMAT) || defined(JX_INTL_LIST_FORMAT)
+            if (value === 3) return ListFormat;
+#endif
             return value === true ? collatorService().Collator : dateService().DateTimeFormat;
         }
         // The string method passes its converted second string; date methods pass an integer ID.
         if (arguments.length === 4 && typeof dateMethod === "string")
             return collatorService().compare(value,dateMethod,locales,options);
+#ifdef JX_INTL_TEMPORAL
+        if (arguments.length === 4 && dateMethod === 5) {
+            const formatter = new DurationFormat(locales, options);
+            return durationFormatText(durationFormatState(formatter),value);
+        }
+#endif
         if (arguments.length === 4) return dateService().formatDate(value, locales, options, dateMethod);
         if (arguments.length) {
             const formatter = new NumberFormat(locales, options);
             return render(stateOf(formatter), value);
         }
         return Object.defineProperties({},{
+#ifdef JX_INTL_RELATIVE_TIME_FORMAT
+            RelativeTimeFormat:{configurable:true,writable:true,value:RelativeTimeFormat},
+            ...(relativeExposePlural ? {PluralRules:{configurable:true,writable:true,value:PluralRules}} : {}),
+#elif defined(JX_INTL_PLURAL_RULES)
+            PluralRules:{configurable:true,writable:true,value:PluralRules},
+#endif
             supportedValuesOf:{configurable:true,writable:true,value:supportedValuesOf},
             DisplayNames:{configurable:true,writable:true,value:DisplayNames},
             NumberFormat:{configurable:true,writable:true,value:NumberFormat},
+#ifdef JX_INTL_DURATION_FORMAT
+            DurationFormat:{configurable:true,writable:true,value:DurationFormat},
+#endif
+#if defined(JX_INTL_DURATION_FORMAT) && !defined(JX_INTL_TEMPORAL)
+            ...(exposeListFormat ? {ListFormat:{configurable:true,writable:true,value:ListFormat}} : {}),
+#elif defined(JX_INTL_TEMPORAL) || defined(JX_INTL_LIST_FORMAT)
+            ListFormat:{configurable:true,writable:true,value:ListFormat},
+#endif
             [Symbol.toStringTag]:{configurable:true,value:"Intl"}
         });
     };

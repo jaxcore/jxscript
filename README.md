@@ -8,19 +8,23 @@ The fork adds embedded build profiles, compact international formatting, a lazy 
 
 On the optional-Atomics branch, the default portable profile includes Atomics, `waitAsync`, the six Uint8Array Base64 and hex methods, and explicit resource management. This profile passes 82,146 Test262 executions. Set `-DJAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT=OFF` to omit `using`, `await using` and the disposal builtins on smaller targets. [Atomics configuration](docs/optional-atomics.md) · [Uint8Array codecs](docs/uint8array-codecs.md) · [Explicit resource management measurements and reproduction](docs/explicit-resource-management.md)
 
+Set `-DJAXCORE_JS_LEGACY_REGEXP=ON` to enable legacy RegExp match properties such as `RegExp.$1`, `input` and `lastMatch`, plus realm and subclass checks for `RegExp.prototype.compile()`. The flag defaults to OFF in standalone and S31 builds. Source escaping and `RegExp.escape()` work in both configurations.
+
+Source-phase imports and deferred imports have independent, default-off build flags. Both are implemented on the desktop and can be enabled independently on S31. [Build settings, usage and test coverage](docs/import-phases.md)
+
 On December 4, 2026, Jaxcore JS passed **80,422 of 80,422 executions** in its pinned portable core Test262 profile. The run skipped 6,033 files and excluded 4,943. It includes proper tail calls, fixes to assignment evaluation order, and the ES2025 RegExp additions for inline modifiers and duplicate named capture groups. The separate ECMA-402 survey measures [international formatting](#international-formatting). [Test262 profile, runner output and reproduction commands](compatibility/STATUS.md#core-ecmascript-test262-baseline)
 
 ## DOM and web standards
 
-[JXDOM](https://github.com/jaxcore/jaxcore-browse/blob/HEAD/native/jxdom/README.md) supplies the DOM when Jaxcore JS runs inside JXQuickDraw. The following desktop results exercise that combination using selected suites from the upstream jsdom project and Web Platform Tests (WPT). The standalone JavaScript shell runs without a document.
+[JXDOM](https://github.com/jaxcore/jaxcore-browse/blob/HEAD/native/jxdom/README.md) supplies the DOM when Jaxcore JS runs inside JXWebView. The following desktop results exercise that combination using selected suites from the upstream jsdom project and Web Platform Tests (WPT). The standalone JavaScript shell runs without a document.
 
 | Coverage | Recorded desktop result |
 | --- | --- |
-| [DOM Level 1](compatibility/STATUS.md#jxquickdraw-dom-level-1) | 179 of 185 jsdom HTML cases passed. Four differed on attribute order and two had empty test bodies. |
+| [DOM Level 1](compatibility/STATUS.md#jxwebview-dom-level-1) | 179 of 185 jsdom HTML cases passed. Four differed on attribute order and two had empty test bodies. |
 | [DOM Level 2](compatibility/STATUS.md#html-links-element-properties-and-ui-events) | All 25 selected HTML cases passed, covering links and reflected element properties. The full suite remains unmeasured. |
 | [DOM Level 3](compatibility/STATUS.md#html-implementation-follow-up) | The HTML profile recorded 92 passes, three unsupported XML cases and seven blocked namespace cases. It covers node equality, document URIs and namespace-aware operations. |
-| [DOM Level 4](compatibility/STATUS.md#jxquickdraw-dom-level-4-html-review) | All 45 traversal, 49 range and 130 mutation-observer cases passed in their respective profiles. Selector validation and edits to the live document still have known gaps. |
-| [WHATWG DOM Living Standard](compatibility/STATUS.md#jxquickdraw-modern-dom-review) | Modern DOM coverage includes 35 passing abort-signal cases, 14 static-range cases and 10 atomic-move cases. The profile focuses on HTML and leaves Shadow DOM outside its scope. |
+| [DOM Level 4](compatibility/STATUS.md#jxwebview-dom-level-4-html-review) | All 45 traversal, 49 range and 130 mutation-observer cases passed in their respective profiles. Selector validation and edits to the live document still have known gaps. |
+| [WHATWG DOM Living Standard](compatibility/STATUS.md#jxwebview-modern-dom-review) | Modern DOM coverage includes 35 passing abort-signal cases, 14 static-range cases and 10 atomic-move cases. The profile focuses on HTML and leaves Shadow DOM outside its scope. |
 
 The [WPT setup](compatibility/README.md#focused-dom-web-platform-tests) describes how to reproduce the profiles. The [CSS layout results](compatibility/STATUS.md#css-layout-wpt-starter-profile) and [framework results](#framework-compatibility) cover additional behavior supplied by the rendering host.
 
@@ -45,7 +49,7 @@ The host test uses a C compiler. The firmware build targets the XIAO nRF54LM20B 
 
 ## What Jaxcore JS adds to QuickJS-NG
 
-- **International formatting and comparison.** Apps can format prices, dates, times and ranges, and compare strings through standard JavaScript APIs. Mac QuickDraw and S31 share the formatter implementation and can supply their own language and clock preferences. See [International formatting](#international-formatting).
+- **International formatting and comparison.** Apps can format prices, dates, times and ranges, and compare strings through standard JavaScript APIs. Mac JXWebView and S31 share the formatter implementation and can supply their own language and clock preferences. See [International formatting](#international-formatting).
 - **A lazy global `Buffer`.** Full JavaScript contexts can allocate byte buffers, share an `ArrayBuffer` range, and convert UTF-8, Latin-1, hex and Base64. The supported Node-style methods load on first use and buffer storage counts toward the runtime heap limit.
 - **Lower memory use for built-in scripts.** Hosts can discard retained source text for trusted bootstrap libraries after compilation. Ordinary app scripts retain their source by default.
 - **Diagnostics and platform maintenance.** Stack traces qualify public class method names, and call errors identify the type of the value being called. The Mac and S31 builds share engine fixes, including the upstream fix for context cleanup after an allocation failure. See [engine changes and platform notes](NOTES.md).
@@ -58,7 +62,7 @@ The host test uses a C compiler. The firmware build targets the XIAO nRF54LM20B 
 | [Jaxcore Control OS](https://github.com/jaxcore/jaxcore-control-os) | A JavaScript runtime host environment for microcontrollers. It hosts applications and supplies lifecycle management, permissions, system capabilities, and optional hardware services. |
 | [Jaxcore Interface](https://github.com/jaxcore/jaxcore-interface) | Manifest-defined web application containers that can run on Control OS, Browse, or Desktop. Interfaces can be headless, use Draw, or use a WebView, depending on the host's capabilities. |
 | [Jaxcore Browse](https://github.com/jaxcore/jaxcore-browse) | A native macOS browser using the Jaxcore JavaScript, HTML, CSS, and rendering stack. |
-| [JXQuickDraw](https://github.com/jaxcore/jxquickdraw) | The embeddable WebView component and headless test runner used by desktop hosts and compatibility tests. |
+| [JXWebView](https://github.com/jaxcore/jxwebview) | The embeddable WebView component and headless test runner used by desktop hosts and compatibility tests. |
 | [Jaxcore Neutrino](https://github.com/jaxcore/jaxcore-neutrino) | The native application host for packaged Interfaces, including desktop windows and backend integration. |
 | [Jaxcore Build CLI](https://github.com/jaxcore/jaxcore-build-cli) | Application compilation, desktop packaging, and automated test tooling, exposed through the `jaxcore-build` command. |
 
@@ -68,7 +72,7 @@ On microcontrollers, **[Jaxcore Control OS](https://github.com/jaxcore/jaxcore-c
 
 ## Framework compatibility
 
-The recorded runs used headless JXQuickDraw on macOS with a 64 MiB JavaScript heap. Each row links to its report. Case counts describe the indicated test profile. A blocked file produced no complete case results.
+The recorded runs used headless JXWebView on macOS with a 64 MiB JavaScript heap. Each row links to its report. Case counts describe the indicated test profile. A blocked file produced no complete case results.
 
 | Framework | Test profile | Passed | Failed | Skipped or excluded | Blocked files |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -127,7 +131,7 @@ node jaxcore-build-cli/bin/jaxcore-build.mjs desktop jaxcore-browse
 node jaxcore-build-cli/bin/jaxcore-build.mjs desktop jaxcore-command
 ```
 
-Cross-platform verification also uses the native builders: CMake/CTest for [JXQuickDraw](https://github.com/jaxcore/jxquickdraw), ESP-IDF profiles in [Jaxcore Control OS](https://github.com/jaxcore/jaxcore-control-os) for S31 firmware, and the NRF54 engine builder described in [NOTES.md](NOTES.md). These are separate build/test steps that can be composed in CI; the CLI does not replace the microcontroller toolchains. Firmware compilation and physical hardware verification are recorded separately.
+Cross-platform verification also uses the native builders: CMake/CTest for [JXWebView](https://github.com/jaxcore/jxwebview), ESP-IDF profiles in [Jaxcore Control OS](https://github.com/jaxcore/jaxcore-control-os) for S31 firmware, and the NRF54 engine builder described in [NOTES.md](NOTES.md). These are separate build/test steps that can be composed in CI; the CLI does not replace the microcontroller toolchains. Firmware compilation and physical hardware verification are recorded separately.
 
 See the [Build CLI documentation](https://github.com/jaxcore/jaxcore-build-cli#readme) for dependencies, application scaffolding, packaging options, and test-runner limitations.
 

@@ -28,6 +28,8 @@ static ISOPlain iso_from_day(int64_t day, int64_t time)
 
 #include "jaxcore-temporal-calendars.inc"
 
+enum { ISO_DATE_MIN_DAY = -100000001, ISO_DATE_MAX_DAY = 100000000 };
+
 static bool plain_valid(const ISOPlain *p, int type)
 {
     if (p->time < 0 || p->time >= duration_unit_ns[DUR_DAY])
@@ -42,26 +44,77 @@ static bool plain_valid(const ISOPlain *p, int type)
         return (p->year != -271821 || p->month >= 4) &&
                (p->year != 275760 || p->month <= 9);
     int64_t day = iso_day(p);
-    return day >= -100000001 && day <= 100000000 &&
-           (type != P_DATETIME || day != -100000001 || p->time);
+    return day >= ISO_DATE_MIN_DAY && day <= ISO_DATE_MAX_DAY &&
+           (type != P_DATETIME || day != ISO_DATE_MIN_DAY || p->time);
 }
 
-#ifdef JAXCORE_JS_TEMPORAL_HEBREW
-static bool hebrew_normalize_reference(ISOPlain *p, int type)
+static bool plain_monthday_reference(int cal, int code, int day, bool reject, ISOPlain *p)
 {
-    if (p->calendar != CAL_HEBREW || (type != P_MONTHDAY && type != P_YEARMONTH))
-        return true;
-    CalendarFields fields = calendar_project(*p);
-    int64_t reference;
-    if (type == P_YEARMONTH)
-        reference = hebrew_day(fields.year, fields.month, 1);
-    else if (!hebrew_monthday_reference(hebrew_month_code(fields.year, fields.month), &fields.day, true, &reference))
-        return false;
-    *p = iso_from_day(reference, 0);
-    p->calendar = CAL_HEBREW;
-    return plain_valid(p, type);
-}
+#ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
+    if (calendar_lunisolar(cal))
+        return lunisolar_monthday_reference(cal, code, day, reject, p);
 #endif
+    /* Every valid month-day in the remaining calendars occurs in this
+       window. Search in reverse order, retaining the longest valid day
+       when constraining and the requested day is absent. */
+    ISOPlain first = {.year = 1900, .month = 1, .day = 1, .calendar = cal};
+    ISOPlain last = {.year = 1972, .month = 12, .day = 31, .calendar = cal};
+    int64_t lower = iso_day(&first), upper = iso_day(&last);
+    int first_year = calendar_project(first).year;
+    int year = calendar_project(last).year;
+    if (!calendar_month_from_code(cal, year, code, false))
+        return false;
+
+    int best_day = 0;
+    int64_t best_date = 0;
+    for (; year >= first_year; year--) {
+        int month = calendar_month_from_code(cal, year, code, true);
+        if (!month)
+            continue;
+        int64_t start = calendar_day(cal, year, month, 1);
+        int days = min_int(calendar_month_days(cal, year, month), upper - start + 1);
+        int candidate = min_int(day, days);
+        int64_t date = start + candidate - 1;
+        if (candidate <= best_day || date < lower)
+            continue;
+        best_day = candidate;
+        best_date = date;
+        if (candidate == day)
+            break;
+    }
+    if (!best_day || (reject && best_day != day))
+        return false;
+    *p = iso_from_day(best_date, 0);
+    p->calendar = cal;
+    return true;
+}
+
+static bool plain_normalize_reference(ISOPlain *p, int type, bool reject)
+{
+    int cal = p->calendar;
+    if (type == P_MONTHDAY) {
+        if (cal == CAL_ISO) {
+            p->year = 1972;
+            return plain_valid(p, type);
+        }
+        if (!plain_valid(p, P_DATE))
+            return false;
+        CalendarFields fields = calendar_project(*p);
+        return plain_monthday_reference(cal, calendar_month_code(cal, fields.year, fields.month),
+                                        fields.day, reject, p);
+    }
+    if (type == P_YEARMONTH && (calendar_variable_months(cal) || cal == CAL_INDIAN || cal == CAL_PERSIAN
+#ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
+        || cal == CAL_ISLAMIC_UMALQURA
+#endif
+        )) {
+        CalendarFields fields = calendar_project(*p);
+        *p = iso_from_day(calendar_day(cal, fields.year, fields.month, 1), 0);
+        p->calendar = cal;
+        return plain_valid(p, type);
+    }
+    return true;
+}
 
 static void js_plain_finalizer(JSRuntime *rt, JSValueConst obj)
 {
@@ -103,7 +156,12 @@ static JSValue plain_new(JSContext *ctx, JSValueConst target, int type, const IS
     return obj;
 }
 
-static bool iso_parse_plain(const char *s, int type, ISOPlain *p);
+static bool iso_parse_plain_with_annotations(const char *s, int type, bool ignore_calendar, ISOPlain *p);
+
+static bool iso_parse_plain(const char *s, int type, ISOPlain *p)
+{
+    return iso_parse_plain_with_annotations(s, type, type == P_TIME, p);
+}
 
 static int temporal_calendar_read(JSContext *ctx, JSValueConst value, bool identifier_only, int *cal)
 {
@@ -133,7 +191,8 @@ static int temporal_calendar_read(JSContext *ctx, JSValueConst value, bool ident
     if (found < 0 && !identifier_only && strlen(id) == len) {
         ISOPlain p;
         if (iso_parse_plain(id, P_DATE, &p) || iso_parse_plain(id, P_YEARMONTH, &p) ||
-            iso_parse_plain(id, P_MONTHDAY, &p) || iso_parse_plain(id, P_TIME, &p))
+            iso_parse_plain(id, P_MONTHDAY, &p) ||
+            iso_parse_plain_with_annotations(id, P_TIME, false, &p))
             found = p.calendar;
     }
     JS_FreeCString(ctx, id);
@@ -250,81 +309,86 @@ static bool iso_annotations(const char *s, bool ignore_calendar, int *calendar)
     return true;
 }
 
-static bool iso_parse_plain(const char *s, int type, ISOPlain *p)
+static const char *iso_parse_month_day(const char *s, int *month, int *day)
+{
+    if (s[0] == '-' && s[1] == '-')
+        s += 2;
+    s = instant_digits(s, 2, month);
+    return s ? instant_digits(s + (*s == '-'), 2, day) : NULL;
+}
+
+static bool iso_time_is_ambiguous(const char *start, const char *end)
+{
+    int year, month, day;
+    const char *year_end = iso_parse_year(start, &year);
+    const char *month_end = year_end ? instant_digits(year_end + (*year_end == '-'), 2, &month) : NULL;
+    if (month_end == end && month >= 1 && month <= 12)
+        return true;
+    return iso_parse_month_day(start, &month, &day) == end &&
+           month >= 1 && month <= 12 && day >= 1 && day <= iso_month_days(1972, month);
+}
+
+static const char *iso_skip_offset(const char *end)
+{
+    int sign;
+    int64_t offset;
+    return instant_sign(&end, &sign) ? instant_clock(end, true, &offset) : end;
+}
+
+static bool iso_parse_plain_with_annotations(const char *s, int type, bool ignore_calendar, ISOPlain *p)
 {
     *p = (ISOPlain){1972, 1, 1, 0};
-    const char *end = NULL, *clock = NULL;
-    bool shorthand = false;
     if (type == P_TIME) {
-        const char *t = s + (*s == 'T' || *s == 't');
-        end = instant_clock(t, false, &p->time);
-        int year, month_candidate;
-        const char *year_end = iso_parse_year(s, &year);
-        const char *month_end = year_end && *year_end == '-' ?
-                                instant_digits(year_end + 1, 2, &month_candidate) : NULL;
-        bool iso_prefix = month_end && (month_candidate >= 1 && month_candidate <= 12) &&
-                          (*month_end == '-' || !*month_end || *month_end == '[');
-        if (!iso_prefix && end && (*end == '\0' || *end == '[' || *end == '+' || *end == '-')) {
-            /* Bare month-day strings are ambiguous unless prefixed by T. */
-            int month, day;
-            const char *m = instant_digits(s, 2, &month);
-            const char *d = m ? instant_digits(m + (*m == '-'), 2, &day) : NULL;
-            if (d && (d == end || *end == '-') && month >= 1 && month <= 12 && day >= 1 &&
-                day <= iso_month_days(1972, month))
+        bool designated = *s == 'T' || *s == 't';
+        const char *end = instant_clock(s + designated, false, &p->time);
+        if (end)
+            end = iso_skip_offset(end);
+        if (end && (!*end || *end == '[')) {
+            /* An offset is part of the ambiguity check. Bracketed annotations
+               do not distinguish a bare time from a month-day or year-month. */
+            if (!designated && iso_time_is_ambiguous(s, end))
                 return false;
-            clock = t;
+            return iso_annotations(end, ignore_calendar, &p->calendar);
         }
     }
-    if (!clock) {
-        const char *date = iso_parse_year(s, &p->year);
-        bool dash = date && *date == '-';
-        if (date)
-            date = instant_digits(date + dash, 2, &p->month);
-        if (date && (!dash || *date == '-'))
-            end = instant_digits(date + dash, 2, &p->day);
-        else
-            end = NULL;
-        if (!end && type == P_YEARMONTH && date && (!*date || *date == '[')) {
-            end = date;
-            shorthand = true;
-        }
-        if (!end && type == P_MONTHDAY) {
-            const char *md = s + (s[0] == '-' && s[1] == '-' ? 2 : 0);
-            md = instant_digits(md, 2, &p->month);
-            end = md ? instant_digits(md + (*md == '-'), 2, &p->day) : NULL;
-            p->year = 1972;
-            shorthand = true;
-        }
-        if (!end || p->month < 1 || p->month > 12 || p->day < 1 ||
-            p->day > iso_month_days(p->year, p->month))
+
+    const char *date = iso_parse_year(s, &p->year);
+    bool dash = date && *date == '-';
+    if (date)
+        date = instant_digits(date + dash, 2, &p->month);
+    const char *end = date && (!dash || *date == '-') ?
+                      instant_digits(date + dash, 2, &p->day) : NULL;
+    bool shorthand = false;
+    if (!end && type == P_YEARMONTH && date && (!*date || *date == '[')) {
+        end = date;
+        shorthand = true;
+    }
+    if (!end && type == P_MONTHDAY) {
+        end = iso_parse_month_day(s, &p->month, &p->day);
+        p->year = 1972;
+        shorthand = true;
+    }
+    if (!end || p->month < 1 || p->month > 12 || p->day < 1 ||
+        p->day > iso_month_days(p->year, p->month))
+        return false;
+    if (!shorthand && (*end == 'T' || *end == 't' || *end == ' ')) {
+        end = instant_clock(end + 1, false, &p->time);
+        if (!end || !(end = iso_skip_offset(end)))
             return false;
-        if (!shorthand && (*end == 'T' || *end == 't' || *end == ' ')) {
-            clock = end + 1;
-            end = instant_clock(clock, false, &p->time);
-            if (!end)
-                return false;
-        }
-        if (type == P_TIME && !clock)
-            return false;
+    } else if (type == P_TIME) {
+        return false;
     }
-    if (clock) {
-        int sign;
-        int64_t offset;
-        if (instant_sign(&end, &sign)) {
-            end = instant_clock(end, true, &offset);
-            if (!end)
-                return false;
-        }
-    }
-    if (!iso_annotations(end, type == P_TIME, &p->calendar))
+    if (!iso_annotations(end, ignore_calendar, &p->calendar))
         return false;
     if (shorthand && p->calendar != CAL_ISO)
         return false;
+    /* An ISO month-day uses the parsed month and day in reference year 1972.
+       Other calendars need the input date to compute their reference date. */
+    if (type == P_MONTHDAY && p->calendar == CAL_ISO)
+        p->year = 1972;
     if (!plain_valid(p, type))
         return false;
-    if (type == P_MONTHDAY && p->calendar <= CAL_ROC)
-        p->year = 1972;
-    if (type == P_YEARMONTH && p->calendar <= CAL_ROC)
+    if (type == P_YEARMONTH && p->calendar <= CAL_JAPANESE)
         p->day = 1;
     if (type != P_TIME && type != P_DATETIME)
         p->time = 0;
@@ -345,7 +409,7 @@ static int iso_overflow(JSContext *ctx, JSValueConst opts)
 }
 
 static int plain_get_number(JSContext *ctx, JSValueConst obj, const char *key,
-                             int *value, bool *present)
+                             int *value, bool *present, bool positive)
 {
     JSValue field = JS_GetPropertyStr(ctx, obj, key);
     if (JS_IsException(field))
@@ -353,7 +417,61 @@ static int plain_get_number(JSContext *ctx, JSValueConst obj, const char *key,
     *present = !JS_IsUndefined(field);
     int err = *present ? plain_number(ctx, field, value) : 0;
     JS_FreeValue(ctx, field);
+    if (!err && positive && *present && *value <= 0) {
+        JS_ThrowRangeError(ctx, "expected a positive calendar field");
+        return -1;
+    }
     return err;
+}
+
+typedef struct {
+    char name[24];
+    int year;
+    bool has_name, has_year;
+} TemporalEraFields;
+
+static int plain_get_era(JSContext *ctx, JSValueConst obj, int calendar, TemporalEraFields *era)
+{
+    if (!calendar_eras(calendar).current)
+        return 0;
+    JSValue field = JS_GetPropertyStr(ctx, obj, "era");
+    if (JS_IsException(field))
+        return -1;
+    era->has_name = !JS_IsUndefined(field);
+    if (era->has_name) {
+        size_t length;
+        const char *text = JS_ToCStringLen(ctx, &length, field);
+        JS_FreeValue(ctx, field);
+        if (!text)
+            return -1;
+        if (length < sizeof(era->name) && strlen(text) == length)
+            memcpy(era->name, text, length);
+        JS_FreeCString(ctx, text);
+    }
+    return plain_get_number(ctx, obj, "eraYear", &era->year, &era->has_year, false);
+}
+
+static int plain_resolve_era(JSContext *ctx, int calendar, const TemporalEraFields *era,
+                             int *year, bool *has_year)
+{
+    if (era->has_name != era->has_year) {
+        JS_ThrowTypeError(ctx, "era and eraYear must be supplied together");
+        return -1;
+    }
+    if (era->has_name) {
+        int from_era;
+        if (!calendar_year_from_era(calendar, era->name, era->year, &from_era)) {
+            JS_ThrowRangeError(ctx, "invalid calendar era");
+            return -1;
+        }
+        if (*has_year && *year != from_era) {
+            JS_ThrowRangeError(ctx, "era and year disagree");
+            return -1;
+        }
+        *year = from_era;
+        *has_year = true;
+    }
+    return 0;
 }
 
 static int plain_month_code(JSContext *ctx, JSValueConst obj, int *month, bool *present)
@@ -364,7 +482,10 @@ static int plain_month_code(JSContext *ctx, JSValueConst obj, int *month, bool *
     *present = !JS_IsUndefined(value);
     if (!*present)
         return 0;
-    if (JS_IsSymbol(value)) {
+    value = JS_ToPrimitiveFree(ctx, value, HINT_STRING);
+    if (JS_IsException(value))
+        return -1;
+    if (!JS_IsString(value)) {
         JS_FreeValue(ctx, value);
         JS_ThrowTypeError(ctx, "invalid monthCode");
         return -1;
@@ -375,8 +496,7 @@ static int plain_month_code(JSContext *ctx, JSValueConst obj, int *month, bool *
     if (!text)
         return -1;
     bool leap = len == 4 && text[3] == 'L';
-    bool valid = (len == 3 || leap) && text[0] == 'M' && instant_digits(text + 1, 2, month) &&
-                 *month >= 1 && *month <= 13;
+    bool valid = (len == 3 || leap) && text[0] == 'M' && instant_digits(text + 1, 2, month);
     JS_FreeCString(ctx, text);
     if (!valid) {
         JS_ThrowRangeError(ctx, "invalid monthCode");
@@ -387,8 +507,28 @@ static int plain_month_code(JSContext *ctx, JSValueConst obj, int *month, bool *
     return 0;
 }
 
+typedef struct {
+    TemporalZone zone;
+    int64_t offset;
+    int policy;
+    int disambiguation;
+    bool has_zone;
+    bool has_offset;
+    bool zone_optional;
+} ZonedFields;
+
+static int temporal_zone_read(JSContext *ctx, JSValueConst value, bool allow_iso, TemporalZone *zone);
+static int zoned_read_offset(JSContext *ctx, JSValue value, int64_t *out);
+static int zoned_read_options(JSContext *ctx, JSValueConst opts, ZonedFields *fields);
+
+static bool plain_is_partial_object(JSValueConst value)
+{
+    return JS_IsObject(value) && !plain_opaque(value, NULL) &&
+           JS_GetClassID(value) != JS_CLASS_TEMPORAL_ZONED;
+}
+
 static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
-                         bool partial, bool extra_field, JSValueConst opts)
+                         bool partial, ZonedFields *zoned, JSValueConst opts)
 {
     /* Read fields in lexicographic order before applying overflow policy. */
     bool has_day = false, has_month = false, has_code = false, has_year = false, has_time = false;
@@ -421,117 +561,106 @@ static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
     }
     CalendarFields projected = calendar_project(*p);
     int day = projected.day, month = projected.month, year = projected.year;
-    int era_year = 0;
-    bool has_era = false, has_era_year = false;
-    char era[24] = {0};
+    TemporalEraFields era = {0};
     if (type != P_TIME) {
-        if (type != P_YEARMONTH && plain_get_number(ctx, obj, "day", &day, &has_day))
+        if (type != P_YEARMONTH && plain_get_number(ctx, obj, "day", &day, &has_day, true))
             return -1;
     }
-    if (type != P_TIME && p->calendar != CAL_ISO) {
-        JSValue field = JS_GetPropertyStr(ctx, obj, "era");
-        if (JS_IsException(field))
-            return -1;
-        has_era = !JS_IsUndefined(field);
-        if (has_era) {
-            size_t length;
-            const char *text = JS_ToCStringLen(ctx, &length, field);
-            JS_FreeValue(ctx, field);
-            if (!text)
-                return -1;
-            if (length < sizeof(era) && strlen(text) == length)
-                memcpy(era, text, length);
-            JS_FreeCString(ctx, text);
-        }
-        if (plain_get_number(ctx, obj, "eraYear", &era_year, &has_era_year))
-            return -1;
-        if (has_era != has_era_year) {
-            JS_ThrowTypeError(ctx, "era and eraYear must be supplied together");
-            return -1;
-        }
-        if (has_era) {
-            int from_era;
-            if (!calendar_year_from_era(p->calendar, era, era_year, &from_era)) {
-                JS_ThrowRangeError(ctx, "invalid calendar era");
-                return -1;
-            }
-            year = from_era;
-        }
-    }
-    static const int order[] = {0, 4, 3, 1, 5, 2};
+    if (type != P_TIME && plain_get_era(ctx, obj, p->calendar, &era))
+        return -1;
+    static const int order[] = {0, 4, 3, 1};
     bool has_clock = type == P_TIME || type == P_DATETIME;
     if (has_clock) {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < countof(order); i++) {
             bool present;
             int field = order[i];
-            if (plain_get_number(ctx, obj, time_fields[field], &time[field], &present))
+            if (plain_get_number(ctx, obj, time_fields[field], &time[field], &present, false))
                 return -1;
             has_time |= present;
         }
     }
     if (type != P_TIME &&
-        (plain_get_number(ctx, obj, "month", &month, &has_month) ||
+        (plain_get_number(ctx, obj, "month", &month, &has_month, true) ||
          plain_month_code(ctx, obj, &code, &has_code)))
         return -1;
     if (has_clock) {
-        for (int i = 4; i < 6; i++) {
-            bool present;
-            int field = order[i];
-            if (plain_get_number(ctx, obj, time_fields[field], &time[field], &present))
-                return -1;
-            has_time |= present;
-        }
+        bool present;
+        if (plain_get_number(ctx, obj, "nanosecond", &time[5], &present, false))
+            return -1;
+        has_time |= present;
+    }
+    if (zoned) {
+        JSValue offset = JS_GetPropertyStr(ctx, obj, "offset");
+        if (JS_IsException(offset))
+            return -1;
+        zoned->has_offset = !JS_IsUndefined(offset);
+        if (zoned->has_offset && zoned_read_offset(ctx, offset, &zoned->offset))
+            return -1;
+    }
+    if (has_clock) {
+        bool present;
+        if (plain_get_number(ctx, obj, "second", &time[2], &present, false))
+            return -1;
+        has_time |= present;
+    }
+    if (zoned && !partial) {
+        JSValue zone = JS_GetPropertyStr(ctx, obj, "timeZone");
+        if (JS_IsException(zone))
+            return -1;
+        zoned->has_zone = !JS_IsUndefined(zone);
+        int status = zoned->has_zone || !zoned->zone_optional ?
+            temporal_zone_read(ctx, zone, true, &zoned->zone) : 0;
+        JS_FreeValue(ctx, zone);
+        if (status < 0)
+            return -1;
     }
     if (type != P_TIME &&
-        plain_get_number(ctx, obj, "year", &year, &has_year))
+        plain_get_number(ctx, obj, "year", &year, &has_year, false))
         return -1;
-    if (has_era) {
-        int from_era;
-        calendar_year_from_era(p->calendar, era, era_year, &from_era);
-        if (has_year && from_era != year) {
-            JS_ThrowRangeError(ctx, "era and year disagree");
-            return -1;
-        }
-        has_year = true;
+    if (partial && !(has_day || has_month || has_code || has_year || has_time ||
+                     era.has_name || era.has_year || (zoned && zoned->has_offset))) {
+        JS_ThrowTypeError(ctx, "missing partial ISO fields");
+        return -1;
     }
-    if (partial ? !(has_day || has_month || has_code || has_year || has_time || extra_field) :
-        type == P_TIME ? !has_time :
-        (!(has_month || has_code) || (type != P_MONTHDAY && !has_year) ||
-         (type != P_YEARMONTH && !has_day))) {
+    int reject = zoned ? zoned_read_options(ctx, opts, zoned) : iso_overflow(ctx, opts);
+    if (reject < 0)
+        return -1;
+    if (!partial && (type == P_TIME ? !has_time :
+        (!(has_month || has_code) || (type != P_MONTHDAY && !has_year && !era.has_name) ||
+         (type != P_YEARMONTH && !has_day)))) {
         JS_ThrowTypeError(ctx, "missing ISO fields");
         return -1;
     }
-    int reject = iso_overflow(ctx, opts);
-    if (reject < 0)
+    if (type == P_MONTHDAY && p->calendar != CAL_ISO && has_month && !has_year && !era.has_name) {
+        JS_ThrowTypeError(ctx, "ordinal month requires a year");
+        return -1;
+    }
+    if (plain_resolve_era(ctx, p->calendar, &era, &year, &has_year))
         return -1;
     if (type != P_TIME && (year < -1000000 || year > 1000000)) {
         JS_ThrowRangeError(ctx, "calendar year out of range");
         return -1;
     }
-#ifdef JAXCORE_JS_TEMPORAL_HEBREW
-    if (p->calendar == CAL_HEBREW) {
-        if (type == P_MONTHDAY && !has_year && has_month && !partial) {
-            JS_ThrowTypeError(ctx, "Hebrew ordinal month requires a year");
-            return -1;
-        }
+    if (type == P_MONTHDAY && p->calendar != CAL_ISO) {
         if (partial && !has_month && !has_code) {
             code = calendar_month_code(p->calendar, projected.year, projected.month);
             has_code = true;
         }
-        if (type == P_MONTHDAY && (!has_year || partial) && !has_month && has_code) {
-            int64_t reference;
-            int ref_code = code == (5 | CAL_MONTH_LEAP) ? HEBREW_ADAR_I : code;
-            if (day <= 0 || (ref_code > 12 && ref_code != HEBREW_ADAR_I) ||
-                !hebrew_monthday_reference(ref_code, &day, reject, &reference)) {
-                JS_ThrowRangeError(ctx, "invalid Hebrew month-day");
-                return -1;
-            }
-            *p = iso_from_day(reference, 0);
-            p->calendar = CAL_HEBREW;
-            return 0;
+        if (!has_year) {
+            if (plain_monthday_reference(p->calendar, code, day, reject, p))
+                return 0;
+            JS_ThrowRangeError(ctx, "calendar month-day reference date out of range");
+            return -1;
         }
+        int64_t first = calendar_day(p->calendar, year, 1, 1);
+        if (first > ISO_DATE_MAX_DAY || first + calendar_year_days(p->calendar, year) <= ISO_DATE_MIN_DAY) {
+            JS_ThrowRangeError(ctx, "calendar year out of range");
+            return -1;
+        }
+    } else if (partial && !has_month && !has_code && calendar_variable_months(p->calendar)) {
+        code = calendar_month_code(p->calendar, projected.year, projected.month);
+        has_code = true;
     }
-#endif
     if (has_code) {
         int resolved = calendar_month_from_code(p->calendar, year, code, reject);
         if (!resolved || (has_month && month != resolved)) {
@@ -558,8 +687,6 @@ static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
     }
     if (type == P_YEARMONTH)
         day = 1;
-    if (type == P_MONTHDAY && !has_year && p->calendar <= CAL_ROC)
-        year = p->calendar == CAL_BUDDHIST ? 2515 : p->calendar == CAL_ROC ? 61 : 1972;
     int last = calendar_month_days(p->calendar, year, month);
     if (!reject)
         day = min_int(last, day);
@@ -567,21 +694,16 @@ static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
         JS_ThrowRangeError(ctx, "day outside calendar range");
         return -1;
     }
-#ifdef JAXCORE_JS_TEMPORAL_HEBREW
-    if (type == P_MONTHDAY && p->calendar == CAL_HEBREW) {
-        int64_t reference;
-        if (!hebrew_monthday_reference(hebrew_month_code(year, month), &day, reject, &reference)) {
-            JS_ThrowRangeError(ctx, "invalid Hebrew month-day reference");
+    int cal = p->calendar;
+    if (type == P_MONTHDAY) {
+        if (cal != CAL_ISO) {
+            if (plain_monthday_reference(cal, calendar_month_code(cal, year, month), day, reject, p))
+                return 0;
+            JS_ThrowRangeError(ctx, "calendar month-day reference date out of range");
             return -1;
         }
-        *p = iso_from_day(reference, 0);
-        p->calendar = CAL_HEBREW;
-        return 0;
+        year = 1972;
     }
-#endif
-    if (type == P_MONTHDAY && p->calendar <= CAL_ROC)
-        year = p->calendar == CAL_BUDDHIST ? 2515 : p->calendar == CAL_ROC ? 61 : 1972;
-    int cal = p->calendar;
     *p = iso_from_day(calendar_day(cal, year, month, day), clock);
     p->calendar = cal;
     return 0;
@@ -598,42 +720,35 @@ static int plain_read(JSContext *ctx, JSValueConst arg, int type, JSValueConst o
 {
     int actual;
     ISOPlain *existing = plain_opaque(arg, &actual);
-    if (existing && (actual == type ||
+    bool copy = existing && (actual == type ||
         ((actual == P_DATE || actual == P_DATETIME) && type != P_TIME) ||
-        (actual == P_DATETIME && type == P_TIME))) {
-        *p = *existing;
+        (actual == P_DATETIME && type == P_TIME));
+    if (copy || zoned_get_local(arg, p)) {
+        if (copy)
+            *p = *existing;
         if (type != P_DATETIME && type != P_TIME)
             p->time = 0;
-        if (actual != type && type == P_MONTHDAY && p->calendar <= CAL_ROC)
-            p->year = 1972;
-        if (actual != type && type == P_YEARMONTH && p->calendar <= CAL_ROC)
+        bool convert = !copy || actual != type;
+        if (convert && type == P_YEARMONTH && p->calendar <= CAL_JAPANESE)
             p->day = 1;
-#ifdef JAXCORE_JS_TEMPORAL_HEBREW
-        if (actual != type && !hebrew_normalize_reference(p, type)) {
-            JS_ThrowRangeError(ctx, "Hebrew reference date out of range");
+        if (convert && type == P_MONTHDAY) {
+            int reject = iso_overflow(ctx, opts);
+            if (reject < 0)
+                return -1;
+            if (plain_normalize_reference(p, type, reject))
+                return 0;
+            JS_ThrowRangeError(ctx, "calendar reference date out of range");
             return -1;
         }
-#endif
-        return iso_overflow(ctx, opts) < 0 ? -1 : 0;
-    }
-    if (zoned_get_local(arg, p)) {
-        if (type != P_DATETIME && type != P_TIME)
-            p->time = 0;
-        if (type == P_MONTHDAY && p->calendar <= CAL_ROC)
-            p->year = 1972;
-        if (type == P_YEARMONTH && p->calendar <= CAL_ROC)
-            p->day = 1;
-#ifdef JAXCORE_JS_TEMPORAL_HEBREW
-        if (!hebrew_normalize_reference(p, type)) {
-            JS_ThrowRangeError(ctx, "Hebrew reference date out of range");
+        if (convert && !plain_normalize_reference(p, type, false)) {
+            JS_ThrowRangeError(ctx, "calendar reference date out of range");
             return -1;
         }
-#endif
         return iso_overflow(ctx, opts) < 0 ? -1 : 0;
     }
     if (JS_IsObject(arg)) {
         *p = (ISOPlain){1972, 1, 1, 0};
-        if (plain_fields(ctx, arg, type, p, false, false, opts))
+        if (plain_fields(ctx, arg, type, p, false, NULL, opts))
             return -1;
     } else if (JS_IsString(arg)) {
         size_t len;
@@ -646,14 +761,13 @@ static int plain_read(JSContext *ctx, JSValueConst arg, int type, JSValueConst o
             JS_ThrowRangeError(ctx, "invalid ISO string");
             return -1;
         }
-        if (iso_overflow(ctx, opts) < 0)
+        int reject = iso_overflow(ctx, opts);
+        if (reject < 0)
             return -1;
-#ifdef JAXCORE_JS_TEMPORAL_HEBREW
-        if (!hebrew_normalize_reference(p, type)) {
-            JS_ThrowRangeError(ctx, "Hebrew reference date out of range");
+        if (!plain_normalize_reference(p, type, reject)) {
+            JS_ThrowRangeError(ctx, "calendar reference date out of range");
             return -1;
         }
-#endif
     } else {
         JS_ThrowTypeError(ctx, "expected an ISO string or field object");
         return -1;
@@ -725,7 +839,7 @@ static JSValue iso_get(JSContext *ctx, const ISOPlain *p, int field)
     case F_DOW: return js_int32(iso_weekday(iso_day(p)));
     case F_DOY: return js_int32(iso_day(p) - calendar_day(p->calendar, d.year, 1, 1) + 1);
     case F_WEEK: case F_WEEK_YEAR: {
-        if (p->calendar > CAL_GREGORY)
+        if (p->calendar != CAL_ISO)
             return JS_UNDEFINED;
         int64_t day = iso_day(p);
         int64_t thursday = day + 4 - iso_weekday(day);
@@ -735,12 +849,17 @@ static JSValue iso_get(JSContext *ctx, const ISOPlain *p, int field)
     case F_DIM: return js_int32(calendar_month_days(p->calendar, d.year, d.month));
     case F_DIY: return js_int32(calendar_year_days(p->calendar, d.year));
     case F_LEAP:
+        if (calendar_lunisolar(p->calendar))
+            return js_bool(calendar_month_count(p->calendar, d.year) == 13);
 #ifdef JAXCORE_JS_TEMPORAL_HEBREW
         if (p->calendar == CAL_HEBREW)
             return js_bool(hebrew_leap(d.year));
 #endif
-        return js_bool(calendar_year_days(p->calendar, d.year) > (calendar_year_days(p->calendar, d.year + 1) == 354 ||
-                       calendar_year_days(p->calendar, d.year + 1) == 355 ? 354 : 365));
+#ifdef JAXCORE_JS_TEMPORAL_ARITHMETIC_CALENDARS
+        if (calendar_islamic(p->calendar))
+            return js_bool(calendar_year_days(p->calendar, d.year) > 354);
+#endif
+        return js_bool(calendar_year_days(p->calendar, d.year) > 365);
     case F_DIW: return js_int32(7);
     case F_MIY: return js_int32(calendar_month_count(p->calendar, d.year));
     case F_ERA: return d.era ? JS_NewString(ctx, d.era) : JS_UNDEFINED;
@@ -763,10 +882,10 @@ static JSValue js_plain_with(JSContext *ctx, JSValueConst self, int argc, JSValu
     ISOPlain *data = plain_receiver(ctx, self, type);
     if (!data)
         return JS_EXCEPTION;
-    if (!JS_IsObject(argv[0]) || plain_opaque(argv[0], NULL))
+    if (!plain_is_partial_object(argv[0]))
         return JS_ThrowTypeError(ctx, "expected a partial ISO field object");
     ISOPlain p = *data;
-    if (plain_fields(ctx, argv[0], type, &p, true, false, argc > 1 ? argv[1] : JS_UNDEFINED))
+    if (plain_fields(ctx, argv[0], type, &p, true, NULL, argc > 1 ? argv[1] : JS_UNDEFINED))
         return JS_EXCEPTION;
     return plain_new(ctx, JS_UNDEFINED, type, &p);
 }
@@ -839,9 +958,17 @@ static int iso_add_duration(JSContext *ctx, ISOPlain *p, const JSTemporalDuratio
     int calendar = p->calendar;
     *p = iso_from_day(day, time);
     p->calendar = calendar;
-    if (type == P_YEARMONTH && calendar <= CAL_ROC)
+    if (type == P_YEARMONTH && calendar <= CAL_JAPANESE)
         p->day = 1;
     return 0;
+}
+
+static ISOPlain year_month_start(const ISOPlain *p)
+{
+    CalendarFields fields = calendar_project(*p);
+    ISOPlain start = iso_from_day(calendar_day(p->calendar, fields.year, fields.month, 1), 0);
+    start.calendar = p->calendar;
+    return start;
 }
 
 static JSValue js_plain_add(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv, int magic)
@@ -862,22 +989,14 @@ static JSValue js_plain_add(JSContext *ctx, JSValueConst self, int argc, JSValue
         if (d.field[DUR_WEEK] || d.field[DUR_DAY] || d.field[DUR_HOUR] || d.field[DUR_MINUTE] ||
             d.field[DUR_SECOND] || d.field[DUR_MILLI] || d.field[DUR_MICRO] || d.field[DUR_NANO])
             return JS_ThrowRangeError(ctx, "year-month arithmetic requires years and months");
-#ifdef JAXCORE_JS_TEMPORAL_HEBREW
-        if (p.calendar == CAL_HEBREW) {
-            CalendarFields fields = calendar_project(p);
-            p = iso_from_day(hebrew_day(fields.year, fields.month, 1), 0);
-            p.calendar = CAL_HEBREW;
-        } else
-#endif
-        {
-            p.day = duration_sign(&d) < 0 ? iso_month_days(p.year, p.month) : 1;
-            if (!plain_valid(&p, P_DATE))
-                return JS_ThrowRangeError(ctx, "year-month anchor outside ISO date range");
-            reject = false;
-        }
+        p = year_month_start(&p);
+        if (!plain_valid(&p, P_DATE))
+            return JS_ThrowRangeError(ctx, "year-month anchor outside ISO date range");
     }
     if (iso_add_duration(ctx, &p, &d, type, reject))
         return JS_EXCEPTION;
+    if (type == P_YEARMONTH && !plain_valid(&p, P_DATE))
+        return JS_ThrowRangeError(ctx, "year-month addition ends outside supported date range");
     return plain_new(ctx, JS_UNDEFINED, type, &p);
 }
 
@@ -899,13 +1018,49 @@ static int calendar_difference_compare(const ISOPlain *start, ISOPlain pivot,
                  !hebrew_leap(candidate.year) && hebrew_month_code(original.year, original.month) == HEBREW_ADAR_I &&
                  !plain_cmp(&pivot, end, P_DATETIME))
             return -1;
+        return plain_cmp(&pivot, end, P_DATETIME);
     }
 #endif
+    if (calendar_lunisolar(start->calendar)) {
+        int cal = start->calendar;
+        CalendarFields original = calendar_project(*start), candidate = calendar_project(pivot);
+        CalendarFields target = calendar_project(*end);
+        if (candidate.year != target.year)
+            return candidate.year - target.year;
+        if (year_step) {
+            /* Compare month codes before constraining a missing leap month.
+               A leap code sorts immediately after its common month. */
+            int a = calendar_month_code(cal, original.year, original.month);
+            int b = calendar_month_code(cal, target.year, target.month);
+            int order = 2 * ((a & ~CAL_MONTH_LEAP) - (b & ~CAL_MONTH_LEAP)) +
+                        !!(a & CAL_MONTH_LEAP) - !!(b & CAL_MONTH_LEAP);
+            if (!order)
+                order = original.day - target.day;
+            if (sign * order > 0)
+                return order;
+        }
+        if (candidate.month != target.month)
+            return candidate.month - target.month;
+        if (original.day != target.day)
+            return original.day - target.day;
+        return (pivot.time > end->time) - (pivot.time < end->time);
+    }
+    /* In a forward non-ISO difference, choose the number of months before
+       constraining the day. For example, Jan 31 to Feb 28 is 28 days. */
+    if (sign > 0 && start->calendar != CAL_ISO) {
+        CalendarFields original = calendar_project(*start);
+        CalendarFields candidate = calendar_project(pivot);
+        if (original.day > candidate.day) {
+            CalendarFields target = calendar_project(*end);
+            if (candidate.year == target.year && candidate.month == target.month)
+                return 1;
+        }
+    }
     return plain_cmp(&pivot, end, P_DATETIME);
 }
 
-/* Find the greatest whole number of months that does not pass the target.
-   ISO month ends are constrained exactly as they are for date addition. */
+/* Find the greatest whole number of months that does not pass the target,
+   then use the constrained date as the anchor for the remainder. */
 static int iso_whole_months(JSContext *ctx, const ISOPlain *a, const ISOPlain *b,
                             int64_t years, ISOPlain *pivot, int64_t *months)
 {
@@ -948,11 +1103,10 @@ static JSValue iso_difference(JSContext *ctx, const ISOPlain *a, const ISOPlain 
     if (largest <= DUR_MONTH) {
         int64_t months;
         int64_t years = 0;
-        bool variable_year = false;
-#ifdef JAXCORE_JS_TEMPORAL_HEBREW
-        variable_year = a->calendar == CAL_HEBREW && largest == DUR_YEAR;
-#endif
-        if (variable_year && iso_whole_years(ctx, a, b, &years))
+        bool variable_year = calendar_variable_months(a->calendar) && largest == DUR_YEAR;
+        bool separate_years = variable_year ||
+                              (largest == DUR_YEAR && smallest == DUR_MONTH && increment > 1);
+        if (separate_years && iso_whole_years(ctx, a, b, &years))
             return JS_EXCEPTION;
         if (iso_whole_months(ctx, a, b, years, &pivot, &months))
             return JS_EXCEPTION;
@@ -966,15 +1120,21 @@ static JSValue iso_difference(JSContext *ctx, const ISOPlain *a, const ISOPlain 
                                  round_year ? 0 : count * step, false))
                 return JS_EXCEPTION;
             int direction = plain_cmp(&near, b, P_DATETIME);
-            if (direction) {
-                int sign = direction < 0 ? 1 : -1;
+            int comparison = plain_cmp(a, b, P_DATETIME);
+            /* An exact landing on the grid still needs the other boundary
+               when rounding to years or to a multi-month increment. */
+            if (direction || (comparison && (smallest == DUR_YEAR || increment != 1))) {
+                int sign = comparison < 0 ? 1 : -1;
                 if (iso_add_calendar(ctx, &far, round_year ? (count + sign) * step : years,
                                      round_year ? 0 : (count + sign) * step, false))
                     return JS_EXCEPTION;
+                if (!plain_valid(&far, P_DATE))
+                    return JS_ThrowRangeError(ctx, "calendar rounding boundary outside supported range");
                 JSTemporalInstant x = iso_span(&near, b), y = iso_span(b, &far);
                 int half = sign * instant_compare(x, y);
-                if (temporal_round_up(sign < 0 ? temporal_negate_mode(mode) : mode, false,
-                                      half, count % 2 != 0))
+                if (!plain_cmp(&far, b, P_DATETIME) ||
+                    (direction && temporal_round_up(sign < 0 ? temporal_negate_mode(mode) : mode,
+                                                    false, half, count % 2 != 0)))
                     count += sign;
             }
             months = count * step;
@@ -984,7 +1144,7 @@ static JSValue iso_difference(JSContext *ctx, const ISOPlain *a, const ISOPlain 
                 return duration_new(ctx, JS_UNDEFINED, &d);
             }
             if (largest == DUR_YEAR) {
-                d.field[DUR_YEAR] = months / calendar_month_count(a->calendar, 0);
+                d.field[DUR_YEAR] = years + months / calendar_month_count(a->calendar, 0);
                 months %= calendar_month_count(a->calendar, 0);
             }
             d.field[DUR_MONTH] = months;
@@ -999,11 +1159,21 @@ static JSValue iso_difference(JSContext *ctx, const ISOPlain *a, const ISOPlain 
         d.field[DUR_MONTH] = months;
     }
     JSTemporalInstant rest = iso_span(&pivot, b);
+    JSTemporalInstant unrounded = rest;
     if (smallest >= DUR_WEEK) {
         if (smallest <= DUR_DAY)
             rest = temporal_round_seconds(rest, (smallest == DUR_WEEK ? 604800LL : 86400LL) * increment, mode);
         else
             rest = temporal_round(rest, duration_unit_ns[smallest] * increment, mode);
+    }
+    if (largest <= DUR_MONTH && smallest >= DUR_DAY && instant_compare(rest, unrounded)) {
+        /* Rebalance rounded days against the original calendar anchor. */
+        JSTemporalInstant rounded = instant_normalize(rest.seconds, pivot.time + rest.nanos);
+        int64_t days = floor_div_int64(rounded.seconds, 86400);
+        ISOPlain target = iso_from_day(iso_day(&pivot) + days,
+                                      (rounded.seconds - days * 86400) * INSTANT_NS_PER_SECOND + rounded.nanos);
+        target.calendar = a->calendar;
+        return iso_difference(ctx, a, &target, largest, DUR_NANO, 1, TEMP_TRUNC);
     }
     int fixed = max_int(largest, DUR_DAY);
     if (largest == DUR_WEEK || smallest == DUR_WEEK) {
@@ -1072,6 +1242,16 @@ static JSValue js_plain_difference(JSContext *ctx, JSValueConst self, int argc,
         int64_t delta = b.time - a->time;
         return temporal_duration_result(ctx, temporal_round(instant_normalize(0, since ? -delta : delta),
                                          duration_unit_ns[smallest] * increment, mode), largest);
+    }
+    ISOPlain first;
+    if (type == P_YEARMONTH) {
+        if (!plain_cmp(a, &b, P_DATE))
+            return duration_new(ctx, JS_UNDEFINED, &(JSTemporalDuration){0});
+        first = year_month_start(a);
+        b = year_month_start(&b);
+        if (!plain_valid(&first, P_DATE) || !plain_valid(&b, P_DATE))
+            return JS_ThrowRangeError(ctx, "year-month anchor outside ISO date range");
+        a = &first;
     }
     JSValue out = iso_difference(ctx, a, &b, largest, smallest, increment,
                                  since ? temporal_negate_mode(mode) : mode);
@@ -1163,9 +1343,16 @@ static JSValue js_plain_convert(JSContext *ctx, JSValueConst self, int argc,
             CalendarFields fields = calendar_project(p);
             int code = calendar_month_code(p.calendar, fields.year, fields.month);
             bool present;
-            const char *key = type == P_YEARMONTH ? "day" : "year";
-            if (plain_get_number(ctx, argv[0], key, type == P_YEARMONTH ? &fields.day : &fields.year, &present))
-                return JS_EXCEPTION;
+            if (type == P_YEARMONTH) {
+                if (plain_get_number(ctx, argv[0], "day", &fields.day, &present, false))
+                    return JS_EXCEPTION;
+            } else {
+                TemporalEraFields era = {0};
+                if (plain_get_era(ctx, argv[0], p.calendar, &era) ||
+                    plain_get_number(ctx, argv[0], "year", &fields.year, &present, false) ||
+                    plain_resolve_era(ctx, p.calendar, &era, &fields.year, &present))
+                    return JS_EXCEPTION;
+            }
             if (!present)
                 return JS_ThrowTypeError(ctx, "missing date field");
             if (fields.year < -1000000 || fields.year > 1000000)
@@ -1194,12 +1381,8 @@ static JSValue js_plain_convert(JSContext *ctx, JSValueConst self, int argc,
         p = iso_from_day(calendar_day(cal, fields.year, fields.month, 1), 0);
         p.calendar = cal;
     } else if (dest == P_MONTHDAY) {
-        if (p.calendar <= CAL_ROC)
-            p.year = 1972;
-#ifdef JAXCORE_JS_TEMPORAL_HEBREW
-        if (!hebrew_normalize_reference(&p, dest))
-            return JS_ThrowRangeError(ctx, "Hebrew reference date out of range");
-#endif
+        if (!plain_normalize_reference(&p, dest, false))
+            return JS_ThrowRangeError(ctx, "calendar reference date out of range");
         p.time = 0;
     }
     return plain_new(ctx, JS_UNDEFINED, dest, &p);
@@ -1261,11 +1444,6 @@ static JSValue iso_format(JSContext *ctx, ISOPlain p, int type, JSValueConst opt
             unit = temporal_unit(ctx, opts, "smallestUnit", false);
             if (unit == -2)
                 return JS_EXCEPTION;
-            if (unit >= 0) {
-                if (unit < DUR_MINUTE || unit > DUR_NANO)
-                    return JS_ThrowRangeError(ctx, "invalid ISO formatting unit");
-                digits = unit <= DUR_SECOND ? 0 : (unit - DUR_SECOND) * 3;
-            }
         }
     }
     if (zone_text && JS_IsObject(opts)) {
@@ -1273,6 +1451,11 @@ static JSValue iso_format(JSContext *ctx, ISOPlain p, int type, JSValueConst opt
         zone_display = instant_option(ctx, opts, "timeZoneName", values, countof(values), false);
         if (zone_display == -2)
             return JS_EXCEPTION;
+    }
+    if (unit >= 0) {
+        if (unit < DUR_MINUTE || unit > DUR_NANO)
+            return JS_ThrowRangeError(ctx, "invalid ISO formatting unit");
+        digits = unit <= DUR_SECOND ? 0 : (unit - DUR_SECOND) * 3;
     }
     JSTemporalInstant display = zone_text ? zone_text->instant : (JSTemporalInstant){0};
     if (clock && digits >= 0) {
@@ -1517,21 +1700,16 @@ static int iso_relative_read(JSContext *ctx, JSValueConst options, TemporalRelat
             }
         }
         JS_FreeCString(ctx, text);
-    } else if (JS_IsObject(val) && !plain_opaque(val, NULL)) {
-        JSValue tz = JS_GetPropertyStr(ctx, val, "timeZone");
-        if (JS_IsException(tz)) {
-            JS_FreeValue(ctx, val);
-            return -1;
-        }
-        zoned = !JS_IsUndefined(tz);
-        JS_FreeValue(ctx, tz);
+    } else if (JS_IsObject(val)) {
+        int type;
+        zoned = !plain_opaque(val, &type) || (type != P_DATE && type != P_DATETIME);
     }
-    if (zoned || JS_GetClassID(val) == JS_CLASS_TEMPORAL_ZONED) {
+    if (zoned) {
         int result = zoned_relative_read(ctx, val, ref);
         JS_FreeValue(ctx, val);
         return result;
     }
-    int err = plain_read(ctx, val, P_DATETIME, JS_UNDEFINED, &ref->local);
+    int err = plain_read(ctx, val, P_DATE, JS_UNDEFINED, &ref->local);
     if (!err) {
         ref->local.time = 0;
         ref->has_zone = false;
@@ -1546,6 +1724,14 @@ static int iso_relative_span(JSContext *ctx, const TemporalRelative *ref, const 
     if (ref->has_zone)
         return zoned_relative_add(ctx, &ref->zoned, d, end, span);
     *end = ref->local;
+    if (!duration_sign(d)) {
+        *span = (JSTemporalInstant){0};
+        return 0;
+    }
+    if (!plain_valid(end, P_DATETIME)) {
+        JS_ThrowRangeError(ctx, "relative duration starts outside supported ISO range");
+        return -1;
+    }
     if (iso_add_duration(ctx, end, d, P_DATETIME, false))
         return -1;
     if (!plain_valid(end, P_DATETIME)) {
@@ -1556,13 +1742,30 @@ static int iso_relative_span(JSContext *ctx, const TemporalRelative *ref, const 
     return 0;
 }
 
-static double iso_seconds(JSTemporalInstant delta)
+/* Duration.compare balances only the calendar units against a plain date.
+   The day and time parts remain fixed lengths, even at a date boundary. */
+static int iso_compare_span(JSContext *ctx, const ISOPlain *ref, const JSTemporalDuration *d,
+                            JSTemporalInstant *span)
 {
-    if (delta.seconds < 0) {
-        delta = temporal_negate(delta);
-        return -((double)delta.seconds + delta.nanos / 1e9);
+    *span = duration_fixed(d);
+    if (duration_largest(d) >= DUR_DAY)
+        return 0;
+    ISOPlain end = *ref;
+    JSTemporalDuration date = {0};
+    for (int i = 0; i < DUR_DAY; i++)
+        date.field[i] = d->field[i];
+    if (iso_add_duration(ctx, &end, &date, P_DATE, false))
+        return -1;
+    if (!plain_valid(&end, P_DATE)) {
+        JS_ThrowRangeError(ctx, "calendar comparison outside supported date range");
+        return -1;
     }
-    return (double)delta.seconds + delta.nanos / 1e9;
+    span->seconds += (iso_day(&end) - iso_day(ref)) * 86400;
+    if (!duration_fixed_in_range(*span)) {
+        JS_ThrowRangeError(ctx, "balanced duration outside supported range");
+        return -1;
+    }
+    return 0;
 }
 
 static JSValue iso_relative_total(JSContext *ctx, const ISOPlain *ref, const ISOPlain *end, int unit)
@@ -1582,6 +1785,7 @@ static JSValue iso_relative_total(JSContext *ctx, const ISOPlain *ref, const ISO
     int64_t next_count = whole + (direction < 0 ? 1 : -1);
     if (iso_add_calendar(ctx, &next, years ? next_count : 0, years ? 0 : next_count, false))
         return JS_EXCEPTION;
-    return js_float64(whole + iso_seconds(iso_span(&pivot, end)) /
-                      fabs(iso_seconds(iso_span(&pivot, &next))));
+    if (!plain_valid(&next, P_DATE))
+        return JS_ThrowRangeError(ctx, "calendar total boundary outside supported range");
+    return duration_calendar_total(ctx, whole, iso_span(&pivot, end), iso_span(&pivot, &next));
 }

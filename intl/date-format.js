@@ -1,12 +1,17 @@
+#ifdef JX_INTL_TEMPORAL
+#define JX_INTL_LUNISOLAR
+#endif
 // Private factory. CLDR group numbers correspond to date-format.inc.
 (function (resolve, choice, field, supportedDates, selectNumberingSystem, digitSets, localizeDigits, wrapConstructor) {
     "use strict";
 #ifdef JX_INTL_MAC_ZONES
     const regionalZone = arguments[8];
 #endif
-#ifdef JX_INTL_TEMPORAL
+#if defined(JX_INTL_LUNISOLAR) || defined(JX_INTL_ISLAMIC_CIVIL)
     const temporal = arguments[9];
     const calendars = temporal();
+#endif
+#ifdef JX_INTL_TEMPORAL
     const plainDate = 0, plainTime = 1, plainDateTime = 2, yearMonth = 3, monthDay = 4;
     const temporalInstant = 5, zonedDateTime = 6;
 #endif
@@ -19,8 +24,100 @@
     const dateKeys = ["weekday","year","month","day"];
     const dateComponents = ["weekday","era","year","month","day"];
     const timeKeys = ["hour","minute","second"];
+#ifdef JX_INTL_LUNISOLAR
+    const pieces = /'([^']|'')*'|G+|y+|r+|U+|[ML]+|d+|E+|[hHKk]+|m+|s+|S+|a+|B+|z+|[^a-zA-Z']+|./g;
+#else
     const pieces = /'([^']|'')*'|G+|y+|[ML]+|d+|E+|[hHKk]+|m+|s+|S+|a+|B+|z+|[^a-zA-Z']+|./g;
+#endif
     const defaultFields = (o, keys) => { for (const k of keys) o[k] = "numeric"; };
+
+#ifdef JX_INTL_LUNISOLAR
+#ifdef JX_INTL_TEMPORAL
+#include "lunisolar-format-data.js"
+#else
+#include "lunisolar-format-packed.js"
+    let lunisolarData;
+#endif
+    function lunisolarDatePattern(o, data, patterns, french, external) {
+        const {year,month,day,weekday} = o;
+        const m = month === "long" ? "MMMM" : names.includes(month) ? "MMM" : month ? "M" : "";
+        const y = year ? "yyyy" : "";
+        const tail = day ? "d" : "";
+        const skeletons = data.patterns;
+        const key = y + m;
+        const w = weekday ? "E" : "";
+        const pattern = (weekday === "long" && skeletons[key + "EEEE" + tail]) ||
+            skeletons[key + w + tail] ||
+            (m === "MMMM" && skeletons[y + "MMM" + w + tail]);
+        if (!pattern)
+            return datePattern({...o,era:undefined},patterns,french,external)
+                .replace(/'[^']*'|y+/g, token => token[0] === "'" ? token : "r");
+        return pattern.replace(/'[^']*'|[ML]+|d+|E+/g, token => {
+            const n = token.length;
+            switch (token[0]) {
+            case "M": case "L":
+                return token[0].repeat(n >= 3 && month === "narrow" ? 5 :
+                    n >= 3 && month === "long" ? 4 : n < 3 && month === "2-digit" ? 2 : n);
+            case "E": return "E".repeat(widths[weekday]);
+            case "d": return "d".repeat(Math.max(n,widths[day]));
+            default: return token;
+            }
+        });
+    }
+
+    function lunisolarMonth(s, token, code) {
+        const width = token.length;
+        const month = code & 15;
+        const leap = code & 16;
+        const context = Number(token[0] === "L");
+        const index = width === 5 ? 2 : width === 4 ? 1 : 0;
+        const data = s.lunisolar;
+        const label = width < 3 ? String(month).padStart(width,"0") : data.months[context][index][month-1];
+        const localized = localizeDigits(label,s.digits);
+        return leap ? (width < 3 ? data.leap[2] : data.leap[context][index]).replace("{0}",localized) : localized;
+    }
+
+    const lunarDayDigits = digitSets.hanidec;
+    function formatLunisolarDay(s, day) {
+        if (s.lunisolarNumbers === "hanidec")
+            return localizeDigits(String(day),lunarDayDigits);
+        if (day <= 10) return "初" + (day === 10 ? "十" : lunarDayDigits[day]);
+        if (day === 20) return "二十";
+        if (day === 30) return "三十";
+        return (day < 20 ? "十" : "廿") + lunarDayDigits[day%10];
+    }
+
+#endif
+#ifdef JX_INTL_TEMPORAL
+    const indianMonthNames = {
+        en: ["Chaitra","Vaisakha","Jyaistha","Asadha","Sravana","Bhadra","Asvina","Kartika","Agrahayana","Pausa","Magha","Phalguna"],
+        fr: ["chaitra","vaishākh","jyaishtha","āshādha","shrāvana","bhādrapad","āshwin","kārtik","mārgashīrsha","paush","māgh","phālgun"],
+        frShort: ["chai.","vai.","jyai.","āsha.","shrā.","bhā.","āshw.","kār.","mār.","pau.","māgh","phāl."],
+        hi: ["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","अश्विन","कार्तिक","अग्रहायण","पौष","माघ","फाल्गुन"],
+    };
+    const persianMonthNames = {
+        en: ["Farvardin","Ordibehesht","Khordad","Tir","Mordad","Shahrivar","Mehr","Aban","Azar","Dey","Bahman","Esfand"],
+        fr: ["farvardin","ordibehešt","khordâd","tir","mordâd","šahrivar","mehr","âbân","âzar","dey","bahman","esfand"],
+        frShort: ["far.","ord.","kho.","tir","mor.","šah.","mehr","âbân","âzar","dey","bah.","esf."],
+        fa: ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"],
+        faNarrow: ["ف","ا","خ","ت","م","ش","م","آ","آ","د","ب","ا"],
+    };
+    const arabicIslamicMonths = [
+        "محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة",
+        "رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة",
+    ];
+    const japaneseEraNames = {
+        __proto__: null,
+        meiji: ["Meiji","明治","M"],
+        taisho: ["Taishō","大正","T"],
+        showa: ["Shōwa","昭和","S"],
+        heisei: ["Heisei","平成","H"],
+        reiwa: ["Reiwa","令和","R"],
+    };
+    function japaneseEraWidth(s) {
+        return s.resolved.era || (s.resolved.dateStyle === "short" ? "narrow" : "short");
+    }
+#endif
 
     function zoneOption(zone) {
         const local = field();
@@ -116,7 +213,7 @@
         const seconds = o.second || (fraction && o.minute);
         const flexible = o.dayPeriod && (!o.hour || hour === "h");
         let key = (o.hour ? hour : "") + (o.minute ? "m" : "") + (seconds ? "s" : "");
-        if (!key) return [fraction,flexible ? "B" : ""].filter(Boolean).join(" ");
+        if (!key) return flexible ? (fraction ? fraction + " B" : "B") : fraction;
         if (flexible && patterns["B"+key]) key = "B"+key;
         let pattern = patterns[key] || key;
         if (key === "hs") pattern = patterns.h + (french ? " ('seconde': s)" : " ('second': s)");
@@ -136,7 +233,7 @@
     }
 
     function setup(locales, options, method) {
-        const [base,unicode,nu] = resolve(locales);
+        const [base,unicode,nu,match = base] = resolve(locales);
         if (options === null) throw new TypeError("Invalid options");
         const opts = options === undefined ? {__proto__: null} : Object(options);
         choice(opts,"localeMatcher","best fit",["lookup","best fit"]);
@@ -150,7 +247,7 @@
             if (!/^[a-z0-9]{3,8}(?:-[a-z0-9]{3,8})*$/i.test(id))
                 throw new RangeError("Invalid " + key);
         }
-#ifdef JX_INTL_TEMPORAL
+#if defined(JX_INTL_LUNISOLAR) || defined(JX_INTL_ISLAMIC_CIVIL)
         const extensionCalendar = /(?:^|-)ca-([a-z0-9]{3,8}(?:-[a-z0-9]{3,8})*)/.exec(unicode)?.[1];
         const ca = calendars.includes(extensionCalendar) ? extensionCalendar : undefined;
         const aliases = {islamicc:"islamic-civil", "ethiopic-amete-alem":"ethioaa"};
@@ -191,7 +288,6 @@
 #ifdef JX_INTL_TEMPORAL
         const requestedFields = {...o};
         const explicitZone = zoneInput !== undefined;
-        const explicitCalendar = calendarOption !== undefined || ca !== undefined;
 #endif
         const needDate = method !== 2, needTime = method !== 1;
         if (!styled && !(needDate && dateKeys.some(k=>o[k])) && !(needTime && (o.dayPeriod || o.fractionalSecondDigits || timeKeys.some(k=>o[k])))) {
@@ -201,6 +297,23 @@
         // The resolver returns false when it falls back to the default locale.
         if ((ts || o.hour) && unicode === false && hour12 === undefined && requestedCycle === undefined)
             cycle = field("hourCycle") || defaultCycle;
+#ifdef JX_INTL_LUNISOLAR
+#ifdef JX_INTL_TEMPORAL
+        const localLunisolar = Object.hasOwn(lunisolarData,calendar) ? lunisolarData[calendar] : undefined;
+#else
+        const localLunisolar = calendar === "chinese" || calendar === "dangi"
+            ? (lunisolarData ??= loadLunisolarData())[calendar] : undefined;
+#endif
+        const lunisolar = localLunisolar?.[base] || localLunisolar?.[base.split("-")[0]] || localLunisolar?.und;
+        if (lunisolar) o.era = undefined;
+#endif
+#ifdef JX_INTL_TEMPORAL
+        const japanese = calendar === "japanese";
+        const indian = calendar === "indian", persian = calendar === "persian";
+        const showPersianEra = persian && !base.startsWith("fa");
+        const umalqura = calendar === "islamic-umalqura";
+        if ((japanese || indian || showPersianEra || umalqura) && o.year && !o.era) o.era = "short";
+#endif
         const twelveHour = cycle === "h11" || cycle === "h12";
         const overrideCycle = ts && twelveHour !== (defaultCycle === "h11" || defaultCycle === "h12");
         const clockBase = iso ? "en" : base;
@@ -208,6 +321,20 @@
 
         let d = iso ? (ds ? isoStyles[styles.indexOf(ds)] : isoDatePattern(o,french)) :
             ds ? field(base,1,styles.indexOf(ds)) : datePattern(o,patterns,french,localeCycle);
+#ifdef JX_INTL_LUNISOLAR
+        const lunisolarNumbers = ds && lunisolar?.numbers[styles.indexOf(ds)];
+        if (lunisolar) {
+            d = ds ? lunisolar.styles[styles.indexOf(ds)] : lunisolarDatePattern(o,lunisolar,patterns,french,localeCycle);
+        }
+#endif
+#ifdef JX_INTL_TEMPORAL
+        else if (japanese && ds) {
+            d = base.startsWith("ja") ? ds === "short" ? "Gy/M/d" : d.replace(/y+/, "Gy") :
+                d.replace(/y+/, "y G");
+        } else if ((indian || showPersianEra || umalqura) && ds) {
+            d = d.replace(/y+/, "y G");
+        }
+#endif
 #ifdef JX_INTL_HEBREW
         if (calendar === "hebrew" && d) {
             if (ds) {
@@ -240,12 +367,17 @@
         }
         if (o.timeZoneName) t += (t ? " " : "") + (o.timeZoneName.startsWith("long") ? "zzzz" : "z");
         const join = ds || (o.month === "long" ? "long" : o.month === "short" ? "medium" : "short");
+#ifdef JX_INTL_LUNISOLAR
+        const dateTimeJoin = d && t ? (d.match(/^E+$/) ? "{1} {0}" : field(base,3,styles.indexOf(join))) : undefined;
+        const pattern = dateTimeJoin ? dateTimeJoin.replace("{1}",d).replace("{0}",t) : d || t.trim();
+#else
         const pattern = d && t ? (d.match(/^E+$/) ? "{1} {0}" : field(base,3,styles.indexOf(join))).replace("{1}",d).replace("{0}",t) : d || t.trim();
+#endif
         const tokens = pattern.match(pieces) || [];
         let suffix = ca === calendar ? "-ca-" + calendar : "";
         if (hour12 === undefined && extension === cycle) suffix += "-hc-" + cycle;
         if (nu === numberingSystem) suffix += "-nu-" + nu;
-        const locale = suffix ? base + "-u" + suffix : base;
+        const locale = suffix ? match + "-u" + suffix : match;
         const resolved = {__proto__: null, locale,calendar,numberingSystem,timeZone:zone.id};
         if (ts || o.hour) Object.assign(resolved,{hourCycle:cycle,hour12:twelveHour});
         if (ds) resolved.dateStyle = ds;
@@ -255,6 +387,14 @@
                 if (o[k] && (k !== "dayPeriod" || tokens.includes("B"))) resolved[k] = o[k];
             for (const [k,re] of [["month",/^MM$/],["day",/^dd$/],["hour",/^[hH]{2}$/],["minute",/^mm$/],["second",/^ss$/]])
                 if (resolved[k] && tokens.some(t => re.test(t))) resolved[k] = "2-digit";
+#ifdef JX_INTL_LUNISOLAR
+            if (lunisolar) {
+                const monthWidth = tokens.find(token => /^[ML]+$/.test(token))?.length;
+                if (monthWidth)
+                    resolved.month = ["numeric","2-digit","short","long","narrow"][monthWidth-1];
+                if (o.year && tokens.some(token => /^[rU]/.test(token))) resolved.year = "numeric";
+            }
+#endif
             if (t === "m") resolved.minute = "numeric";
             if (t === "s") resolved.second = "numeric";
         }
@@ -263,8 +403,11 @@
         const digits = numberingSystem === "latn" ? null : digitSets[numberingSystem];
         const zonePatterns = localeCycle && [field(base,12,1),field(base,12,2),field(base,12,3)];
         return {base,digits,zone,tokens,cycle,resolved,french,periodHours,periodRules,zonePatterns,date:d,time:t
+#ifdef JX_INTL_LUNISOLAR
+                ,lunisolar,lunisolarNumbers,dateTimeJoin
+#endif
 #ifdef JX_INTL_TEMPORAL
-                ,requestedFields,explicitZone,explicitCalendar
+                ,requestedFields,explicitZone
 #endif
         };
     }
@@ -300,7 +443,11 @@
         return zonePatterns ? zonePatterns[0].replace("{0}",absolute) : prefix + absolute;
     }
 
-    const partTypes = {__proto__:null,G:"era",y:"year",M:"month",L:"month",d:"day",E:"weekday",
+    const partTypes = {__proto__:null,
+#ifdef JX_INTL_LUNISOLAR
+        r:"relatedYear",U:"yearName",
+#endif
+        G:"era",y:"year",M:"month",L:"month",d:"day",E:"weekday",
         h:"hour",H:"hour",k:"hour",K:"hour",m:"minute",s:"second",S:"fractionalSecond",B:"dayPeriod",a:"dayPeriod",z:"timeZoneName"};
     function endpoint(s, value) {
         const stamp = value === undefined ? DateClass.now() : +value;
@@ -346,7 +493,7 @@
         }
         const get = key => date[(local ? "get" : "getUTC") + key]();
         const hour = get("Hours");
-#ifdef JX_INTL_TEMPORAL
+#if defined(JX_INTL_LUNISOLAR) || defined(JX_INTL_ISLAMIC_CIVIL)
         let calendarFields;
         const calendarId = s.resolved.calendar;
         if (calendarId !== "iso8601" && calendarId !== "gregory") {
@@ -355,51 +502,115 @@
             calendarFields = temporal(day, calendars.indexOf(calendarId));
         }
 #endif
+#ifdef JX_INTL_LUNISOLAR
+        const yearNameIndex = s.lunisolar ? ((calendarFields[0]-4)%60+60)%60 : 0;
+#endif
         function tokenValue(t) {
             const n = t.length;
             let v;
             switch(t[0]) {
             case "'": return t === "''" ? "'" : t.slice(1,-1).replace(/''/g,"'");
             case "G":
+#ifdef JX_INTL_ISLAMIC_CIVIL
+                if (calendarId === "islamic-civil") return calendarFields[4] === "bh" ? "BH" : "AH";
+#endif
 #ifdef JX_INTL_TEMPORAL
                 if (calendarFields) {
-                    const [year,,,,era] = calendarFields;
+                    const era = calendarFields[4];
+                    if (calendarId === "japanese") {
+                        const width = japaneseEraWidth(s);
+                        const namesForEra = japaneseEraNames[era];
+                        return namesForEra ? namesForEra[width === "narrow" ? 2 : s.base.startsWith("ja") ? 1 : 0] :
+                            field(s.base,9,names.indexOf(width)*2 + (era === "ce"));
+                    }
+                    if (calendarId === "indian") {
+                        if (s.base.startsWith("hi")) return "शक";
+                        return s.french && s.resolved.era === "long" ? "ère Saka" : "Śaka";
+                    }
+                    if (calendarId === "persian")
+                        return s.base.startsWith("fa") ? "هجری شمسی" : s.french ? "A. P." : "AP";
                     if (calendarId === "buddhist") return s.french ? "E. B." : "BE";
                     if (calendarId === "roc") return era === "broc" ? (s.french ? "av. RdC" : "B.R.O.C.") : (s.french ? "RdC" : "Minguo");
-                    if (calendarId.startsWith("islamic-")) return "AH";
+                    if (calendarId === "islamic-umalqura") {
+                        if (s.base.startsWith("ar")) return era === "bh" ? "ق.هـ" : "هـ";
+                        return era === "bh" ? "BH" : s.french && s.resolved.dateStyle === "short" ? "H" : "AH";
+                    }
+                    if (calendarId.startsWith("islamic-")) return era === "bh" ? "BH" : "AH";
                     if (calendarId === "ethioaa" || era === "aa") return "AA";
 #ifdef JX_INTL_HEBREW
                     if (calendarId === "hebrew") return s.french ?
                         (n === 4 ? "Anno Mundi" : s.base === "fr-CA" ? "AM" : "A. M.") : "AM";
 #endif
-                    return year > 0 ? (s.french && calendarId === "coptic" ? "ap. D." : "AM") : "";
+                    return s.french && calendarId === "coptic" ? "ap. D." : "AM";
                 }
 #endif
                 return field(s.base,9,names.indexOf(s.resolved.era || "short")*2 + (get("FullYear")+yearAdjustment > 0));
+#ifdef JX_INTL_LUNISOLAR
+            case "r": return localizeDigits(String(calendarFields[0]),s.digits);
+            case "U": return s.lunisolar.years[yearNameIndex];
+#endif
             case "y":
+#ifdef JX_INTL_LUNISOLAR
+                if (s.lunisolar) {
+                    v = yearNameIndex + 1;
+                } else
+#endif
 #ifdef JX_INTL_TEMPORAL
-                if (calendarFields) v = calendarFields[3] ?? calendarFields[0];
+                if (calendarFields) {
+                    v = calendarFields[3] ?? calendarFields[0];
+                    if (calendarId === "japanese" && v === 1 && s.base.startsWith("ja") &&
+                        japaneseEraNames[calendarFields[4]] && japaneseEraWidth(s) !== "narrow")
+                        return "元";
+                } else
+#endif
+#ifdef JX_INTL_ISLAMIC_CIVIL
+                if (calendarId === "islamic-civil") v = calendarFields[3];
                 else
 #endif
                 { v = get("FullYear")+yearAdjustment; if (v<=0) v=1-v; }
                 if(n===2) v%=100; break;
             case "L": case "M":
+#ifdef JX_INTL_LUNISOLAR
+                if (s.lunisolar)
+                    return lunisolarMonth(s,t,calendarFields[5]);
+#endif
 #ifdef JX_INTL_TEMPORAL
                 v = calendarFields ? calendarFields[1] - 1 : get("Month");
 #ifdef JX_INTL_HEBREW
                 if (n>=3 && calendarId === "hebrew")
                     return temporal(calendarId, v, s.french, n, calendarFields[0]);
 #endif
-                if (n>=3 && calendarFields && calendarId !== "buddhist" && calendarId !== "roc")
+                if (n>=3 && calendarId === "indian") {
+                    if (n === 5) return localizeDigits(String(v + 1),s.digits);
+                    const labels = s.base.startsWith("hi") ? indianMonthNames.hi :
+                        s.french ? (n === 3 ? indianMonthNames.frShort : indianMonthNames.fr) : indianMonthNames.en;
+                    return labels[v];
+                }
+                if (n>=3 && calendarId === "persian") {
+                    if (s.base.startsWith("fa")) return (n === 5 ? persianMonthNames.faNarrow : persianMonthNames.fa)[v];
+                    if (n === 5) return localizeDigits(String(v + 1),s.digits);
+                    const labels = s.french ? (n === 3 ? persianMonthNames.frShort : persianMonthNames.fr) : persianMonthNames.en;
+                    return labels[v];
+                }
+                if (n>=3 && calendarId === "islamic-umalqura" && s.base.startsWith("ar"))
+                    return n === 5 ? localizeDigits(String(v + 1),s.digits) : arabicIslamicMonths[v];
+                if (n>=3 && calendarFields && calendarId !== "buddhist" && calendarId !== "roc" && calendarId !== "japanese")
                     return temporal(calendarId, v, s.french, n);
+#elif defined(JX_INTL_ISLAMIC_CIVIL)
+                v = calendarFields ? calendarFields[1] - 1 : get("Month");
+                if (calendarId === "islamic-civil" && n >= 3) return temporal(calendarId,v,s.french,n);
 #else
                 v = get("Month");
 #endif
                 if(n>=3) return field(s.base,4,(n===3 ? 12 : n===5 ? 24 : 0)+v);
                 v++; break;
             case "d":
-#ifdef JX_INTL_TEMPORAL
+#if defined(JX_INTL_LUNISOLAR) || defined(JX_INTL_ISLAMIC_CIVIL)
                 v = calendarFields ? calendarFields[2] : get("Date");
+#ifdef JX_INTL_LUNISOLAR
+                if (s.lunisolarNumbers)
+                    return formatLunisolarDay(s,v);
+#endif
 #else
                 v=get("Date");
 #endif
@@ -427,14 +638,22 @@
                 return field(s.base,8,names.indexOf(s.resolved.dayPeriod)*5 + period);
             }
             case "a": return field(s.base,6,hour<12 ? 0 : 1);
-            case "z": return localizeDigits(zoneName(s,offset,n>=4),s.digits);
+            case "z":
+#if defined(JX_INTL_MAC_ZONES) && defined(JX_INTL_TEMPORAL)
+                if (s.zone.nameAt && !s.resolved.timeZoneName?.endsWith("Offset")) {
+                    const generic = s.resolved.timeZoneName?.endsWith("Generic");
+                    const label = s.zone.nameAt(stamp,s.base,n>=4,generic);
+                    if (label) return localizeDigits(label,s.digits);
+                }
+#endif
+                return localizeDigits(zoneName(s,offset,n>=4),s.digits);
             default: return t.replace(/\u202f/g," ");
             }
             return localizeDigits(String(v).padStart(n,"0"),s.digits);
         }
-#ifdef JX_INTL_TEMPORAL
+#if defined(JX_INTL_LUNISOLAR) || defined(JX_INTL_ISLAMIC_CIVIL)
         if (calendarFields)
-            return {tokenValue, year:calendarFields[0], month:calendarFields[1]-1, day:calendarFields[2], hour};
+            return {tokenValue, year:calendarFields[0], month:calendarFields[1]-1, day:calendarFields[2], era:calendarFields[4], hour};
 #endif
         return {tokenValue, year:get("FullYear")+yearAdjustment, month:get("Month"), day:get("Date"), hour};
     }
@@ -445,22 +664,25 @@
             throw new TypeError("Use ZonedDateTime.toLocaleString");
         if (type === zonedDateTime && s.explicitZone)
             throw new TypeError("ZonedDateTime supplies its own time zone");
-        if (calendar && calendar !== s.resolved.calendar &&
-            (s.explicitCalendar && calendar !== "iso8601" || type === yearMonth || type === monthDay) &&
-            !(localeMethod && !s.explicitCalendar))
-            throw new RangeError("Temporal and formatter calendars differ");
-        if (type === temporalInstant)
-            return [s, stamp];
         const source = s.requestedFields;
         const resolved = s.resolved;
-        const options = {__proto__: null, calendar: localeMethod && !s.explicitCalendar && calendar ? calendar : resolved.calendar,
-            numberingSystem: resolved.numberingSystem, hourCycle: resolved.hourCycle,
-            timeZone: type === zonedDateTime ? zone : "UTC"};
+        const isInstant = type === temporalInstant;
         const dateAllowed = type !== plainTime;
-        const timeAllowed = type === plainTime || type === plainDateTime || type === zonedDateTime;
+        const timeAllowed = isInstant || type === plainTime || type === plainDateTime || type === zonedDateTime;
+        if (localeMethod && ((!dateAllowed && resolved.dateStyle) || (!timeAllowed && resolved.timeStyle)))
+            throw new TypeError("No formatting style for Temporal type");
+        const calendarMustMatch = type === yearMonth || type === monthDay || calendar !== "iso8601";
+        if (calendar && calendarMustMatch && calendar !== resolved.calendar)
+            throw new RangeError("Temporal and formatter calendars differ");
+        if (isInstant && (resolved.dateStyle || resolved.timeStyle ||
+            [...dateKeys,...timeKeys,"dayPeriod","fractionalSecondDigits"].some(key => source[key] !== undefined)))
+            return [s, stamp];
+        const options = {__proto__: null, calendar: resolved.calendar,
+            numberingSystem: resolved.numberingSystem, hourCycle: s.cycle,
+            timeZone: isInstant ? resolved.timeZone : type === zonedDateTime ? zone : "UTC"};
         const dateFields = type === yearMonth ? ["year","month","era"] : type === monthDay ? ["month","day"] : dateComponents;
         const timeFields = [...timeKeys,"dayPeriod","fractionalSecondDigits"];
-        if (type === zonedDateTime) timeFields.push("timeZoneName");
+        if (isInstant || type === zonedDateTime) timeFields.push("timeZoneName");
         const fields = [...(dateAllowed ? dateFields : []), ...(timeAllowed ? timeFields : [])];
         const hasStyle = resolved.dateStyle || resolved.timeStyle;
         if (hasStyle) {
@@ -484,10 +706,12 @@
                 if (dateAllowed) for (const key of dateFields)
                     if (key !== "era" && key !== "weekday") options[key] = "numeric";
                 if (timeAllowed) defaultFields(options,timeKeys);
+                if (type === zonedDateTime && options.timeZoneName === undefined)
+                    options.timeZoneName = "short";
             }
         }
         const selected = setup(resolved.locale,options,0);
-        if (type !== zonedDateTime) {
+        if (!isInstant && type !== zonedDateTime) {
             selected.temporalPlain = true;
             selected.time = selected.time.replace(/\s*z+$/, "");
             selected.tokens = selected.tokens.filter((t,i,list) => t[0] !== "z" &&
@@ -554,6 +778,59 @@
         }
         return out;
     }
+#ifdef JX_INTL_LUNISOLAR
+    function lunisolarRange(s, a, b, start) {
+        const difference = a.year !== b.year ? "y" : a.month !== b.month ? "M" : a.day !== b.day ? "d" : "";
+        if (s.time && !difference) return;
+
+        let date = s.date.match(pieces) || [];
+        const first = symbols => date.find(token => symbols.includes(token[0]));
+        const year = first("yrU"), month = first("ML"), weekday = first("E"), day = first("d");
+        const addYear = difference === "y" && !year && month && day;
+        if (!s.time && !addYear && !(year && difference === "y") &&
+            date.every(token => a.tokenValue(token) === b.tokenValue(token)))
+            return render(s,start,[]).map(part => ({...part,source:"shared"}));
+
+        const data = s.lunisolar;
+        if (!s.time && !addYear) {
+            const key = (year ? "y" : "") + (month ? "M".repeat(month.length >= 3 ? 3 : 1) : "") +
+                (weekday ? "E" : "") + (day ? "d" : "");
+            const pattern = data.intervals[key]?.[difference];
+            const interval = pattern && intervalParts(pattern,date,a,b);
+            if (interval) {
+                // A CLDR interval can choose a different year representation.
+                // Use it only if each endpoint retains its selected fields.
+                const matches = (point, source) => {
+                    const expected = date.filter(token => partTypes[token[0]]);
+                    const actual = interval.filter(part => part.type !== "literal" &&
+                        (part.source === source || part.source === "shared"));
+                    return expected.length === actual.length && expected.every(token =>
+                        actual.some(part => part.type === partTypes[token[0]] && part.value === point.tokenValue(token)));
+                };
+                if (matches(a,"startRange") && matches(b,"endRange")) return interval;
+            }
+        }
+
+        if (addYear) {
+            const options = {__proto__:null,...s.resolved,year:"numeric"};
+            const patterns = JSON.parse(field(s.base,0,0));
+            date = lunisolarDatePattern(options,data,patterns,s.french,field(s.base,12,0)).match(pieces);
+        }
+        let tokens = date;
+        if (s.time) {
+            const datePattern = date.length ? date.join("") : data.patterns.yyyyMd;
+            tokens = (s.dateTimeJoin || field(s.base,3,3)).replace("{1}",datePattern).replace("{0}",s.time).match(pieces);
+        }
+
+        const out = [];
+        for (const token of data.rangeFallback.split(/(\{[01]\})/)) {
+            if (token === "{0}") appendParts(out,tokens,a,"startRange");
+            else if (token === "{1}") appendParts(out,tokens,b,"endRange");
+            else if (token) out.push({type:"literal",value:token,source:"shared"});
+        }
+        return out;
+    }
+#endif
     function range(s,start,end) {
         if (start === undefined || end === undefined) throw new TypeError("Both range endpoints are required");
 #ifdef JX_INTL_TEMPORAL
@@ -571,13 +848,23 @@
 #endif
         const x = +start, y = +end;
         const a = endpoint(s,x), b = endpoint(s,y);
+#ifdef JX_INTL_LUNISOLAR
+        if (s.lunisolar) {
+            const parts = lunisolarRange(s,a,b,x);
+            if (parts) return parts;
+        }
+#endif
         const date = s.date.match(pieces) || [], time = s.time.match(pieces) || [];
         const first = c => s.tokens.find(t=>t[0] === c);
         const month = first("M") || first("L");
         const hour = first("h") ? "h" : first("H") ? "H" : "";
         let key = (first("G") ? "G" : "") + (first("y") ? "y" : "") +
             (month ? (month.length >= 3 ? "MMM" : "M") : "") + (first("E") ? "E" : "") + (first("d") ? "d" : "");
-        const eraChange = (a.year > 0) !== (b.year > 0);
+        const eraChange =
+#ifdef JX_INTL_TEMPORAL
+            (["japanese","indian","persian","islamic-umalqura"].includes(s.resolved.calendar)) ? a.era !== b.era :
+#endif
+            (a.year > 0) !== (b.year > 0);
         const dateDiff = eraChange ? "G" : a.year !== b.year ? "y" : a.month !== b.month ? "M" : a.day !== b.day ? "d" : "";
         const visibleDateDiff = dateDiff && (time.length || dateDiff === "G" || key.includes(dateDiff) ||
             (dateDiff === "y" && month) || (dateDiff !== "d" && first("d")) || first("E"));
@@ -617,6 +904,9 @@
             } else {
 #ifdef JX_INTL_HEBREW
                 if (s.resolved.calendar !== "hebrew")
+#endif
+#ifdef JX_INTL_TEMPORAL
+                if (s.resolved.calendar !== "japanese" || !eraChange)
 #endif
                     pattern = intervalPattern(s,key,dateDiff);
             }

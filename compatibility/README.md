@@ -14,10 +14,12 @@ remain in `jaxcore-build-cli`.
 
 ## RegExp emoji data
 
-The checked-in table for standalone `\p{RGI_Emoji}` atoms in `v` mode
-uses the Unicode Emoji 17.0 sequence files. The generator shares common
-prefixes and emits longer matches first. From the Jaxcore JS root, regenerate
-the table after downloading both pinned data files:
+The RegExp `v` flag supports all seven Unicode Emoji 17.0 properties of
+strings, both as standalone atoms and inside class-set operations. The six
+component properties and their union, `RGI_Emoji`, share one generated table.
+It factors sequences into reusable code-point ranges and orders alternatives
+by length for forward matching and lookbehind. To regenerate the table,
+download the two pinned data files and run the following from the engine root.
 
 ```sh
 python3 gen/rgi-emoji.py /path/to/emoji-sequences.txt /path/to/emoji-zwj-sequences.txt libregexp-rgi-emoji.h
@@ -42,7 +44,7 @@ With Mac Browse built and Pillow available to Python, run the starter Flexbox
 and Grid reftests:
 
 ```sh
-python3 jaxcore-build-cli/tests/wpt-layout.py jaxcore-js/compatibility/wpt /tmp/jx-wpt-css-quickdraw
+python3 jaxcore-build-cli/tests/wpt-layout.py jaxcore-js/compatibility/wpt /tmp/jx-wpt-css-jxwebview
 python3 jaxcore-build-cli/tests/wpt-layout.py --engine webkit jaxcore-js/compatibility/wpt /tmp/jx-wpt-css-webkit
 ```
 
@@ -81,7 +83,7 @@ own Playwright or Node test setup is a separate workflow.
 
 ## Mantine component tests
 
-The first profile pins Mantine 9.5.1 at `0f57eaf5ae90c9e870fbb2a4cdd61a1d58c4c01d` and runs Button, TextInput, Checkbox and Modal against native QuickDraw and the upstream lockfile's jsdom 26.1.0. Run these commands from the workspace root:
+The first profile pins Mantine 9.5.1 at `0f57eaf5ae90c9e870fbb2a4cdd61a1d58c4c01d` and runs Button, TextInput, Checkbox and Modal against native JXWebView and the upstream lockfile's jsdom 26.1.0. Run these commands from the workspace root:
 
 ```sh
 git clone --depth 1 --branch 9.5.1 --filter=blob:none --sparse https://github.com/mantinedev/mantine.git jaxcore-js/compatibility/mantine
@@ -109,7 +111,7 @@ The directory form discovers `.test.ts` and `.test.tsx` files recursively. Repor
 
 The explicit [won't-fix list](../../jaxcore-build-cli/tests/mantine/wont-fix.json) records the CSS assertions verified to fail in Chrome, including 742 cases in the Studio profile. These tests still execute. A listed style failure is reported as `skip` with `disposition: "wont-fix"`, its original error and `observedStatus: "fail"`, plus the reason and comparison evidence. When Chrome is enabled, the current Chrome run must also report a style failure for that case. A passing case remains a pass. The jsdom reference keeps its observed status.
 
-If a QuickDraw file aborts, the runner collects its cases and retries them in fresh pages in groups of up to 20, splitting any group that aborts. The report keeps the original file error under `quickdrawRecovery` and records an unresolved failure for any case that still aborts on its own. Recovered results use a different page lifecycle from the initial run.
+If a JXWebView file aborts, the runner collects its cases and retries them in fresh pages in groups of up to 20, splitting any group that aborts. The report keeps the original file error under `jxwebviewRecovery` and records an unresolved failure for any case that still aborts on its own. Recovered results use a different page lifecycle from the initial run.
 
 ## Angular acceptance tests
 
@@ -162,7 +164,7 @@ for failures and blocked-file diagnostics.
 
 ## jsdom DOM Level 1
 
-The first pass runs jsdom's DOM Level 1 suite for HTML documents against native JXQuickDraw. The checkout is a test dependency. From the workspace root, recreate the pinned source and prepare jsdom's generated bindings with Node 24:
+The first pass runs jsdom's DOM Level 1 suite for HTML documents against native JXWebView. The checkout is a test dependency. From the workspace root, recreate the pinned source and prepare jsdom's generated bindings with Node 24:
 
 ```sh
 git clone https://github.com/jsdom/jsdom.git jaxcore-js/compatibility/jsdom
@@ -202,8 +204,8 @@ for profile in abort-signals static-range atomic-move; do
 done
 ```
 
-The adapter runs the upstream test callbacks immediately in registration order with the assertion functions needed by these 14 files. It checks names and compares outcomes against jsdom. Long lists of callbacks are exercised in batches of 48 on fresh JXQuickDraw pages. The command writes a JSON report and exits with status 1 when cases fail or cannot run.
+The adapter runs the upstream test callbacks immediately in registration order with the assertion functions needed by these 14 files. It checks names and compares outcomes against jsdom. Long lists of callbacks are exercised in batches of 48 on fresh JXWebView pages. The command writes a JSON report and exits with status 1 when cases fail or cannot run.
 
-Async fixtures run with the pinned upstream `testharness.js` in both realms. The runner waits for callback completion, promise settlement, and cleanup. Each async case has ten seconds from the start of its callback. If JXQuickDraw exits while running a file, the runner retries its named async cases separately and records the original batch error. Pass `text-selection` or `html-event-listeners` after the output filename to run those profiles.
+Async fixtures run with the pinned upstream `testharness.js` in both realms. The runner waits for callback completion, promise settlement, and cleanup. Each async case has ten seconds from the start of its callback. If JXWebView exits while running a file, the runner retries its named async cases separately and records the original batch error. Pass `text-selection` or `html-event-listeners` after the output filename to run those profiles.
 
-The November 27 batch moved 1,056 cases from failing to passing. All 11 previously passing cases stayed green. The remaining two JXQuickDraw failures involve an unsupported `:invalid` selector and inserting a comment directly under the renderer-managed page document. In the class-list fixture, 566 cases could not run after setup requested an unsupported XML namespace. Five `supports()` exception checks failed in reference jsdom. The Level 1 profile retained its prior 179 passes, four attribute-order failures and two empty upstream tests. [Before](reports/2026-11-27/dom-wpt-before.json) · [After](reports/2026-11-27/dom-wpt-after.json)
+The November 27 batch moved 1,056 cases from failing to passing. All 11 previously passing cases stayed green. The remaining two JXWebView failures involve an unsupported `:invalid` selector and inserting a comment directly under the renderer-managed page document. In the class-list fixture, 566 cases could not run after setup requested an unsupported XML namespace. Five `supports()` exception checks failed in reference jsdom. The Level 1 profile retained its prior 179 passes, four attribute-order failures and two empty upstream tests. [Before](reports/2026-11-27/dom-wpt-before.json) · [After](reports/2026-11-27/dom-wpt-after.json)

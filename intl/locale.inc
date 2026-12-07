@@ -71,15 +71,8 @@ static bool locale_equal(const char *a, const char *b, size_t n) {
     return true;
 }
 
-static const JSFormatLocale *load_format_locale(JSContext *ctx, const char *tag)
+static FILE *open_format_record(const char *path)
 {
-    for (JSExternalFormatLocale *entry = ctx->external_format_locales; entry; entry = entry->next)
-        if (!strcmp(entry->tag, tag))
-            return &entry->locale;
-    char path[1024];
-    int length = snprintf(path, sizeof(path), "%s/%s.jxl", ctx->format_locale_directory, tag);
-    if (length < 0 || (size_t)length >= sizeof(path))
-        return NULL;
     FILE *file;
 #if !defined(ESP_PLATFORM) && (defined(__APPLE__) || defined(__linux__))
     int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
@@ -92,6 +85,19 @@ static const JSFormatLocale *load_format_locale(JSContext *ctx, const char *tag)
 #else
     file = fopen(path, "rb");
 #endif
+    return file;
+}
+
+static const JSFormatLocale *load_format_locale(JSContext *ctx, const char *tag)
+{
+    for (JSExternalFormatLocale *entry = ctx->external_format_locales; entry; entry = entry->next)
+        if (!strcmp(entry->tag, tag))
+            return &entry->locale;
+    char path[1024];
+    int length = snprintf(path, sizeof(path), "%s/%s.jxl", ctx->format_locale_directory, tag);
+    if (length < 0 || (size_t)length >= sizeof(path))
+        return NULL;
+    FILE *file = open_format_record(path);
     if (!file)
         return NULL;
     const size_t pool_start = 1 + JS_LOCALE_EXTERNAL_FIELD_COUNT * 2;

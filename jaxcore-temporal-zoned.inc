@@ -19,7 +19,7 @@ typedef struct {
     size_t offset_length;
     const char *zone;
     size_t zone_length;
-    bool zulu;
+    bool has_time, zulu;
     const char *annotations;
 } ZonedSuffix;
 
@@ -70,7 +70,8 @@ static bool zoned_suffix(const char *s, ZonedSuffix *p)
     date = instant_digits(date + dash, 2, &n);
     if (!date)
         return false;
-    if (*date == 'T' || *date == 't' || *date == ' ') {
+    p->has_time = *date == 'T' || *date == 't' || *date == ' ';
+    if (p->has_time) {
         int64_t ignored;
         date = instant_clock(date + 1, false, &ignored);
         if (!date)
@@ -105,6 +106,11 @@ static bool zoned_suffix(const char *s, ZonedSuffix *p)
 
 static int temporal_zone_read(JSContext *ctx, JSValueConst value, bool allow_iso, TemporalZone *zone)
 {
+    const TemporalZoned *zoned = JS_GetOpaque(value, JS_CLASS_TEMPORAL_ZONED);
+    if (allow_iso && zoned) {
+        *zone = zoned->zone;
+        return 0;
+    }
     if (!JS_IsString(value)) {
         JS_ThrowTypeError(ctx, "expected a time zone string");
         return -1;
@@ -318,6 +324,26 @@ static int zoned_offset_option(JSContext *ctx, JSValueConst opts)
     return instant_option(ctx, opts, "offset", values, countof(values), false);
 }
 
+static int zoned_read_options(JSContext *ctx, JSValueConst opts, ZonedFields *fields)
+{
+    if (JS_IsUndefined(opts))
+        return 0;
+    if (!JS_IsObject(opts)) {
+        JS_ThrowTypeError(ctx, "expected zoned date-time options");
+        return -1;
+    }
+    int disambiguation = zoned_disambiguation(ctx, opts);
+    if (disambiguation == -2)
+        return -1;
+    fields->disambiguation = disambiguation < 0 ? 0 : disambiguation;
+    int policy = zoned_offset_option(ctx, opts);
+    if (policy == -2)
+        return -1;
+    if (policy >= 0)
+        fields->policy = policy;
+    return iso_overflow(ctx, opts);
+}
+
 static int zoned_parse_offset(JSContext *ctx, const char *text, size_t len, int64_t *ns)
 {
     if (!len || (*text != '+' && *text != '-'))
@@ -406,10 +432,17 @@ static int zoned_read(JSContext *ctx, JSValueConst value, JSValueConst opts, Tem
 {
     TemporalZoned *other = JS_GetOpaque(value, JS_CLASS_TEMPORAL_ZONED);
     ISOPlain local;
-    bool has_offset = false, zulu = false, match_minute = false;
-    int64_t offset = 0;
+    bool start_of_day = false, zulu = false, match_minute = false;
+    ZonedFields fields = {.policy = -1};
     if (other) {
         *z = *other;
+        return zoned_read_options(ctx, opts, &fields) < 0 ? -1 : 0;
+    }
+    if (JS_IsObject(value)) {
+        local = (ISOPlain){1972, 1, 1, 0};
+        if (plain_fields(ctx, value, P_DATETIME, &local, false, &fields, opts))
+            return -1;
+        z->zone = fields.zone;
     } else if (JS_IsString(value)) {
         size_t len;
         const char *text = JS_ToCStringLen(ctx, &len, value);
@@ -420,11 +453,12 @@ static int zoned_read(JSContext *ctx, JSValueConst value, JSValueConst opts, Tem
                      temporal_zone_parse_id(parts.zone, parts.zone_length, &z->zone) &&
                      iso_annotations(parts.annotations, false, &z->calendar);
         if (valid) {
+            start_of_day = !parts.has_time;
             zulu = parts.zulu;
-            has_offset = parts.offset != NULL;
-            match_minute = has_offset && parts.offset_length <= 6 &&
+            fields.has_offset = parts.offset != NULL;
+            match_minute = fields.has_offset && parts.offset_length <= 6 &&
                            (parts.offset_length != 6 || parts.offset[3] == ':');
-            if (has_offset && zoned_parse_offset(ctx, parts.offset, parts.offset_length, &offset)) {
+            if (fields.has_offset && zoned_parse_offset(ctx, parts.offset, parts.offset_length, &fields.offset)) {
                 JS_FreeCString(ctx, text);
                 return -1;
             }
@@ -445,52 +479,43 @@ static int zoned_read(JSContext *ctx, JSValueConst value, JSValueConst opts, Tem
             JS_ThrowRangeError(ctx, "expected an ISO zoned string with UTC or a fixed offset");
             return -1;
         }
-    } else if (!JS_IsObject(value)) {
+        if (zoned_read_options(ctx, opts, &fields) < 0)
+            return -1;
+    } else {
         JS_ThrowTypeError(ctx, "expected a zoned date-time string or object");
         return -1;
     }
-    if (!JS_IsUndefined(opts) && !JS_IsObject(opts)) {
-        JS_ThrowTypeError(ctx, "expected zoned date-time options");
-        return -1;
-    }
-    int policy = -1, disambiguation = 0;
-    if (JS_IsObject(opts)) {
-        disambiguation = zoned_disambiguation(ctx, opts);
-        if (disambiguation == -2)
-            return -1;
-        policy = zoned_offset_option(ctx, opts);
-        if (policy == -2)
-            return -1;
-    }
-    if (other)
-        return iso_overflow(ctx, opts) < 0 ? -1 : 0;
-    if (JS_IsObject(value)) {
-        JSValue zone = JS_GetPropertyStr(ctx, value, "timeZone");
-        if (JS_IsException(zone))
-            return -1;
-        int status = temporal_zone_read(ctx, zone, true, &z->zone);
-        JS_FreeValue(ctx, zone);
-        if (status < 0)
-            return -1;
-        JSValue off = JS_GetPropertyStr(ctx, value, "offset");
-        if (JS_IsException(off))
-            return -1;
-        has_offset = !JS_IsUndefined(off);
-        if (has_offset && zoned_read_offset(ctx, off, &offset))
-            return -1;
-        if (plain_read(ctx, value, P_DATETIME, opts, &local))
-            return -1;
-    } else if (iso_overflow(ctx, opts) < 0) {
-        return -1;
-    }
     z->calendar = local.calendar;
-    return zoned_apply_offset(ctx, z, &local, zulu, has_offset, offset, policy, disambiguation, match_minute);
+    if (start_of_day)
+        return zoned_start(ctx, &z->zone, local, &z->instant);
+    return zoned_apply_offset(ctx, z, &local, zulu, fields.has_offset, fields.offset,
+                              fields.policy, fields.disambiguation, match_minute);
 }
 
 static int zoned_relative_read(JSContext *ctx, JSValueConst value, TemporalRelative *ref)
 {
-    if (zoned_read(ctx, value, JS_UNDEFINED, &ref->zoned))
+    if (JS_IsObject(value) && !JS_GetOpaque(value, JS_CLASS_TEMPORAL_ZONED)) {
+        ISOPlain local = {1972, 1, 1, 0};
+        ZonedFields fields = {.policy = -1, .zone_optional = true};
+        if (plain_fields(ctx, value, P_DATETIME, &local, false, &fields, JS_UNDEFINED))
+            return -1;
+        if (!fields.has_zone) {
+            local.time = 0;
+            if (!plain_valid(&local, P_DATE)) {
+                JS_ThrowRangeError(ctx, "invalid relative ISO date");
+                return -1;
+            }
+            ref->local = local;
+            ref->has_zone = false;
+            return 1;
+        }
+        ref->zoned = (TemporalZoned){.zone = fields.zone, .calendar = local.calendar};
+        if (zoned_apply_offset(ctx, &ref->zoned, &local, false, fields.has_offset,
+                               fields.offset, fields.policy, fields.disambiguation, false))
+            return -1;
+    } else if (zoned_read(ctx, value, JS_UNDEFINED, &ref->zoned)) {
         return -1;
+    }
     ref->local = zoned_local(&ref->zoned);
     ref->has_zone = true;
     return 1;
@@ -553,6 +578,7 @@ static JSValue js_plain_to_zoned(JSContext *ctx, JSValueConst self, int argc,
     ISOPlain local = *data, clock;
     TemporalZoned z;
     JSValue zone;
+    bool start_of_day = type == P_DATE;
     if (type == P_DATE && JS_IsObject(argv[0])) {
         zone = JS_GetPropertyStr(ctx, argv[0], "timeZone");
         if (JS_IsException(zone))
@@ -572,6 +598,7 @@ static JSValue js_plain_to_zoned(JSContext *ctx, JSValueConst self, int argc,
                 return JS_EXCEPTION;
             }
             local.time = clock.time;
+            start_of_day = false;
         }
     } else {
         zone = JS_DupValue(ctx, argv[0]);
@@ -589,7 +616,7 @@ static JSValue js_plain_to_zoned(JSContext *ctx, JSValueConst self, int argc,
         if (disambiguation == -2)
             return JS_EXCEPTION;
     }
-    if (type == P_DATE && !local.time) {
+    if (start_of_day) {
         if (zoned_start(ctx, &z.zone, local, &z.instant))
             return JS_EXCEPTION;
     } else if (zoned_apply_offset(ctx, &z, &local, false, false, 0, -1, disambiguation, false)) {
@@ -666,39 +693,24 @@ static JSValue js_zoned_with(JSContext *ctx, JSValueConst self, int argc,
         ISOPlain local = zoned_local(data), clock;
         if (operation == 3) {
             if (!argc || JS_IsUndefined(argv[0])) {
-                local.time = 0;
-            } else {
-                if (plain_read(ctx, argv[0], P_TIME, JS_UNDEFINED, &clock))
+                if (zoned_start(ctx, &z.zone, local, &z.instant))
                     return JS_EXCEPTION;
-                local.time = clock.time;
+                return zoned_new(ctx, JS_UNDEFINED, &z);
             }
+            if (plain_read(ctx, argv[0], P_TIME, JS_UNDEFINED, &clock))
+                return JS_EXCEPTION;
+            local.time = clock.time;
         } else {
             JSValueConst opts = argc > 1 ? argv[1] : JS_UNDEFINED;
-            if (!JS_IsObject(argv[0]) || plain_opaque(argv[0], NULL) ||
-                JS_GetClassID(argv[0]) == JS_CLASS_TEMPORAL_ZONED)
+            if (!plain_is_partial_object(argv[0]))
                 return JS_ThrowTypeError(ctx, "expected partial zoned date-time fields");
-            if (!JS_IsUndefined(opts) && !JS_IsObject(opts))
-                return JS_ThrowTypeError(ctx, "expected zoned date-time options");
-            int policy = 3, disambiguation = 0;
-            if (JS_IsObject(opts)) {
-                disambiguation = zoned_disambiguation(ctx, opts);
-                if (disambiguation == -2)
-                    return JS_EXCEPTION;
-                int offset_option = zoned_offset_option(ctx, opts);
-                if (offset_option == -2)
-                    return JS_EXCEPTION;
-                if (offset_option != -1)
-                    policy = offset_option;
-            }
-            JSValue offset = JS_GetPropertyStr(ctx, argv[0], "offset");
-            if (JS_IsException(offset))
-                return JS_EXCEPTION;
-            bool has_offset = !JS_IsUndefined(offset);
-            int64_t stated_offset = (int64_t)temporal_zone_offset(&z.zone, z.instant.seconds) * INSTANT_NS_PER_SECOND;
-            if (has_offset && zoned_read_offset(ctx, offset, &stated_offset))
-                return JS_EXCEPTION;
-            if (plain_fields(ctx, argv[0], P_DATETIME, &local, true, has_offset, opts) ||
-                zoned_apply_offset(ctx, &z, &local, false, true, stated_offset, policy, disambiguation, false))
+            ZonedFields fields = {
+                .policy = 3,
+                .offset = (int64_t)temporal_zone_offset(&z.zone, z.instant.seconds) * INSTANT_NS_PER_SECOND,
+            };
+            if (plain_fields(ctx, argv[0], P_DATETIME, &local, true, &fields, opts) ||
+                zoned_apply_offset(ctx, &z, &local, false, true, fields.offset,
+                                   fields.policy, fields.disambiguation, false))
                 return JS_EXCEPTION;
             return zoned_new(ctx, JS_UNDEFINED, &z);
         }
@@ -791,6 +803,18 @@ static int zoned_anchor(JSContext *ctx, const TemporalZoned *a, ISOPlain local, 
     return zoned_resolve_local(ctx, &a->zone, &local, 0, instant);
 }
 
+static int zoned_checked_anchor(JSContext *ctx, const TemporalZoned *a, int unit,
+                                int64_t count, JSTemporalInstant *instant)
+{
+    if (zoned_anchor(ctx, a, zoned_local(a), unit, count, instant))
+        return -1;
+    if (!instant_in_range(*instant)) {
+        JS_ThrowRangeError(ctx, "calendar anchor outside instant range");
+        return -1;
+    }
+    return 0;
+}
+
 static int zoned_count(JSContext *ctx, const TemporalZoned *a, JSTemporalInstant b,
                         int unit, int increment, int64_t *count, JSTemporalInstant *near)
 {
@@ -809,7 +833,7 @@ static int zoned_count(JSContext *ctx, const TemporalZoned *a, JSTemporalInstant
     int sign = instant_compare(a->instant, b) > 0 ? -1 : 1;
     if (sign * instant_compare(*near, b) > 0) {
         *count -= sign * increment;
-        return zoned_anchor(ctx, a, x, unit, *count, near);
+        return zoned_checked_anchor(ctx, a, unit, *count, near);
     }
     return 0;
 }
@@ -820,13 +844,95 @@ static JSValue zoned_calendar_total(JSContext *ctx, const TemporalZoned *a, JSTe
     JSTemporalInstant near, far;
     if (zoned_count(ctx, a, b, unit, 1, &count, &near))
         return JS_EXCEPTION;
-    int sign = instant_compare(near, b);
-    if (!sign)
-        return JS_NewInt64(ctx, count);
-    if (zoned_anchor(ctx, a, zoned_local(a), unit, count - sign, &far))
+    int direction = instant_compare(a->instant, b) > 0 ? -1 : 1;
+    if (zoned_checked_anchor(ctx, a, unit, count + direction, &far))
         return JS_EXCEPTION;
-    return js_float64(count + iso_seconds(zoned_span(near, b)) /
-                      fabs(iso_seconds(zoned_span(near, far))));
+    if (!instant_compare(near, b))
+        return JS_NewInt64(ctx, count);
+    /* A skipped civil day can put adjacent calendar anchors at one instant. */
+    if (!instant_compare(near, far)) {
+        count += direction;
+        if (zoned_checked_anchor(ctx, a, unit, count + direction, &far))
+            return JS_EXCEPTION;
+    }
+    return duration_calendar_total(ctx, count, zoned_span(near, b), zoned_span(near, far));
+}
+
+/* Match the starting wall time on a date that does not pass the target
+   instant. A gap can shift the candidate forward by an entire civil day. */
+static int zoned_difference_day(JSContext *ctx, const TemporalZoned *a, JSTemporalInstant b,
+                                const ISOPlain *start, const ISOPlain *end, int sign,
+                                int64_t *days, JSTemporalInstant *anchor)
+{
+    int64_t start_day = iso_day(start), end_day = iso_day(end);
+    if (start_day == end_day) {
+        *days = 0;
+        *anchor = a->instant;
+        return 0;
+    }
+
+    int correction = sign * (end->time - start->time) < 0;
+    int max_correction = sign > 0 ? 2 : 1;
+    for (; correction <= max_correction; correction++) {
+        *days = end_day - start_day - sign * correction;
+        if (zoned_checked_anchor(ctx, a, DUR_DAY, *days, anchor))
+            return -1;
+        if (sign * instant_compare(*anchor, b) <= 0)
+            return 0;
+    }
+    JS_ThrowRangeError(ctx, "cannot resolve zoned difference day");
+    return -1;
+}
+
+static JSValue zoned_difference_time(JSContext *ctx, const TemporalZoned *a,
+                                     JSTemporalInstant b, int largest, int smallest,
+                                     int increment, int mode)
+{
+    TemporalZoned target = {.instant = b, .zone = a->zone, .calendar = a->calendar};
+    ISOPlain start = zoned_local(a), end = zoned_local(&target);
+    int sign = instant_compare(a->instant, b) > 0 ? -1 : 1;
+    int64_t days;
+    JSTemporalInstant near;
+    if (zoned_difference_day(ctx, a, b, &start, &end, sign, &days, &near))
+        return JS_EXCEPTION;
+
+    JSTemporalInstant rest = zoned_span(near, b);
+    if (smallest != DUR_NANO || increment != 1) {
+        int64_t step = duration_unit_ns[smallest] * increment;
+        rest = temporal_round(rest, step, mode);
+        JSTemporalInstant next;
+        if (zoned_checked_anchor(ctx, a, DUR_DAY, days + sign, &next))
+            return JS_EXCEPTION;
+        JSTemporalInstant day_span = zoned_span(near, next);
+        if (sign * instant_compare(rest, day_span) >= 0) {
+            days += sign;
+            rest = temporal_round(zoned_span(day_span, rest), step, mode);
+        }
+    }
+
+    JSValue result = temporal_duration_result(ctx, rest, DUR_HOUR);
+    if (JS_IsException(result))
+        return result;
+    JSTemporalDuration *duration = JS_GetOpaque(result, JS_CLASS_TEMPORAL_DURATION);
+    if (largest <= DUR_MONTH && days) {
+        end = iso_from_day(iso_day(&start) + days, start.time);
+        end.calendar = a->calendar;
+        JSValue date = iso_difference(ctx, &start, &end, largest, DUR_DAY, 1, TEMP_TRUNC);
+        if (JS_IsException(date)) {
+            JS_FreeValue(ctx, result);
+            return JS_EXCEPTION;
+        }
+        const JSTemporalDuration *fields = JS_GetOpaque(date, JS_CLASS_TEMPORAL_DURATION);
+        for (int i = DUR_YEAR; i < DUR_HOUR; i++)
+            duration->field[i] = fields->field[i];
+        JS_FreeValue(ctx, date);
+    } else if (largest == DUR_WEEK) {
+        duration->field[DUR_WEEK] = days / 7;
+        duration->field[DUR_DAY] = days % 7;
+    } else {
+        duration->field[DUR_DAY] = days;
+    }
+    return result;
 }
 
 static JSValue zoned_calendar_difference(JSContext *ctx, const TemporalZoned *a,
@@ -834,13 +940,11 @@ static JSValue zoned_calendar_difference(JSContext *ctx, const TemporalZoned *a,
                                          int increment, int mode)
 {
     if (smallest <= DUR_DAY && (largest > DUR_MONTH || smallest <= DUR_MONTH)) {
-#ifdef JAXCORE_JS_TEMPORAL_HEBREW
-        if (a->calendar == CAL_HEBREW && largest == DUR_YEAR && smallest == DUR_MONTH) {
+        if (calendar_variable_months(a->calendar) && largest == DUR_YEAR && smallest == DUR_MONTH) {
             TemporalZoned target = {.instant = b, .zone = a->zone, .calendar = a->calendar};
             ISOPlain x = zoned_local(a), y = zoned_local(&target);
             return iso_difference(ctx, &x, &y, largest, smallest, increment, mode);
         }
-#endif
         int64_t count;
         JSTemporalInstant near, far;
         if (zoned_count(ctx, a, b, smallest, increment, &count, &near))
@@ -848,7 +952,7 @@ static JSValue zoned_calendar_difference(JSContext *ctx, const TemporalZoned *a,
         int direction = instant_compare(near, b);
         if (direction) {
             int sign = -direction;
-            if (zoned_anchor(ctx, a, zoned_local(a), smallest, count + sign * increment, &far))
+            if (zoned_checked_anchor(ctx, a, smallest, count + sign * increment, &far))
                 return JS_EXCEPTION;
             int half = sign * instant_compare(zoned_span(near, b), zoned_span(b, far));
             if (temporal_round_up(sign < 0 ? temporal_negate_mode(mode) : mode, false,
@@ -867,23 +971,8 @@ static JSValue zoned_calendar_difference(JSContext *ctx, const TemporalZoned *a,
         d.field[smallest] = count;
         return duration_new(ctx, JS_UNDEFINED, &d);
     }
-    if (largest == DUR_DAY || largest == DUR_WEEK) {
-        int64_t days;
-        JSTemporalInstant near;
-        if (zoned_count(ctx, a, b, DUR_DAY, 1, &days, &near))
-            return JS_EXCEPTION;
-        JSTemporalInstant rest = temporal_round(zoned_span(near, b), duration_unit_ns[smallest] * increment, mode);
-        JSValue duration = temporal_duration_result(ctx, rest, DUR_HOUR);
-        if (JS_IsException(duration))
-            return duration;
-        JSTemporalDuration *d = JS_GetOpaque(duration, JS_CLASS_TEMPORAL_DURATION);
-        if (largest == DUR_WEEK) {
-            d->field[DUR_WEEK] = days / 7;
-            days %= 7;
-        }
-        d->field[DUR_DAY] = days;
-        return duration;
-    }
+    if (smallest > DUR_DAY)
+        return zoned_difference_time(ctx, a, b, largest, smallest, increment, mode);
     TemporalZoned end = {.instant = b, .zone = a->zone, .calendar = a->calendar};
     ISOPlain x = zoned_local(a), y = zoned_local(&end);
     return iso_difference(ctx, &x, &y, largest, smallest, increment, mode);

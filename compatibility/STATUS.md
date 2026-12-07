@@ -193,7 +193,7 @@ in the portable core profile.
 
 ## CSS layout WPT starter profile
 
-**CSS handling and page layout are a primary area of improvement for JXQuickDraw.**
+**CSS handling and page layout are a primary area of improvement for JXWebView.**
 Web Platform Tests (WPT) provide the regression suite for this work. The
 starter profile compares each Flexbox and Grid test with its reference page.
 Next coverage priorities are intrinsic sizing and overflow, CSS cascade and
@@ -203,18 +203,18 @@ regression case so the fix can be verified across pages.
 [Web Platform Tests](https://github.com/web-platform-tests/wpt) · [Checkout and run instructions](README.md#web-platform-tests-for-css-layout)
 
 The pinned December 1, 2026 checkout produced **5 passes and 1 mismatch** in
-JXQuickDraw and **6 passes** in WebKit at 800 × 600. Both engines rendered all
-six test and reference pairs. In the JXQuickDraw mismatch,
+JXWebView and **6 passes** in WebKit at 800 × 600. Both engines rendered all
+six test and reference pairs. In the JXWebView mismatch,
 `css/css-flexbox/align-items-005.htm`, the green rectangle has the expected
 dimensions and no red is visible, but the rectangle starts 27 pixels lower
-than in the reference. [JXQuickDraw baseline](reports/css-layout-wpt-jxquickdraw.json) · [WebKit report](reports/css-layout-wpt-webkit.json)
+than in the reference. [JXWebView baseline](reports/css-layout-wpt-jxwebview.json) · [WebKit report](reports/css-layout-wpt-webkit.json)
 
-After jxhtml `3500112c`, JXQuickDraw passes **all six** reftests. The UTF-8
+After jxhtml `3500112c`, JXWebView passes **all six** reftests. The UTF-8
 fast path previously passed the leading byte-order mark through to the HTML
 parser, which opened the body before the doctype and entered quirks mode.
 The desktop parser regression now checks that the same input stays in
 standards mode and that a head script runs before the body exists.
-[JXQuickDraw follow-up](reports/css-layout-wpt-jxquickdraw-utf8-bom.json)
+[JXWebView follow-up](reports/css-layout-wpt-jxwebview-utf8-bom.json)
 
 Reviewed: **2026-11-26**. Preact was rerun after the harness and DOM fixes
 described below. React and Vue retain their earlier full runs from the same day;
@@ -222,9 +222,9 @@ they have not been fully rerun against these subsequent shared-host changes.
 
 ## Mantine 9.5.1 first component profile
 
-Studio integration is deferred while Mantine compatibility is investigated. The initial profile covers Button, TextInput, Checkbox and Modal, including their upstream shared component checks. At a 64 MiB desktop test heap, QuickDraw passed **333 of 459** cases, failed 126, and skipped none. The matching jsdom 26.1.0 reference passed all 459. These are four selected component files. [Per-case report](reports/mantine-9.5.1-style.json)
+Studio integration is deferred while Mantine compatibility is investigated. The initial profile covers Button, TextInput, Checkbox and Modal, including their upstream shared component checks. At a 64 MiB desktop test heap, JXWebView passed **333 of 459** cases, failed 126, and skipped none. The matching jsdom 26.1.0 reference passed all 459. These are four selected component files. [Per-case report](reports/mantine-9.5.1-style.json)
 
-QuickDraw initially passed 49 cases and failed 410. Allowing creation of HTML style elements moved 284 cases to passing. Dynamic stylesheet application and visual fidelity need separate checks. CSS modules use class-name mappings, matching upstream's identity mapping. The component suite does not establish rendered layout fidelity. [Before style-element creation](reports/mantine-9.5.1-before-style.json)
+JXWebView initially passed 49 cases and failed 410. Allowing creation of HTML style elements moved 284 cases to passing. Dynamic stylesheet application and visual fidelity need separate checks. CSS modules use class-name mappings, matching upstream's identity mapping. The component suite does not establish rendered layout fidelity. [Before style-element creation](reports/mantine-9.5.1-before-style.json)
 
 The accessibility engine is imported when its test runs so a missing browser facility does not prevent collection of the other component cases. The runner preserves these accessibility failures. Initial Chrome runs also exposed expected style-readback differences from jsdom; use the pinned jsdom reference to interpret the upstream assertions.
 
@@ -234,11 +234,11 @@ The subsequent native desktop run passed **346 of 459**, failed 113 and skipped 
 
 Fixes cover inline hex-color serialization (preserving custom property tokens), empty MessageChannel notifications, direct CharacterData mutation observation with optional old values, NamedNodeMap identity, Element.hasAttributes(), and HTMLHtmlElement/HTMLBodyElement interfaces. Desktop's pending timeout cap increased from 64 to 1024 so the accessibility engine can schedule its checks. S31 retains its cap of 64. The selected components' accessibility cases now pass; this does not establish complete accessibility or computed-style support. Subtree mutation observation remains unsupported.
 
-With identical Button bundles, both native QuickDraw and Chrome passed **44/55**, while jsdom passed 55/55. The same 11 CSS assertion names failed in both browser engines: background serialization, margins, padding, colors/opacity, font properties, dimensions, background properties, position, and two theme-function style checks. These upstream assertions expect jsdom's unresolved strings such as `1rem` and `var(...)`; Chrome returns resolved values. At the user's direction, these cases are now classified **won't fix: fails in Chrome also**, retaining their observed failures and errors as annotated skips. QuickDraw's computed-style API also remains incomplete, so matching failure names does not establish equivalent CSS behavior. [Raw browser comparison](reports/mantine-9.5.1-button-browser.json)
+With identical Button bundles, both native JXWebView and Chrome passed **44/55**, while jsdom passed 55/55. The same 11 CSS assertion names failed in both browser engines: background serialization, margins, padding, colors/opacity, font properties, dimensions, background properties, position, and two theme-function style checks. These upstream assertions expect jsdom's unresolved strings such as `1rem` and `var(...)`; Chrome returns resolved values. At the user's direction, these cases are now classified **won't fix: fails in Chrome also**, retaining their observed failures and errors as annotated skips. JXWebView's computed-style API also remains incomplete, so matching failure names does not establish equivalent CSS behavior. [Raw browser comparison](reports/mantine-9.5.1-button-browser.json)
 
 ### TextInput review and Chrome exclusions, November 29, 2026
 
-TextInput passed **51/62** in both QuickDraw and Chrome, with the same 11 shared CSS assertion names failing. The jsdom reference passed all 62. Accessibility, shared input properties and defaults pass in this selected file. This suite does not establish complete text editing, IME behavior or visual fidelity. [Raw TextInput comparison](reports/mantine-9.5.1-textinput-browser.json)
+TextInput passed **51/62** in both JXWebView and Chrome, with the same 11 shared CSS assertion names failing. The jsdom reference passed all 62. Accessibility, shared input properties and defaults pass in this selected file. This suite does not establish complete text editing, IME behavior or visual fidelity. [Raw TextInput comparison](reports/mantine-9.5.1-textinput-browser.json)
 
 The [explicit exclusion list](../../jaxcore-build-cli/tests/mantine/wont-fix.json) initially covered these 22 verified cases in the pinned Button and TextInput files (Checkbox was subsequently reviewed below). Tests still run; a listed failure becomes an annotated skip with `disposition: "wont-fix"`, `observedStatus: "fail"`, the original error, reason and evidence. A future pass remains a pass. Other component files are not excluded automatically. After classification, Button has **44 passed, 0 unresolved failures, 11 won't-fix** and TextInput has **51 passed, 0 unresolved failures, 11 won't-fix**. Historical reports above retain the original failures. [Classified four-file report](reports/mantine-9.5.1-wont-fix.json)
 
@@ -246,7 +246,7 @@ The classified four-file rerun records **346 passed, 91 failed, 22 won't-fix ski
 
 ### Checkbox review, November 29, 2026
 
-The same Checkbox bundle passed **48/63** in QuickDraw and **52/63** in Chrome; jsdom passed all 63. The 11 shared CSS assertions failed in both browser engines and were added to the explicit won't-fix list with comparison evidence. The scoped classified rerun records **48 passed, 4 failed, 11 won't-fix**, with no blocked files. [Raw browser comparison](reports/mantine-9.5.1-checkbox-browser.json) · [Classified Checkbox report](reports/mantine-9.5.1-checkbox-wont-fix.json)
+The same Checkbox bundle passed **48/63** in JXWebView and **52/63** in Chrome; jsdom passed all 63. The 11 shared CSS assertions failed in both browser engines and were added to the explicit won't-fix list with comparison evidence. The scoped classified rerun records **48 passed, 4 failed, 11 won't-fix**, with no blocked files. [Raw browser comparison](reports/mantine-9.5.1-checkbox-browser.json) · [Classified Checkbox report](reports/mantine-9.5.1-checkbox-wont-fix.json)
 
 The four unresolved cases exercise read-only controlled and uncontrolled checkbox clicks, external controlled-value updates after clicks, and Checkbox.Group clicks. Chrome passes all four. An isolated vanilla checkbox `userEvent.click()` probe reproduces `TypeError` in Testing Library's `updateSelectionOnFocus()`: it unconditionally calls the missing `document.getSelection()`. These cases fail before they establish whether read-only checkbox behavior is correct. Implementing the document Selection API is the next useful compatibility step; a fake null-returning test stub would conceal that gap. The four failures remain in scope. No renderer or DOM implementation changes were made during this review.
 
@@ -256,7 +256,7 @@ Adding the programmatic document Selection API resolves all four Checkbox intera
 
 `document.getSelection()` and `window.getSelection()` share a singleton Selection with one live Range. Supported operations include add/remove/get range, collapse/setPosition, collapseToStart/End, extend, setBaseAndExtent, selectAllChildren, containsNode, deleteFromDocument and stringification. Anchor/focus offsets use UTF-16, backward direction is preserved, and Range endpoints follow existing text-edit, split, normalize, insertion and removal rules. Inert documents return null. Changes queue a coalesced document `selectionchange` event, including through `onselectionchange` and direct edits to the selected Range.
 
-Eight focused regressions pass in native QuickDraw and Chrome, covering identity, live ranges, direction, content deletion, mutation tracking, invalid/foreign boundaries and events. All **45 desktop CTest targets** pass, including the article-resource HTTP fixture. [Regression source](../../jxquickdraw/tests/document-selection.mjs) · [Chrome comparison](reports/selection-api-chrome.json) · [Selection API specification](https://www.w3.org/TR/selection-api/)
+Eight focused regressions pass in native JXWebView and Chrome, covering identity, live ranges, direction, content deletion, mutation tracking, invalid/foreign boundaries and events. All **45 desktop CTest targets** pass, including the article-resource HTTP fixture. [Regression source](../../jxwebview/tests/document-selection.mjs) · [Chrome comparison](reports/selection-api-chrome.json) · [Selection API specification](https://www.w3.org/TR/selection-api/)
 
 This is programmatic HTML Selection support, shared by Mac and S31 source. Native drag highlighting, clipboard integration, layout-driven `Selection.modify()`, Shadow DOM/composed ranges, and synchronization with input/textarea selections are not implemented by this change. `containsNode()` uses DOM boundary comparisons rather than visual-equivalence calculations; browser behavior at visually equivalent boundaries can differ. Validation used the desktop headless runner; no packaged Mac app or S31 firmware was rebuilt.
 
@@ -264,12 +264,12 @@ Regression validation: all 44 desktop CTest targets passed (the article-resource
 
 ### Beep Studio component profile, November 29, 2026
 
-**Latest full run.** QuickDraw passed 2,992 of 3,755 cases, with 760 existing exclusions and three failures deferred for Beep Studio integration. The upstream cases continue to run. [Full comparison](reports/mantine-9.5.1-beep-studio-recheck.json)
+**Latest full run.** JXWebView passed 2,992 of 3,755 cases, with 760 existing exclusions and three failures deferred for Beep Studio integration. The upstream cases continue to run. [Full comparison](reports/mantine-9.5.1-beep-studio-recheck.json)
 
 | Deferred case | Usability evidence and follow-up |
 | --- | --- |
-| Select — has no accessibility violations | The check flags the dropdown’s ScrollArea viewport only in QuickDraw. The report truncates the axe rule. Capture the rule and check keyboard and assistive-technology access before closing this issue. |
-| MultiSelect — flips bare arrow navigation in RTL layouts | The fixture fails in both engines. Arrow-key focus movement passed in QuickDraw and Chrome with a real RTL document. |
+| Select — has no accessibility violations | The check flags the dropdown’s ScrollArea viewport only in JXWebView. The report truncates the axe rule. Capture the rule and check keyboard and assistive-technology access before closing this issue. |
+| MultiSelect — flips bare arrow navigation in RTL layouts | The fixture fails in both engines. Arrow-key focus movement passed in JXWebView and Chrome with a real RTL document. |
 | MultiSelect — flips horizontal direction in RTL layouts | The fixture fails in both engines. Alt+arrow pill reordering passed in both with a real RTL document. [RTL comparison](reports/mantine-9.5.1-multiselect-rtl-browser.json) |
 
 
@@ -277,31 +277,31 @@ Studio locks Mantine to 9.5.1 and directly imports 36 runtime components from `@
 
 | Engine | Passed | Remaining failures | Won't fix | Blocked files |
 | --- | ---: | ---: | ---: | ---: |
-| QuickDraw, 64 MiB test heap | 2,825 | 188 | 742 | 0 |
+| JXWebView, 64 MiB test heap | 2,825 | 188 | 742 | 0 |
 | Chrome 156.0.8078.81 | 2,959 | 54 | 742 | 0 |
 | jsdom 26.1.0 | 3,739 | 16 | 0 | 0 |
 
-The comparison adds 709 named exclusions to the 33 previously verified cases. Each matched the same shared CSS assertion in QuickDraw and Chrome and passed in jsdom. The exclusions include all 76 Modal cases previously left unresolved. The report retains each original error and the counts before classification. [Full per-case comparison](reports/mantine-9.5.1-beep-studio-browser.json) · [Exclusion list](../../jaxcore-build-cli/tests/mantine/wont-fix.json)
+The comparison adds 709 named exclusions to the 33 previously verified cases. Each matched the same shared CSS assertion in JXWebView and Chrome and passed in jsdom. The exclusions include all 76 Modal cases previously left unresolved. The report retains each original error and the counts before classification. [Full per-case comparison](reports/mantine-9.5.1-beep-studio-browser.json) · [Exclusion list](../../jaxcore-build-cli/tests/mantine/wont-fix.json)
 
-Seven QuickDraw files initially aborted. Retries in smaller groups returned results for all seven files. Ten cases still aborted individually and count as failures. Select (86), SegmentedControl (40) and Menu (22) account for most of the 188 remaining QuickDraw failures. SegmentedControl's observation errors remain failures even when Chrome fails a CSS assertion with the same test name. The 16 jsdom failures in Menu and Popover require Jest fake timers. The jsdom harness also lacks Mantine's upstream scrollIntoView mock. The profile uses CSS-module class mappings and measures style assertions and interactions. Visual layout in Studio, S31 firmware and hardware behavior were outside this run.
+Seven JXWebView files initially aborted. Retries in smaller groups returned results for all seven files. Ten cases still aborted individually and count as failures. Select (86), SegmentedControl (40) and Menu (22) account for most of the 188 remaining JXWebView failures. SegmentedControl's observation errors remain failures even when Chrome fails a CSS assertion with the same test name. The 16 jsdom failures in Menu and Popover require Jest fake timers. The jsdom harness also lacks Mantine's upstream scrollIntoView mock. The profile uses CSS-module class mappings and measures style assertions and interactions. Visual layout in Studio, S31 firmware and hardware behavior were outside this run.
 
-A subsequent run of Mantine Select 9.5.1 passed 80 of 91 cases in both native QuickDraw and Chrome. The other 11 are shared CSS assertion exclusions. All 91 passed in jsdom. The DOM now exposes the Document and ShadowRoot types for root checks, puts text-selection members on input and textarea prototypes, and reads hidden input values from their current attribute. The original Studio-wide counts above describe the earlier run. [Select comparison](reports/mantine-9.5.1-select-browser.json)
+A subsequent run of Mantine Select 9.5.1 passed 80 of 91 cases in both native JXWebView and Chrome. The other 11 are shared CSS assertion exclusions. All 91 passed in jsdom. The DOM now exposes the Document and ShadowRoot types for root checks, puts text-selection members on input and textarea prototypes, and reads hidden input values from their current attribute. The original Studio-wide counts above describe the earlier run. [Select comparison](reports/mantine-9.5.1-select-browser.json)
 
-SegmentedControl now passes 34 of 45 cases in QuickDraw and Chrome. Both engines have the same 11 CSS assertion exclusions. All 45 pass in jsdom. Mantine's floating indicator observes changes to the root element’s `dir` attribute. QuickDraw now supports direct attribute observation with a per-observer `attributeFilter`. [SegmentedControl comparison](reports/mantine-9.5.1-segmentedcontrol-browser.json)
+SegmentedControl now passes 34 of 45 cases in JXWebView and Chrome. Both engines have the same 11 CSS assertion exclusions. All 45 pass in jsdom. Mantine's floating indicator observes changes to the root element’s `dir` attribute. JXWebView now supports direct attribute observation with a per-observer `attributeFilter`. [SegmentedControl comparison](reports/mantine-9.5.1-segmentedcontrol-browser.json)
 
-Menu passes 86 of 97 upstream cases in both QuickDraw and Chrome, and all 97 in jsdom. The 11 shared failures supply plain objects where the browser TouchEvent constructor expects Touch instances. A separate run using browser-valid touch points passed all 97 cases in QuickDraw. It exercises synthetic long-press events. Physical input delivery remains unverified. The runner uses the existing legacy test clock for Mantine’s Jest timer calls. QuickDraw provides repeating timers and computed z-index and user-select values. [Upstream comparison](reports/mantine-9.5.1-menu-browser.json) · [Touch fixture diff](reports/mantine-9.5.1-menu-touch-fixture.patch) · [Adjusted fixture results](reports/mantine-9.5.1-menu-touch-fixture.json)
+Menu passes 86 of 97 upstream cases in both JXWebView and Chrome, and all 97 in jsdom. The 11 shared failures supply plain objects where the browser TouchEvent constructor expects Touch instances. A separate run using browser-valid touch points passed all 97 cases in JXWebView. It exercises synthetic long-press events. Physical input delivery remains unverified. The runner uses the existing legacy test clock for Mantine’s Jest timer calls. JXWebView provides repeating timers and computed z-index and user-select values. [Upstream comparison](reports/mantine-9.5.1-menu-browser.json) · [Touch fixture diff](reports/mantine-9.5.1-menu-touch-fixture.patch) · [Adjusted fixture results](reports/mantine-9.5.1-menu-touch-fixture.json)
 
-MultiSelect’s unmodified 97-case suite gives identical QuickDraw and Chrome results: 84 passes, two RTL fixture failures and 11 shared CSS exclusions. Both RTL tests redefine a property on the computed style object. With the fixture setting the document’s `dir="rtl"` instead, arrow-key focus and Alt+arrow reordering both pass in QuickDraw and Chrome. The separate fixture run reports the same 11 CSS failures without the original file’s exclusions. QuickDraw now exposes inherited CSS `direction` and resolves explicit HTML `dir="ltr"` and `dir="rtl"`. [Unmodified results](reports/mantine-9.5.1-multiselect-browser.json) · [RTL fixture diff](reports/mantine-9.5.1-multiselect-rtl-fixture.patch) · [RTL results](reports/mantine-9.5.1-multiselect-rtl-browser.json)
+MultiSelect’s unmodified 97-case suite gives identical JXWebView and Chrome results: 84 passes, two RTL fixture failures and 11 shared CSS exclusions. Both RTL tests redefine a property on the computed style object. With the fixture setting the document’s `dir="rtl"` instead, arrow-key focus and Alt+arrow reordering both pass in JXWebView and Chrome. The separate fixture run reports the same 11 CSS failures without the original file’s exclusions. JXWebView now exposes inherited CSS `direction` and resolves explicit HTML `dir="ltr"` and `dir="rtl"`. [Unmodified results](reports/mantine-9.5.1-multiselect-browser.json) · [RTL fixture diff](reports/mantine-9.5.1-multiselect-rtl-fixture.patch) · [RTL results](reports/mantine-9.5.1-multiselect-rtl-browser.json)
 
-A rerun of the Slider directory cleared all 12 previously unresolved QuickDraw failures. Slider passed 56 component cases and RangeSlider passed 47, each with 11 existing CSS exclusions. All 16 slider utility cases passed. Across all 141 cases, QuickDraw passed 119 with 22 exclusions, jsdom passed 141, and Chrome passed 111 with eight Slider failures and the same 22 exclusions. This run used the existing rebuilt native runner. [Slider and RangeSlider results](reports/mantine-9.5.1-sliders-browser.json)
+A rerun of the Slider directory cleared all 12 previously unresolved JXWebView failures. Slider passed 56 component cases and RangeSlider passed 47, each with 11 existing CSS exclusions. All 16 slider utility cases passed. Across all 141 cases, JXWebView passed 119 with 22 exclusions, jsdom passed 141, and Chrome passed 111 with eight Slider failures and the same 22 exclusions. This run used the existing rebuilt native runner. [Slider and RangeSlider results](reports/mantine-9.5.1-sliders-browser.json)
 
-ScrollArea’s 86-case directory passes 66 cases in QuickDraw and Chrome, with the same 20 existing CSS exclusions. All 86 pass in jsdom. The six earlier viewport lookup failures now pass with computed overflow-x and overflow-y. A separate native test verifies that setting scrollTop moves the content of a viewport with independent overflow declarations. [ScrollArea results](reports/mantine-9.5.1-scrollarea-browser.json)
+ScrollArea’s 86-case directory passes 66 cases in JXWebView and Chrome, with the same 20 existing CSS exclusions. All 86 pass in jsdom. The six earlier viewport lookup failures now pass with computed overflow-x and overflow-y. A separate native test verifies that setting scrollTop moves the content of a viewport with independent overflow declarations. [ScrollArea results](reports/mantine-9.5.1-scrollarea-browser.json)
 
-**Ten-component follow-up.** PasswordInput, NumberInput, Popover, Radio, AccordionPanel, Loader, TabsPanel and VisuallyHidden covered the outstanding suites from the Studio inventory. RadioGroup and Switch added related control regressions. Across 542 unmodified cases, QuickDraw passed 446, with 92 existing CSS exclusions and four failures. Chrome passed 440 with the same exclusions and ten failures. jsdom passed all 542. All nine cases that initially failed only in QuickDraw now pass. The fixes cover a standalone EventTarget, page-defined navigator properties alongside read-only host fields, selectors up to 1,024 bytes for the accessibility scan, and computed physical and logical padding in horizontal layouts.
+**Ten-component follow-up.** PasswordInput, NumberInput, Popover, Radio, AccordionPanel, Loader, TabsPanel and VisuallyHidden covered the outstanding suites from the Studio inventory. RadioGroup and Switch added related control regressions. Across 542 unmodified cases, JXWebView passed 446, with 92 existing CSS exclusions and four failures. Chrome passed 440 with the same exclusions and ten failures. jsdom passed all 542. All nine cases that initially failed only in JXWebView now pass. The fixes cover a standalone EventTarget, page-defined navigator properties alongside read-only host fields, selectors up to 1,024 bytes for the accessibility scan, and computed physical and logical padding in horizontal layouts.
 
 The four shared failures are Popover long-press fixtures that construct TouchEvent with plain objects. All four interactions passed in both browser engines using Touch instances. The original fixtures remain in the main report. Chrome’s six additional failures were in NumberInput. [Ten-suite comparison](reports/mantine-9.5.1-studio-ten-browser.json) · [Popover fixture diff](reports/mantine-9.5.1-popover-touch-fixture.patch) · [Popover browser comparison](reports/mantine-9.5.1-popover-touch-browser.json)
 
-**Popover follow-up.** The regular Mantine adapter now converts fixture touch-point dictionaries into native Touch objects when the test window provides the constructor. All four upstream Popover touch interactions pass in QuickDraw and Chrome, including short-tap cancellation, the disabled trigger and custom long-press timing. Both engines pass 37 of 39 cases with two existing CSS exclusions. jsdom passes all 39. [Regular Popover comparison](reports/mantine-9.5.1-popover-browser.json)
+**Popover follow-up.** The regular Mantine adapter now converts fixture touch-point dictionaries into native Touch objects when the test window provides the constructor. All four upstream Popover touch interactions pass in JXWebView and Chrome, including short-tap cancellation, the disabled trigger and custom long-press timing. Both engines pass 37 of 39 cases with two existing CSS exclusions. jsdom passes all 39. [Regular Popover comparison](reports/mantine-9.5.1-popover-browser.json)
 
 
 
@@ -313,9 +313,9 @@ The four shared failures are Popover long-press fixtures that construct TouchEve
 
 ## Angular 20.3.0 first run
 
-At a 64 MiB diagnostic heap, desktop JXQuickDraw passed 101 of 104 upstream cases. Chrome passed all 104 with the same bundles. The separate counter smoke test passed in both. All 31 property-binding, 25 listener and 39 list control-flow cases passed. The attributes suite passed 6 of 9. Two failures exercise HTML title property/attribute reflection in opposite directions. The third uses an XLink namespaced attribute. A direct probe confirmed that `setAttributeNS` is missing. [Per-case report](reports/angular-20.3.0.json)
+At a 64 MiB diagnostic heap, desktop JXWebView passed 101 of 104 upstream cases. Chrome passed all 104 with the same bundles. The separate counter smoke test passed in both. All 31 property-binding, 25 listener and 39 list control-flow cases passed. The attributes suite passed 6 of 9. Two failures exercise HTML title property/attribute reflection in opposite directions. The third uses an XLink namespaced attribute. A direct probe confirmed that `setAttributeNS` is missing. [Per-case report](reports/angular-20.3.0.json)
 
-After adding HTML title reflection, the 64 MiB QuickDraw rerun passed **103 of 104** upstream cases and the separate counter smoke test. The only remaining failure exercises XLink namespaced attributes. [Title reflection rerun](reports/angular-20.3.0-title.json)
+After adding HTML title reflection, the 64 MiB JXWebView rerun passed **103 of 104** upstream cases and the separate counter smoke test. The only remaining failure exercises XLink namespaced attributes. [Title reflection rerun](reports/angular-20.3.0-title.json)
 
 The namespace implementation cleared the remaining XLink assertion. The 64 MiB desktop rerun passed **all 104 upstream cases** and the counter smoke test. [Namespace rerun](reports/angular-20.3.0-namespaces.json)
 
@@ -324,17 +324,17 @@ At the 8 MiB desktop test limit, the counter and all four upstream test bundles 
 ### Deferred Angular follow-up
 
 - [ ] Extend `test-angular` to discover all 71 spec files under `packages/core/test/acceptance/` in Angular 20.3.0, including subdirectories and both `_spec.ts` and `.spec.ts` filenames. The four-file baseline leaves 67 files untried.
-- [ ] Run the expanded suite on desktop QuickDraw and Chrome. Record files blocked during bundling or setup separately from failed assertions, then prioritize reproducible QuickDraw gaps that affect HTML apps.
+- [ ] Run the expanded suite on desktop JXWebView and Chrome. Record files blocked during bundling or setup separately from failed assertions, then prioritize reproducible JXWebView gaps that affect HTML apps.
 
-## JXQuickDraw DOM Level 1
+## JXWebView DOM Level 1
 
-On 2026-11-27 the desktop JXQuickDraw runner passed **179 of 185** cases in jsdom 31.0.1’s Level 1 HTML suite with an 8 MiB QuickJS heap. Four cases failed, two empty upstream test bodies were skipped, and zero cases were blocked. All four failures enumerate the same two attributes. JXQuickDraw returns `class, title` where the fixture expects `title, class`, including on a cloned element. Both attributes survive the clone. Attribute ordering remains a known difference. S31 hardware execution was outside this run. [HTML results](reports/2026-11-27/jsdom-level1-batch2.json) · [Baseline and implementation history](reports/2026-11-27/jsdom.md)
+On 2026-11-27 the desktop JXWebView runner passed **179 of 185** cases in jsdom 31.0.1’s Level 1 HTML suite with an 8 MiB QuickJS heap. Four cases failed, two empty upstream test bodies were skipped, and zero cases were blocked. All four failures enumerate the same two attributes. JXWebView returns `class, title` where the fixture expects `title, class`, including on a cloned element. Both attributes survive the clone. Attribute ordering remains a known difference. S31 hardware execution was outside this run. [HTML results](reports/2026-11-27/jsdom-level1-batch2.json) · [Baseline and implementation history](reports/2026-11-27/jsdom.md)
 
 ### Level 1 Core review
 
-The separate Core file contains 372 cases using XML fixtures. Of these, 174 share an exact name with the HTML suite. Of the remaining **198**, another **173** have a corresponding HTML case named with an `hc_` prefix. Some pairs exercise different methods despite their matching names. The final **25** include 11 processing-instruction cases outside JXQuickDraw’s HTML scope and 14 candidates with HTML equivalents. The full Core suite has no JXQuickDraw pass/fail count. [Pinned Core source](https://github.com/jsdom/jsdom/blob/a9029cfca4672f5d8e910b5b33938839a4b326ed/test/to-port-to-wpts/level1/core.js)
+The separate Core file contains 372 cases using XML fixtures. Of these, 174 share an exact name with the HTML suite. Of the remaining **198**, another **173** have a corresponding HTML case named with an `hc_` prefix. Some pairs exercise different methods despite their matching names. The final **25** include 11 processing-instruction cases outside JXWebView’s HTML scope and 14 candidates with HTML equivalents. The full Core suite has no JXWebView pass/fail count. [Pinned Core source](https://github.com/jsdom/jsdom/blob/a9029cfca4672f5d8e910b5b33938839a4b326ed/test/to-port-to-wpts/level1/core.js)
 
-Eleven focused checks using HTML nodes passed on desktop JXQuickDraw. They are separate from the 185 upstream HTML cases.
+Eleven focused checks using HTML nodes passed on desktop JXWebView. They are separate from the 185 upstream HTML cases.
 
 | Behavior reviewed | Coverage decision |
 | --- | --- |
@@ -344,44 +344,44 @@ Eleven focused checks using HTML nodes passed on desktop JXQuickDraw. They are s
 | Attribute nodes, text splits, and empty collections | An attached attribute had null parent and siblings. Removal returned its value. Splitting text placed the tail before the existing element sibling, and a new element had zero children. Existing HTML and native tests already cover much of this behavior. |
 | Doctype and XML-specific fixtures | Existing native tests exercise the parsed HTML doctype. Skip XML document-type names and processing-instruction fixtures for this profile. |
 
-**DOM Level 1 HTML pass closed on 2026-11-27.** All nine cases in JXQuickDraw’s native `dom-level1` suite passed on desktop, including the three permanent regressions above. The four upstream attribute-order failures remain recorded in the HTML profile.
+**DOM Level 1 HTML pass closed on 2026-11-27.** All nine cases in JXWebView’s native `dom-level1` suite passed on desktop, including the three permanent regressions above. The four upstream attribute-order failures remain recorded in the HTML profile.
 
-## JXQuickDraw DOM Level 3 HTML
+## JXWebView DOM Level 3 HTML
 
-**Complete for the agreed Browse HTML scope.** JXQuickDraw supports structural node equality, document URI, namespace-aware DOM operations, dynamic doctypes and inert HTML parsing. XPath and XML processing are deferred. The focused WPT results below retain three unsupported cases and seven blocked cases.
+**Complete for the agreed Browse HTML scope.** JXWebView supports structural node equality, document URI, namespace-aware DOM operations, dynamic doctypes and inert HTML parsing. XPath and XML processing are deferred. The focused WPT results below retain three unsupported cases and seven blocked cases.
 
 ### November 30, 2026 baseline
 
 The HTML scope covers selected Level 3 Core behavior still exposed by modern browsers. Web Platform Tests (WPT) provide the behavioral baseline, and jsdom provides a second implementation. The historical W3C Core recommendation also covers XML facilities. Test262 covers ECMAScript, including the language and built-ins under QuickDOM. [WHATWG DOM](https://dom.spec.whatwg.org/) · [W3C Level 3 Core](https://www.w3.org/TR/DOM-Level-3-Core/core.html) · [Test262 scope](https://github.com/tc39/test262/blob/a6f387de323eb9ae56448bdb71c5d315df631ce4/README.md)
 
-The pinned jsdom 31.0.1 checkout (`a9029cfca4672f5d8e910b5b33938839a4b326ed`) contains Level 3 Core XML fixtures and an XPath suite, with no runnable Level 3 Core suite in that directory. All **162 XPath tests passed in jsdom**, including tests of its internal tokenizer and evaluator. JXQuickDraw has no public XPath API. Use public XPath WPT fixtures for a future comparison. [jsdom XPath suite](https://github.com/jsdom/jsdom/blob/a9029cfca4672f5d8e910b5b33938839a4b326ed/test/to-port-to-wpts/level3/xpath.js) · [XPath WPT](https://github.com/web-platform-tests/wpt/tree/f4d3f2eba09697ebcb2f338b8f2d709a3ce85217/domxpath)
+The pinned jsdom 31.0.1 checkout (`a9029cfca4672f5d8e910b5b33938839a4b326ed`) contains Level 3 Core XML fixtures and an XPath suite, with no runnable Level 3 Core suite in that directory. All **162 XPath tests passed in jsdom**, including tests of its internal tokenizer and evaluator. JXWebView has no public XPath API. Use public XPath WPT fixtures for a future comparison. [jsdom XPath suite](https://github.com/jsdom/jsdom/blob/a9029cfca4672f5d8e910b5b33938839a4b326ed/test/to-port-to-wpts/level3/xpath.js) · [XPath WPT](https://github.com/web-platform-tests/wpt/tree/f4d3f2eba09697ebcb2f338b8f2d709a3ce85217/domxpath)
 
-On macOS arm64 at an 8 MiB test heap, JXQuickDraw passed **51 of 53** cases in the existing `import-traversal` WPT profile. The adapter reports 50 passes, two failures and one jsdom reference failure that JXQuickDraw passes (`getElementsByName` namespace filtering). The two JXQuickDraw failures cover importing a namespaced `Attr` and importing a newly created `DocumentType`. Importing the page’s parsed doctype and the upstream `wholeText` case passed. Focused probes also passed HTML element import and adoption with descendant ownership, identity and document position in a simple tree, text normalization, `baseURI` exposure, and creation of SVG and MathML elements. [Pinned WPT import tests](https://github.com/web-platform-tests/wpt/blob/f4d3f2eba09697ebcb2f338b8f2d709a3ce85217/dom/nodes/Document-importNode.html) · [Runner reproduction](README.md#focused-dom-web-platform-tests)
+On macOS arm64 at an 8 MiB test heap, JXWebView passed **51 of 53** cases in the existing `import-traversal` WPT profile. The adapter reports 50 passes, two failures and one jsdom reference failure that JXWebView passes (`getElementsByName` namespace filtering). The two JXWebView failures cover importing a namespaced `Attr` and importing a newly created `DocumentType`. Importing the page’s parsed doctype and the upstream `wholeText` case passed. Focused probes also passed HTML element import and adoption with descendant ownership, identity and document position in a simple tree, text normalization, `baseURI` exposure, and creation of SVG and MathML elements. [Pinned WPT import tests](https://github.com/web-platform-tests/wpt/blob/f4d3f2eba09697ebcb2f338b8f2d709a3ce85217/dom/nodes/Document-importNode.html) · [Runner reproduction](README.md#focused-dom-web-platform-tests)
 
 | Original priority | Work identified | Baseline evidence |
 | --- | --- | --- |
-| 1 | Add `Node.isEqualNode()` and `Document.documentURI` for live and detached documents. Cover deep comparison, attribute order independence, and document URI versus base URI. | Both APIs are absent in JXQuickDraw and present in jsdom. |
+| 1 | Add `Node.isEqualNode()` and `Document.documentURI` for live and detached documents. Cover deep comparison, attribute order independence, and document URI versus base URI. | Both APIs are absent in JXWebView and present in jsdom. |
 | 2 | Add namespace-aware element and attribute identity. Support qualified names, `Attr` namespace/prefix/local name, the `*AttributeNS` methods and namespace lookup. Preserve this data through clone, import, adoption and serialization. | Arbitrary `createElementNS()` namespaces are rejected. XLink attribute round-trip and default namespace lookup fail. XLink is also the remaining failure in the recorded Angular profile. |
 | 3 | Add inert document creation and parsing where needed. Start with `createDocumentType()` for the failing import case. Assess `createDocument()` and `XMLDocument`, CDATA, processing instructions, `DOMParser` and `XMLSerializer` together for XML support. | The parsed HTML doctype already imports. Dynamic doctype creation and the listed XML interfaces are absent. `DOMParser` is also absent for `text/html`. |
-| 4 | Evaluate XPath as its own public API, including `evaluate`, compiled expressions, namespace resolution and result types. | jsdom passes its XPath suite. JXQuickDraw lacks `document.evaluate()` and the XPath interfaces. |
+| 4 | Evaluate XPath as its own public API, including `evaluate`, compiled expressions, namespace resolution and result types. | jsdom passes its XPath suite. JXWebView lacks `document.evaluate()` and the XPath interfaces. |
 
-The attached-`Attr` adoption probe diverged between the two hosts. Both returned the same attribute and changed its `ownerDocument`. JXQuickDraw detached it from its element, while jsdom left it attached. Check this against the living standard and browser behavior before changing it. [DOM adoption algorithm](https://dom.spec.whatwg.org/#concept-node-adopt)
+The attached-`Attr` adoption probe diverged between the two hosts. Both returned the same attribute and changed its `ownerDocument`. JXWebView detached it from its element, while jsdom left it attached. Check this against the living standard and browser behavior before changing it. [DOM adoption algorithm](https://dom.spec.whatwg.org/#concept-node-adopt)
 
 A historical Core conformance claim would also require reviewing `DOMConfiguration` and `normalizeDocument()`, node renaming and user data, XML Base and legacy XML metadata, ID typing, and schema and entity behavior. Neither tested host exposes `normalizeDocument()`, `renameNode()`, node user data, or the legacy `LSParser` and `LSSerializer` factories. Load and Save is its own recommendation. Use the modern DOM and UI Events WPT suites for event compatibility. This review measured a focused desktop profile and probes. It leaves full Level 3 conformance and hardware behavior unmeasured. [W3C Level 3 Core](https://www.w3.org/TR/DOM-Level-3-Core/core.html) · [W3C Load and Save](https://www.w3.org/TR/DOM-Level-3-LS/) · [UI Events](https://w3c.github.io/uievents/)
 
 ### HTML implementation follow-up
 
-JXQuickDraw now exposes structural node equality and document URI on live and detached HTML documents. Namespace-aware element and attribute operations preserve qualified names and attribute identity through parsing, mutation, cloning, import and adoption. Inert HTML parsing uses `DOMParser.parseFromString(markup, "text/html")` and the existing 16 KiB parser limit. It preserves the doctype, document-level comments and quirks mode. `createDocumentType()` can also create a detached doctype for insertion or import. [Native regressions](../../jxquickdraw/tests/dom-level3-html.mjs)
+JXWebView now exposes structural node equality and document URI on live and detached HTML documents. Namespace-aware element and attribute operations preserve qualified names and attribute identity through parsing, mutation, cloning, import and adoption. Inert HTML parsing uses `DOMParser.parseFromString(markup, "text/html")` and the existing 16 KiB parser limit. It preserves the doctype, document-level comments and quirks mode. `createDocumentType()` can also create a detached doctype for insertion or import. [Native regressions](../../jxwebview/tests/dom-level3-html.mjs)
 
-The desktop `dom-level3-html` WPT profile at 8 MiB records **92 passed, 0 failed, 3 unsupported and 7 blocked**. The three unsupported callbacks require XML creation or processing instructions. Seven namespace cases could not register after the fixture reached `new Document()`. All 102 callbacks passed in jsdom. The `import-traversal` rerun passes **all 53** cases in JXQuickDraw, including both earlier import failures. The adapter records 52 passes and one jsdom reference failure that JXQuickDraw passes. [HTML WPT results](reports/dom-level3-html-wpt.json) · [Import and traversal rerun](reports/dom-level3-import-traversal.json) · [Reproduction command](README.md#focused-dom-web-platform-tests)
+The desktop `dom-level3-html` WPT profile at 8 MiB records **92 passed, 0 failed, 3 unsupported and 7 blocked**. The three unsupported callbacks require XML creation or processing instructions. Seven namespace cases could not register after the fixture reached `new Document()`. All 102 callbacks passed in jsdom. The `import-traversal` rerun passes **all 53** cases in JXWebView, including both earlier import failures. The adapter records 52 passes and one jsdom reference failure that JXWebView passes. [HTML WPT results](reports/dom-level3-html-wpt.json) · [Import and traversal rerun](reports/dom-level3-import-traversal.json) · [Reproduction command](README.md#focused-dom-web-platform-tests)
 
 All seven new native cases passed. The initial desktop run passed 45 of 46 targets, including the loopback article fixture with permission to bind localhost. After restoring `navigator.platform` to `Mac` on macOS, the navigator fixture passed along with all 45 targets in the rerun excluding the loopback fixture. Hardware behavior remains unverified.
 
-## JXQuickDraw DOM Level 4 HTML review
+## JXWebView DOM Level 4 HTML review
 
 The 2015 W3C DOM4 recommendation consolidates Core, selectors, traversal, ranges and event dispatch. It adds `MutationObserver` and DOM tree convenience methods. The proposed Browse HTML profile uses the living DOM algorithms and pinned WPT cases for current behavior. The agreed XPath and XML deferrals still apply. [W3C DOM4](https://www.w3.org/TR/2015/REC-dom-20151119/) · [WHATWG DOM](https://dom.spec.whatwg.org/)
 
-On macOS arm64 with an 8 MiB test heap, the existing profiles produced these JXQuickDraw outcomes. The passed totals include cases that JXQuickDraw passed where jsdom 31.0.1 failed. [Reproduction command](README.md#focused-dom-web-platform-tests)
+On macOS arm64 with an 8 MiB test heap, the existing profiles produced these JXWebView outcomes. The passed totals include cases that JXWebView passed where jsdom 31.0.1 failed. [Reproduction command](README.md#focused-dom-web-platform-tests)
 
 | Pinned WPT profile | Passed | Failed | Unsupported | jsdom reference failures |
 | --- | ---: | ---: | ---: | ---: |
@@ -391,28 +391,28 @@ On macOS arm64 with an 8 MiB test heap, the existing profiles produced these JXQ
 | `event-dispatch` | 14 | 0 | 4 | 0 |
 | `html-event-listeners` | 19 | 0 | 0 | 0 |
 
-The two convenience failures cover the `:invalid` selector and appending a comment directly to the renderer-managed page document. A separate probe found that malformed selectors such as `[` and `:not(` return null from `querySelector()` in JXQuickDraw. jsdom throws `SyntaxError`. The four unsupported event cases require cloning the live page document or constructing a document with `new Document()`. [Selectors and DOM APIs](https://dom.spec.whatwg.org/#scope-match-a-selectors-string)
+The two convenience failures cover the `:invalid` selector and appending a comment directly to the renderer-managed page document. A separate probe found that malformed selectors such as `[` and `:not(` return null from `querySelector()` in JXWebView. jsdom throws `SyntaxError`. The four unsupported event cases require cloning the live page document or constructing a document with `new Document()`. [Selectors and DOM APIs](https://dom.spec.whatwg.org/#scope-match-a-selectors-string)
 
 ### MutationObserver implementation
 
-JXQuickDraw supports subtree observation, namespaced attribute and character-data old values, and `MutationRecord` with static node lists. Overlapping registrations produce one record per observer, with the old value when any matching registration requested it. Removed subtrees remain observed through the next delivery checkpoint, and callbacks run in observer creation order. Markup replacement through `innerHTML` and `outerHTML` emits child-list records. [Observer source](../../jaxcore-browse/native/browse-mutations.js) · [DOM mutation observers](https://dom.spec.whatwg.org/#mutation-observers)
+JXWebView supports subtree observation, namespaced attribute and character-data old values, and `MutationRecord` with static node lists. Overlapping registrations produce one record per observer, with the old value when any matching registration requested it. Removed subtrees remain observed through the next delivery checkpoint, and callbacks run in observer creation order. Markup replacement through `innerHTML` and `outerHTML` emits child-list records. [Observer source](../../jaxcore-browse/native/browse-mutations.js) · [DOM mutation observers](https://dom.spec.whatwg.org/#mutation-observers)
 
-At an 8 MiB test heap, JXQuickDraw passed **all 130 cases** across 11 pinned HTML and JavaScript WPT files. The adapter reports 115 passes plus 15 jsdom reference failures that passed in JXQuickDraw. Eleven reference failures concern callback order or removed subtrees. Four concern cross-realm `TypeError` checks in the jsdom harness. Chrome 156.0.8078.81 passed all 18 callback-order and removed-subtree cases. All five new native cases and all 47 desktop CTest targets passed. On hardware, observer behavior and memory usage remain unverified. [WPT report](reports/mutation-observers-wpt.json) · [Native regressions](../../jxquickdraw/tests/mutation-observers.mjs)
+At an 8 MiB test heap, JXWebView passed **all 130 cases** across 11 pinned HTML and JavaScript WPT files. The adapter reports 115 passes plus 15 jsdom reference failures that passed in JXWebView. Eleven reference failures concern callback order or removed subtrees. Four concern cross-realm `TypeError` checks in the jsdom harness. Chrome 156.0.8078.81 passed all 18 callback-order and removed-subtree cases. All five new native cases and all 47 desktop CTest targets passed. On hardware, observer behavior and memory usage remain unverified. [WPT report](reports/mutation-observers-wpt.json) · [Native regressions](../../jxwebview/tests/mutation-observers.mjs)
 
 The remaining review items are selector validation and document-level comment operations. This is a focused baseline. A full DOM4 WPT sweep and hardware validation remain open.
 
-## JXQuickDraw modern DOM review
+## JXWebView modern DOM review
 
-After DOM4, the standards track continues as the WHATWG DOM Living Standard. There is no formal DOM Level 5 recommendation. Use focused modern HTML profiles to track JXQuickDraw coverage. XPath and XML processing remain deferred. [W3C DOM index](https://www.w3.org/DOM/DOMTR) · [WHATWG DOM](https://dom.spec.whatwg.org/)
+After DOM4, the standards track continues as the WHATWG DOM Living Standard. There is no formal DOM Level 5 recommendation. Use focused modern HTML profiles to track JXWebView coverage. XPath and XML processing remain deferred. [W3C DOM index](https://www.w3.org/DOM/DOMTR) · [WHATWG DOM](https://dom.spec.whatwg.org/)
 
-Focused desktop probes at an 8 MiB test heap compared JXQuickDraw with jsdom 31.0.1. They produced the following baseline before implementation.
+Focused desktop probes at an 8 MiB test heap compared JXWebView with jsdom 31.0.1. They produced the following baseline before implementation.
 
-| Area | JXQuickDraw observation | Proposed scope |
+| Area | JXWebView observation | Proposed scope |
 | --- | --- | --- |
 | Abort APIs | Abort removes listeners registered with `{ signal }`. `AbortSignal` lacks `EventTarget` inheritance, `onabort`, `timeout()` and `any()`. Its default reason is an `AbortError`-named `Error`. jsdom supplies the tested APIs and uses a `DOMException` for the default reason. | Bring signal events, reason, timeout and composition into line with the standard. Retest fetch cancellation and abortable listeners. [Abort algorithms](https://dom.spec.whatwg.org/#aborting-ongoing-activities) |
-| Range snapshots | Live Range and programmatic Selection are already covered. `StaticRange` and `AbstractRange` are absent in JXQuickDraw and present in jsdom. The two engines lack `InputEvent.getTargetRanges()` in the tested profiles. | Add static boundary snapshots and validate constructor and mutation behavior. Evaluate editing target ranges with the input pipeline. [Pinned StaticRange tests](https://github.com/web-platform-tests/wpt/blob/f4d3f2eba09697ebcb2f338b8f2d709a3ce85217/dom/ranges/StaticRange-constructor.html) |
+| Range snapshots | Live Range and programmatic Selection are already covered. `StaticRange` and `AbstractRange` are absent in JXWebView and present in jsdom. The two engines lack `InputEvent.getTargetRanges()` in the tested profiles. | Add static boundary snapshots and validate constructor and mutation behavior. Evaluate editing target ranges with the input pipeline. [Pinned StaticRange tests](https://github.com/web-platform-tests/wpt/blob/f4d3f2eba09697ebcb2f338b8f2d709a3ce85217/dom/ranges/StaticRange-constructor.html) |
 | State-preserving moves | `moveBefore()` reparented a node and preserved input focus in the probes. It fired `disconnectedCallback()` and `connectedCallback()` for a custom element that defined `connectedMoveCallback()`. The pinned jsdom has no `moveBefore()`. | Use browser WPT coverage for observer records, ranges, focus, and custom element move reactions. [Pinned move tests](https://github.com/web-platform-tests/wpt/tree/f4d3f2eba09697ebcb2f338b8f2d709a3ce85217/dom/nodes/moveBefore) |
-| Shadow DOM | Autonomous custom elements are supported. JXQuickDraw lacks `attachShadow()` and slot assignment. Both are present in jsdom. | Scope shadow trees, slot assignment, event retargeting, focus, and style/rendering together if a Browse application needs them. [DOM shadow trees](https://dom.spec.whatwg.org/#shadow-trees) |
+| Shadow DOM | Autonomous custom elements are supported. JXWebView lacks `attachShadow()` and slot assignment. Both are present in jsdom. | Scope shadow trees, slot assignment, event retargeting, focus, and style/rendering together if a Browse application needs them. [DOM shadow trees](https://dom.spec.whatwg.org/#shadow-trees) |
 
 ### Abort signals, static ranges and atomic moves
 
@@ -420,32 +420,32 @@ Focused desktop probes at an 8 MiB test heap compared JXQuickDraw with jsdom 31.
 - `Range` and `StaticRange` share the `AbstractRange` getters. A `StaticRange` retains its original boundary nodes and offsets through edits and accepts inverted or disconnected endpoints. `InputEvent.getTargetRanges()` remains a separate editing API. [Static range WPT report](reports/static-range-wpt.json)
 - `moveBefore()` preserves input focus and text selection when the input remains focusable. It calls `connectedMoveCallback()` for registered custom elements, falling back to disconnect and connect callbacks when needed. It runs the Range and NodeIterator pre-remove steps and reports removal and insertion to mutation observers, including when moving a node before itself. Detached HTML documents can move comments. The live page document still restricts renderer-managed child edits. [Atomic move WPT report](reports/atomic-move-wpt.json)
 
-At 8 MiB on macOS arm64, JXQuickDraw passed **35 AbortSignal, 14 StaticRange and 10 atomic move cases**. Three StaticRange cases use XML fixtures and one move case uses Shadow DOM. The StaticRange adapter omits processing-instruction setup and preserves the HTML assertions. The move adapter supplies the test page's three named element globals. jsdom 31.0.1 passed the selected abort and range cases and lacks `moveBefore()`. All eight focused regressions passed in JXQuickDraw and Chrome 156.0.8078.81. All 48 desktop CTest targets passed, along with all 49 selected live Range and all 130 MutationObserver cases in JXQuickDraw. Hardware validation remains open. [Focused regressions](../../jxquickdraw/tests/modern-dom.mjs) · [Reproduction commands](README.md#focused-dom-web-platform-tests)
+At 8 MiB on macOS arm64, JXWebView passed **35 AbortSignal, 14 StaticRange and 10 atomic move cases**. Three StaticRange cases use XML fixtures and one move case uses Shadow DOM. The StaticRange adapter omits processing-instruction setup and preserves the HTML assertions. The move adapter supplies the test page's three named element globals. jsdom 31.0.1 passed the selected abort and range cases and lacks `moveBefore()`. All eight focused regressions passed in JXWebView and Chrome 156.0.8078.81. All 48 desktop CTest targets passed, along with all 49 selected live Range and all 130 MutationObserver cases in JXWebView. Hardware validation remains open. [Focused regressions](../../jxwebview/tests/modern-dom.mjs) · [Reproduction commands](README.md#focused-dom-web-platform-tests)
 
 The DOM4 selector and live-document gaps remain open. Shadow DOM stays outside this implementation profile.
 
-## JXQuickDraw HTML event dispatch
+## JXWebView HTML event dispatch
 
-On 2026-11-27 the desktop runner recorded **14 passed, 4 unsupported, 0 failed, and 0 blocked** in the focused upstream event-dispatch profile. All 18 cases passed in reference jsdom. JXQuickDraw runs the bubbling and non-bubbling checks on the live HTML document and on a detached document made with `document.implementation.createHTMLDocument()`. [Event dispatch report](reports/2026-11-27/event-dispatch.json)
+On 2026-11-27 the desktop runner recorded **14 passed, 4 unsupported, 0 failed, and 0 blocked** in the focused upstream event-dispatch profile. All 18 cases passed in reference jsdom. JXWebView runs the bubbling and non-bubbling checks on the live HTML document and on a detached document made with `document.implementation.createHTMLDocument()`. [Event dispatch report](reports/2026-11-27/event-dispatch.json)
 
 | Unsupported fixture | Cases | Reason |
 | --- | ---: | --- |
-| `In window.document.cloneNode(true)` | 2 | Both fixtures require a deep clone of the live page document before they can dispatch an event. JXQuickDraw supports cloning element subtrees. |
-| `In new Document()` | 2 | Both fixtures construct an XML document. The JXQuickDraw profile covers HTML documents. |
+| `In window.document.cloneNode(true)` | 2 | Both fixtures require a deep clone of the live page document before they can dispatch an event. JXWebView supports cloning element subtrees. |
+| `In new Document()` | 2 | Both fixtures construct an XML document. The JXWebView profile covers HTML documents. |
 
 These exclusions apply to the two named fixtures in `Event-dispatch-bubbles-true.html` and `Event-dispatch-bubbles-false.html`. Other cases using those files or APIs retain their normal outcomes.
 
-## JXQuickDraw HTML event and layout APIs
+## JXWebView HTML event and layout APIs
 
-JXQuickDraw exposes the current HTML dispatch path through `event.composedPath()`. Listeners registered with `{signal}` are removed when the signal aborts. Focus transitions expose the opposite element through `FocusEvent.relatedTarget`.
+JXWebView exposes the current HTML dispatch path through `event.composedPath()`. Listeners registered with `{signal}` are removed when the signal aborts. Focus transitions expose the opposite element through `FocusEvent.relatedTarget`.
 
-`Element.getBoundingClientRect()` returns a viewport-relative snapshot of the rendered border boxes. `getComputedStyle(element)` returns a live, read-only view of seven renderer properties: `display`, `position`, `visibility`, `text-align`, `box-sizing`, `font-size`, and `color`. Queries for other properties through `getPropertyValue()`, detached elements, and pseudo-elements return an empty string. [Native regression tests](../../jxquickdraw/tests/event-layout.mjs)
+`Element.getBoundingClientRect()` returns a viewport-relative snapshot of the rendered border boxes. `getComputedStyle(element)` returns a live, read-only view of seven renderer properties: `display`, `position`, `visibility`, `text-align`, `box-sizing`, `font-size`, and `color`. Queries for other properties through `getPropertyValue()`, detached elements, and pseudo-elements return an empty string. [Native regression tests](../../jxwebview/tests/event-layout.mjs)
 
-The JXQuickDraw HTML profile intentionally omits JavaScript APIs for inspecting and editing stylesheet rules, including `document.styleSheets`, `CSSStyleSheet.cssRules`, `insertRule()`, and `deleteRule()`. Treat upstream cases that require these APIs as unsupported. Tests for applying CSS rules, changing classes or inline styles, and reading supported computed properties remain in scope.
+The JXWebView HTML profile intentionally omits JavaScript APIs for inspecting and editing stylesheet rules, including `document.styleSheets`, `CSSStyleSheet.cssRules`, `insertRule()`, and `deleteRule()`. Treat upstream cases that require these APIs as unsupported. Tests for applying CSS rules, changing classes or inline styles, and reading supported computed properties remain in scope.
 
-HTML elements expose integer border-box dimensions through `offsetWidth` and `offsetHeight`. Elements also expose `clientWidth`, `clientHeight`, `clientLeft`, and `clientTop`. The root element reports viewport client dimensions in standards mode, and the body does so in quirks mode. `getClientRects()` returns an indexed, iterable snapshot of rendered fragments in viewport coordinates. `document.elementFromPoint(x, y)` uses the same renderer hit test as native pointer input, including stacking order and scroll offsets. The renderer currently has no CSS `pointer-events: none` filtering. [Layout regression tests](../../jxquickdraw/tests/layout-metrics.mjs)
+HTML elements expose integer border-box dimensions through `offsetWidth` and `offsetHeight`. Elements also expose `clientWidth`, `clientHeight`, `clientLeft`, and `clientTop`. The root element reports viewport client dimensions in standards mode, and the body does so in quirks mode. `getClientRects()` returns an indexed, iterable snapshot of rendered fragments in viewport coordinates. `document.elementFromPoint(x, y)` uses the same renderer hit test as native pointer input, including stacking order and scroll offsets. The renderer currently has no CSS `pointer-events: none` filtering. [Layout regression tests](../../jxwebview/tests/layout-metrics.mjs)
 
-JXQuickDraw also supports instant document scrolling through `scrollIntoView()`, including block and inline alignment. `matchMedia()` evaluates the renderer’s media queries and delivers `change` when a resize changes the result. The primary pointer is coarse on the S31 touchscreen and fine on macOS. Attaching a USB mouse to S31 also delivers mouse pointer events.
+JXWebView also supports instant document scrolling through `scrollIntoView()`, including block and inline alignment. `matchMedia()` evaluates the renderer’s media queries and delivers `change` when a resize changes the result. The primary pointer is coarse on the S31 touchscreen and fine on macOS. Attaching a USB mouse to S31 also delivers mouse pointer events.
 
 Text controls dispatch `beforeinput` and `input` for host edits. The desktop text editor forwards marked-text composition start, update, and end; the S31 keyboard retains its printable ASCII editing model. Mouse input delivers pointer events alongside compatibility mouse events. S31 touch contacts have separate pointer IDs and keep their original target through movement, release, or cancellation. The `scrollIntoView()` profile covers instant document scrolling.
 
@@ -453,21 +453,21 @@ Text controls dispatch `beforeinput` and `input` for host edits. The desktop tex
 
 HTML apps can read `scrollWidth` and `scrollHeight`, set `scrollLeft` and `scrollTop` on overflow panels, and use `document.scrollingElement` for the viewport. Native tests exercise nested scroll clamping, hit testing after scrolling, and offset preservation when layout changes. Active mouse and touch pointers support `setPointerCapture()`, `releasePointerCapture()`, and `hasPointerCapture()`. The native input test covers event ordering through a mouse drag outside the target and automatic release.
 
-Inputs and textareas support `select()`, `setRangeText()`, `selectionDirection`, and the direction argument to `setSelectionRange()`. The upstream text-selection profile passes all 137 cases. A native regression also awaits a detached control’s `onselect` handler, checks that the queued event is trusted, and verifies that public redispatch clears trust. The scrolling and pointer-capture checks are JXQuickDraw native tests. [Upstream text-selection results](reports/2026-11-27/text-selection.json)
+Inputs and textareas support `select()`, `setRangeText()`, `selectionDirection`, and the direction argument to `setSelectionRange()`. The upstream text-selection profile passes all 137 cases. A native regression also awaits a detached control’s `onselect` handler, checks that the queued event is trusted, and verifies that public redispatch clears trust. The scrolling and pointer-capture checks are JXWebView native tests. [Upstream text-selection results](reports/2026-11-27/text-selection.json)
 
 ### HTML traversal, ranges and resize observation
 
 `TreeWalker`, `NodeFilter`, and `NodeIterator` support filtered HTML tree walks. The traversal WPT profile passes all 45 cases, including removal during an active iterator filter. Listener tests cover the capture option, listener objects, and cancellation. The additional listener profile passes all 19 cases in the normal batch. Listener exceptions reach the window as cancelable `ErrorEvent` objects carrying the thrown value. Later listeners continue to run. [Traversal results](reports/2026-11-27/html-traversal.json) · [Listener results](reports/2026-11-27/html-event-listeners.json)
 
-`document.createRange()` and `new Range()` expose live boundaries, comparisons, text conversion and HTML content operations. JXQuickDraw passed all 49 selected Range cases. The reference jsdom runtime failed one text-normalization assertion that JXQuickDraw passed. Text selection across the page and pixel geometry for a text range are separate APIs outside this profile. [Range results](reports/2026-11-27/html-ranges.json)
+`document.createRange()` and `new Range()` expose live boundaries, comparisons, text conversion and HTML content operations. JXWebView passed all 49 selected Range cases. The reference jsdom runtime failed one text-normalization assertion that JXWebView passed. Text selection across the page and pixel geometry for a text range are separate APIs outside this profile. [Range results](reports/2026-11-27/html-ranges.json)
 
-`ResizeObserver` delivers HTML content-box and border-box changes after animation callbacks. The native frame test exercises initial sizing, duplicate registration, a size change, idle observation and disconnect. Upstream's non-element rejection test passed on JXQuickDraw; the reference jsdom runtime lacks the constructor. [Resize WPT result](reports/2026-11-27/html-resize.json) · [Native frame test](../../jxquickdraw/tests/resize-observer.cpp)
+`ResizeObserver` delivers HTML content-box and border-box changes after animation callbacks. The native frame test exercises initial sizing, duplicate registration, a size change, idle observation and disconnect. Upstream's non-element rejection test passed on JXWebView; the reference jsdom runtime lacks the constructor. [Resize WPT result](reports/2026-11-27/html-resize.json) · [Native frame test](../../jxwebview/tests/resize-observer.cpp)
 
 ### HTML links, element properties and UI events
 
-Anchor URL components follow the owning document’s current base URL. Setting a component updates the anchor’s `href`. Anchors also reflect `target`, `rel`, `download`, `hreflang`, and `type`. HTML elements reflect `accessKey`, and images reflect `alt`, `useMap`, and the boolean `isMap`. A focused desktop check passed 25 selected jsdom Level 2 HTML cases using detached HTML fixtures with their original file base URLs. The full Level 2 HTML suite has no baseline yet. [Native URL and property regressions](../../jxquickdraw/tests/base-uri.mjs)
+Anchor URL components follow the owning document’s current base URL. Setting a component updates the anchor’s `href`. Anchors also reflect `target`, `rel`, `download`, `hreflang`, and `type`. HTML elements reflect `accessKey`, and images reflect `alt`, `useMap`, and the boolean `isMap`. A focused desktop check passed 25 selected jsdom Level 2 HTML cases using detached HTML fixtures with their original file base URLs. The full Level 2 HTML suite has no baseline yet. [Native URL and property regressions](../../jxwebview/tests/base-uri.mjs)
 
-`UIEvent` supplies `view` and `detail` to mouse, pointer, wheel, keyboard, input, composition, and focus events. Mouse events expose `screenX` and `screenY` separately from viewport coordinates. Event construction records `timeStamp` on the same clock as `performance.now()`. JXQuickDraw passed all nine cases in the focused `ui-events` WPT profile. Reference jsdom passed the five input-constructor tests and failed the four timestamp comparisons. [Upstream UI event results](reports/2026-11-27/ui-events.json) · [Native mouse test](../../jxquickdraw/tests/mouse.cpp)
+`UIEvent` supplies `view` and `detail` to mouse, pointer, wheel, keyboard, input, composition, and focus events. Mouse events expose `screenX` and `screenY` separately from viewport coordinates. Event construction records `timeStamp` on the same clock as `performance.now()`. JXWebView passed all nine cases in the focused `ui-events` WPT profile. Reference jsdom passed the five input-constructor tests and failed the four timestamp comparisons. [Upstream UI event results](reports/2026-11-27/ui-events.json) · [Native mouse test](../../jxwebview/tests/mouse.cpp)
 
 ## Preact Material browser suite, November 30, 2026
 
@@ -480,7 +480,7 @@ The macOS Browse integration suite passed **7 of 9 scenarios** with Preact 10.26
 | Local manifest launch in Control (480 × 480) | Pass | Same local form checks. |
 | Control URL, mouse (480 × 480) | Execution limit | The preset-editor workflow stopped during Tab, step 26 of 30. |
 | Control URL, emulated touch (480 × 480) | Execution limit | The preset-editor workflow stopped during Tab, step 26 of 30. |
-| Isolated JXQuickDraw Desktop (1024 × 768) | Pass | 30/30 editor checks. Native click, checkbox label toggle and Space activation passed. |
+| Isolated JXWebView Desktop (1024 × 768) | Pass | 30/30 editor checks. Native click, checkbox label toggle and Space activation passed. |
 | WebKit Desktop (1024 × 768) | Pass | 30/30 editor checks. Native click, checkbox label toggle and Space activation passed. |
 | Covered button | Pass | The driver identified the covering element before sending input. |
 | Isolated renderer stop | Pass | Browse detected the stopped renderer. |
@@ -489,7 +489,7 @@ Both Control URL scenarios reported `JavaScript execution time limit reached` be
 
 ## Fresh full-suite results
 
-These are macOS host tests using Jaxcore QuickJS and the headless JXQuickDraw,
+These are macOS host tests using Jaxcore QuickJS and the headless JXWebView,
 with a **64 MiB JavaScript heap limit**. They measure the framework, engine, DOM
 implementation and test adapter together. They are not S31/NRF54 hardware
 results or evidence that these suites fit in a microcontroller's memory.
@@ -599,7 +599,7 @@ The earlier survey below records the historical baseline and implementation
 progress.
 
 
-On November 29, 2026, all three example apps passed their new formatting component test on Mac QuickDraw. React used react-i18next interpolation, Vue used the vue-i18n composer's `n()` and `d()`, and Preact rendered native locale-method output. Each asserted the rendered Canadian French CAD amount and leap-day UTC date. From the workspace root, run `npm test --prefix jaxcore-interface/examples/jaxcore-react-counter` and repeat for `jaxcore-vue-counter` and `jaxcore-counter` (Preact).
+On November 29, 2026, all three example apps passed their new formatting component test on Mac JXWebView. React used react-i18next interpolation, Vue used the vue-i18n composer's `n()` and `d()`, and Preact rendered native locale-method output. Each asserted the rendered Canadian French CAD amount and leap-day UTC date. From the workspace root, run `npm test --prefix jaxcore-interface/examples/jaxcore-react-counter` and repeat for `jaxcore-vue-counter` and `jaxcore-counter` (Preact).
 
 The bilingual macOS Jaxcore JS build ran seven Test262 Intl groups at revision `a6f387de323eb9ae56448bdb71c5d315df631ce4`. The survey counts upstream test files in the runner's default mode.
 

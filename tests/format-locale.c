@@ -92,6 +92,17 @@ int main(int argc, char **argv) {
             CHECK(js_equals(second, "Intl.DateTimeFormat.supportedLocalesOf(['ja','de','en']).join(',')", "en"));
             CHECK(js_equals(first, "Intl.DateTimeFormat.supportedLocalesOf(['ja','de','en','zxx']).join(',')", "ja,de,en"));
             CHECK(js_equals(first, "Intl.Collator.supportedLocalesOf(['ja','de','en','zxx']).join(',')", "de,en"));
+            CHECK(js_equals(first, "(() => {"
+                "if (typeof Intl.DurationFormat !== 'function' || "
+                    "!Intl.NumberFormat.supportedLocalesOf('sr').length) return true;"
+                "const long = new Intl.DurationFormat('sr',{style:'long'});"
+                "const digital = new Intl.DurationFormat('sr',{style:'digital'});"
+                "return Intl.DurationFormat.supportedLocalesOf('sr').join(',') === 'sr' && "
+                    "[1,2,5,11,12,21,22].map(hours=>long.format({hours})).join(', ') === "
+                    "'1 сат, 2 сата, 5 сати, 11 сати, 12 сати, 21 сат, 22 сата' && "
+                    "digital.format({hours:1,minutes:2,seconds:3}) === '1.02.03' && "
+                    "new Intl.ListFormat('sr').format(['А','Б','В']) === 'А, Б и В';"
+                "})()", "true"));
             CHECK(js_equals(first,
                 "['ar','bn','de','es','hi','id','it','ja','ko','pt','pt-PT','th','ur','zh-Hans','zh-Hant'].every(tag=>{"
                 "const d=new Intl.DateTimeFormat(tag,{dateStyle:'full',timeZone:'UTC'});"

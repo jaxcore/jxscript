@@ -1,0 +1,99 @@
+Intl Temporal Test262 — Indian (Saka) calendar
+Test262 revision a6f387de323eb9ae56448bdb71c5d315df631ce4
+Release arm64 macOS with Browse locale packs.
+
+Core Temporal: 4,577 files passed, 0 failed, 0 skipped (9,154 executions).
+Intl Temporal before: 1,442 files passed, 560 failed, 2 skipped.
+Intl Temporal after: 1,515 files passed, 487 failed, 2 skipped.
+All 74 Indian-named files pass. 73 became passing, with no new failures.
+Separate Intl survey: 650 passed, 13 failed.
+
+Verification covered 146,097 Gregorian/Saka daily round trips in 1800–2199,
+the two representable date limits, March new-year boundaries, and English,
+French, and Hindi calendar formatting.
+
+Core rerun:
+  build/temporal/run-test262 -t 1 -c test262.conf -c test262-temporal.conf -a \
+    -d test262/test/built-ins/Temporal
+Intl rerun (set JAXCORE_TEST_LOCALE_DIR to the Browse locale pack directory):
+  build/temporal/run-test262 -t 1 -c test262-intl.conf -c test262-temporal.conf \
+    -d test262/test/intl402/Temporal
+
+Remaining: 459 unsupported-calendar failures, 28 other failures (including 19
+from() files), and two Intl.DurationFormat skips.
+
+Newly passing files
+
+PlainDate/prototype/add/basic-indian.js
+PlainDate/prototype/add/constrain-day-indian.js
+PlainDate/prototype/add/leap-year-indian.js
+PlainDate/prototype/add/month-boundary-indian.js
+PlainDate/prototype/daysInMonth/basic-indian.js
+PlainDate/prototype/daysInYear/basic-indian.js
+PlainDate/prototype/inLeapYear/basic-indian.js
+PlainDate/prototype/monthsInYear/basic-indian.js
+PlainDate/prototype/since/basic-indian.js
+PlainDate/prototype/since/wrapping-at-end-of-month-indian.js
+PlainDate/prototype/subtract/basic-indian.js
+PlainDate/prototype/subtract/constrain-day-indian.js
+PlainDate/prototype/subtract/leap-year-indian.js
+PlainDate/prototype/subtract/month-boundary-indian.js
+PlainDate/prototype/until/basic-indian.js
+PlainDate/prototype/until/wrapping-at-end-of-month-indian.js
+PlainDate/prototype/with/basic-indian.js
+PlainDate/prototype/with/constrain-day-indian.js
+PlainDate/prototype/with/leap-year-indian.js
+PlainDate/prototype/with/mutually-exclusive-fields-indian.js
+PlainDateTime/prototype/add/basic-indian.js
+PlainDateTime/prototype/add/constrain-day-indian.js
+PlainDateTime/prototype/add/leap-year-indian.js
+PlainDateTime/prototype/add/month-boundary-indian.js
+PlainDateTime/prototype/daysInMonth/basic-indian.js
+PlainDateTime/prototype/daysInYear/basic-indian.js
+PlainDateTime/prototype/inLeapYear/basic-indian.js
+PlainDateTime/prototype/monthsInYear/basic-indian.js
+PlainDateTime/prototype/since/basic-indian.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-indian.js
+PlainDateTime/prototype/subtract/basic-indian.js
+PlainDateTime/prototype/subtract/constrain-day-indian.js
+PlainDateTime/prototype/subtract/leap-year-indian.js
+PlainDateTime/prototype/subtract/month-boundary-indian.js
+PlainDateTime/prototype/until/basic-indian.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-indian.js
+PlainDateTime/prototype/with/basic-indian.js
+PlainDateTime/prototype/with/constrain-day-indian.js
+PlainDateTime/prototype/with/leap-year-indian.js
+PlainDateTime/prototype/with/mutually-exclusive-fields-indian.js
+PlainMonthDay/from/indian-month-codes.js
+PlainYearMonth/prototype/add/basic-indian.js
+PlainYearMonth/prototype/add/leap-year-indian.js
+PlainYearMonth/prototype/daysInMonth/basic-indian.js
+PlainYearMonth/prototype/daysInYear/basic-indian.js
+PlainYearMonth/prototype/inLeapYear/basic-indian.js
+PlainYearMonth/prototype/monthsInYear/basic-indian.js
+PlainYearMonth/prototype/since/basic-indian.js
+PlainYearMonth/prototype/subtract/basic-indian.js
+PlainYearMonth/prototype/subtract/leap-year-indian.js
+PlainYearMonth/prototype/until/basic-indian.js
+PlainYearMonth/prototype/with/basic-indian.js
+PlainYearMonth/prototype/with/mutually-exclusive-fields-indian.js
+ZonedDateTime/prototype/add/basic-indian.js
+ZonedDateTime/prototype/add/constrain-day-indian.js
+ZonedDateTime/prototype/add/leap-year-indian.js
+ZonedDateTime/prototype/add/month-boundary-indian.js
+ZonedDateTime/prototype/daysInMonth/basic-indian.js
+ZonedDateTime/prototype/daysInYear/basic-indian.js
+ZonedDateTime/prototype/inLeapYear/basic-indian.js
+ZonedDateTime/prototype/monthsInYear/basic-indian.js
+ZonedDateTime/prototype/since/basic-indian.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-indian.js
+ZonedDateTime/prototype/subtract/basic-indian.js
+ZonedDateTime/prototype/subtract/constrain-day-indian.js
+ZonedDateTime/prototype/subtract/leap-year-indian.js
+ZonedDateTime/prototype/subtract/month-boundary-indian.js
+ZonedDateTime/prototype/until/basic-indian.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-indian.js
+ZonedDateTime/prototype/with/basic-indian.js
+ZonedDateTime/prototype/with/constrain-day-indian.js
+ZonedDateTime/prototype/with/leap-year-indian.js
+ZonedDateTime/prototype/with/mutually-exclusive-fields-indian.js

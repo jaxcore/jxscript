@@ -301,6 +301,9 @@ def(call_expr, 1, 0, 0, none)       /* Annex B parser marker, removed in phase 2
 def(dispose_scope, 3, 0, 0, u16) /* emitted in phase 1, removed in phase 2 */
 #endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
 
+#ifdef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+def(import_source_tmp, 1, 2, 1, none)
+#endif
 def(source_loc, 9, 0, 0, u32x2)      /* emitted in phase 1, removed in phase 3 */
 def(nip_rethrow_catch, 1, 2, 1, none) /* emitted in phase 2, removed in phase 3 */
 
@@ -381,6 +384,9 @@ DEF(typeof_is_function, 1, 1, 1, none)
 DEF(tail_eval, 5, 1, 1, npop_u16)
 DEF(tail_apply, 3, 3, 1, u16)
 DEF(tail_apply_eval, 3, 2, 1, u16)
+#ifdef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+DEF(import_source, 1, 2, 1, none)
+#endif
 
 #undef DEF
 #undef def
