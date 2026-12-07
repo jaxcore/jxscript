@@ -120,7 +120,7 @@ static JSValue js_create_date_format(JSContext *ctx, JSValueConst self, int argc
 #elif defined(JAXCORE_JS_TEMPORAL)
     temporal = JS_NewCFunction(ctx, js_temporal_intl, "temporalDateField", 2);
 #endif
-    JSValueConst args[] = {argv[0],argv[1],field,argv[2],argv[3],argv[4],argv[5],argv[6],regional,temporal};
+    JSValueConst args[] = {argv[0],argv[1],field,argv[2],argv[3],argv[4],argv[5],argv[6],argv[7],regional,temporal};
     JSValue result = JS_EXCEPTION;
     if (!JS_IsException(field) && !JS_IsException(regional) && !JS_IsException(temporal))
         result = JS_Call(ctx,factory,JS_UNDEFINED,countof(args),args);

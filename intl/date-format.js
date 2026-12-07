@@ -2,13 +2,13 @@
 #define JX_INTL_LUNISOLAR
 #endif
 // Private factory. CLDR group numbers correspond to date-format.inc.
-(function (resolve, choice, field, supportedDates, selectNumberingSystem, digitSets, localizeDigits, wrapConstructor) {
+(function (resolve, choice, field, supportedDates, selectNumberingSystem, digitSets, localizeDigits, wrapConstructor, unwrapFormatter) {
     "use strict";
 #ifdef JX_INTL_MAC_ZONES
-    const regionalZone = arguments[8];
+    const regionalZone = arguments[9];
 #endif
 #if defined(JX_INTL_LUNISOLAR) || defined(JX_INTL_ISLAMIC_CIVIL)
-    const temporal = arguments[9];
+    const temporal = arguments[10];
     const calendars = temporal();
 #endif
 #ifdef JX_INTL_TEMPORAL
@@ -961,15 +961,15 @@
     const methods = {
         supportedLocalesOf(locales, options = undefined) { return supportedDates(locales,options,true); },
         get format() {
-            const s=state(this);
+            const s=state(unwrapFormatter(this, DateTimeFormat, slots));
             return s.bound ??= value=>render(s,value);
         },
         formatToParts(value) { return render(state(this),value,[]); },
         formatRange(start,end) { return range(state(this),start,end).map(p=>p.value).join(""); },
         formatRangeToParts(start,end) { return range(state(this),start,end); },
-        resolvedOptions() { return {...state(this).resolved}; }
+        resolvedOptions() { return {...state(unwrapFormatter(this, DateTimeFormat, slots)).resolved}; }
     };
-    const DateTimeFormat = wrapConstructor(function DateTimeFormat() {}, initialize, undefined);
+    const DateTimeFormat = wrapConstructor(function DateTimeFormat() {}, initialize, undefined, true, true);
     Object.defineProperties(DateTimeFormat,{
         prototype:{writable:false},
         supportedLocalesOf:{configurable:true,writable:true,value:methods.supportedLocalesOf}

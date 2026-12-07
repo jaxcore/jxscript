@@ -598,7 +598,17 @@
         return forms.map(form => expand(per).replace("{0}",() => expand(form)).split("{0}"));
     }
 
-    function wrapConstructor(target, initialize, id, callable = true) {
+    const fallbackSymbol = Symbol("IntlLegacyConstructedSymbol");
+    const ordinaryHasInstance = Function.prototype.call.bind(Function.prototype[Symbol.hasInstance]);
+    const defineProperty = Object.defineProperty;
+
+    function unwrapFormatter(receiver, ctor, slots) {
+        if (!slots.has(receiver) && ordinaryHasInstance(ctor, receiver))
+            return receiver[fallbackSymbol];
+        return receiver;
+    }
+
+    function wrapConstructor(target, initialize, id, callable = true, legacy = false) {
         const construct = (_, args, newTarget) => {
             const instance = createInstance(newTarget, id);
             initialize(instance, args[0], args[1]);
@@ -606,7 +616,17 @@
         };
         const ctor = new Proxy(target, callable ? {
             construct,
-            apply: (_, receiver, args) => construct(target, args, ctor)
+            apply(_, receiver, args) {
+                const formatter = construct(target, args, ctor);
+                if (legacy && ordinaryHasInstance(ctor, receiver)) {
+                    defineProperty(receiver, fallbackSymbol, {
+                        __proto__: null, value: formatter,
+                        writable: false, enumerable: false, configurable: false
+                    });
+                    return receiver;
+                }
+                return formatter;
+            }
         } : {construct});
         Object.defineProperty(target.prototype, "constructor", {value:ctor});
         return ctor;
@@ -760,15 +780,15 @@
     const methods = {
         supportedLocalesOf(locales, options = undefined) { return supportedLocales(locales,options,false); },
         get format() {
-            const state = stateOf(this);
+            const state = stateOf(unwrapFormatter(this, NumberFormat, slots));
             return state.bound ??= value => render(state,value);
         },
         formatRange(start,end) { return numberRange(stateOf(this),start,end); },
         formatRangeToParts(start,end) { return numberRange(stateOf(this),start,end,[]); },
         formatToParts(value) { return render(stateOf(this),value,[]); },
-        resolvedOptions() { return {...stateOf(this).options}; }
+        resolvedOptions() { return {...stateOf(unwrapFormatter(this, NumberFormat, slots)).options}; }
     };
-    const NumberFormat = wrapConstructor(function NumberFormat() {}, initializeNumberFormat, 0);
+    const NumberFormat = wrapConstructor(function NumberFormat() {}, initializeNumberFormat, 0, true, true);
     Object.defineProperties(NumberFormat,{
         prototype:{writable:false},
         supportedLocalesOf:{configurable:true,writable:true,value:methods.supportedLocalesOf}
@@ -904,7 +924,7 @@
 #ifdef JX_INTL_RELATIVE_TIME_FORMAT
 #include "relative-time-format.js"
 #endif
-    function dateService() { return dates ??= createDateFormat(locales => resolve(locales,true), choice, supportedLocales, selectNumberingSystem, digitSets, localizeDigits, wrapConstructor); }
+    function dateService() { return dates ??= createDateFormat(locales => resolve(locales,true), choice, supportedLocales, selectNumberingSystem, digitSets, localizeDigits, wrapConstructor, unwrapFormatter); }
     return function (value, locales, options, dateMethod) {
         // String locale casing uses the first request, even without formatting data.
         if (arguments.length === 2) {

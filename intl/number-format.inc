@@ -435,7 +435,7 @@ static JSValue js_load_number_formatter(JSContext *ctx) {
     if (JS_IsException(factory))
         return factory;
     JSValue lookup = JS_NewCFunction(ctx, js_number_locale, "lookup", 1);
-    JSValue dates = JS_NewCFunction(ctx, js_create_date_format, "createDateFormat", 7);
+    JSValue dates = JS_NewCFunction(ctx, js_create_date_format, "createDateFormat", 8);
     JSValue region = JS_NewCFunction(ctx, js_canonical_region, "canonicalRegion", 1);
     JSValue collator = JS_NewCFunction(ctx, js_create_collator, "createCollator", 4);
     JSValue labels = JS_NewCFunction(ctx, js_display_label, "displayLabel", 1);
