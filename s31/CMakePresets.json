@@ -56,6 +56,24 @@
         "JXSCRIPT_ENABLE_JIT": "ON",
         "JXSCRIPT_BENCHMARK": "ON"
       }
+    },
+    {
+      "name": "s31-http-on",
+      "inherits": "s31-jit",
+      "cacheVariables": {
+        "JXSCRIPT_HTTP_BENCHMARK": "ON",
+        "JXSCRIPT_ENABLE_JIT": "ON",
+        "SDKCONFIG_DEFAULTS": "sdkconfig.defaults;sdkconfig.jit.defaults;sdkconfig.http.defaults"
+      }
+    },
+    {
+      "name": "s31-http-off",
+      "inherits": "s31-jit",
+      "cacheVariables": {
+        "JXSCRIPT_HTTP_BENCHMARK": "ON",
+        "JXSCRIPT_ENABLE_JIT": "OFF",
+        "SDKCONFIG_DEFAULTS": "sdkconfig.defaults;sdkconfig.jit.defaults;sdkconfig.http.defaults"
+      }
     }
   ],
   "buildPresets": [
@@ -80,6 +98,14 @@
     {
       "name": "s31-benchmark-on",
       "configurePreset": "s31-benchmark-on"
+    },
+    {
+      "name": "s31-http-on",
+      "configurePreset": "s31-http-on"
+    },
+    {
+      "name": "s31-http-off",
+      "configurePreset": "s31-http-off"
     }
   ]
 }
