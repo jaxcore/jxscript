@@ -204,7 +204,11 @@ static int temporal_calendar_read(JSContext *ctx, JSValueConst value, bool ident
     return 0;
 }
 
-static int plain_number(JSContext *ctx, JSValueConst val, int *result)
+typedef enum {
+    PLAIN_INTEGER, PLAIN_POSITIVE_INTEGER, PLAIN_ISO_MONTHDAY_YEAR
+} PlainNumberKind;
+
+static int plain_field_number(JSContext *ctx, JSValueConst val, int *result, PlainNumberKind kind)
 {
     double number;
     if (JS_ToFloat64(ctx, &number, val))
@@ -214,8 +218,21 @@ static int plain_number(JSContext *ctx, JSValueConst val, int *result)
         JS_ThrowRangeError(ctx, "invalid ISO number");
         return -1;
     }
+    /* ISO month-day overflow depends only on the Gregorian 400-year cycle.
+       Reduce before narrowing so large finite years retain their leap status. */
+    if (kind == PLAIN_ISO_MONTHDAY_YEAR)
+        number = fmod(number, 400);
     *result = number <= INT_MIN ? INT_MIN : number >= INT_MAX ? INT_MAX : (int)number;
+    if (kind == PLAIN_POSITIVE_INTEGER && *result <= 0) {
+        JS_ThrowRangeError(ctx, "expected a positive calendar field");
+        return -1;
+    }
     return 0;
+}
+
+static int plain_number(JSContext *ctx, JSValueConst val, int *result)
+{
+    return plain_field_number(ctx, val, result, PLAIN_INTEGER);
 }
 
 static const int time_limits[] = {23, 59, 59, 999, 999, 999};
@@ -409,18 +426,14 @@ static int iso_overflow(JSContext *ctx, JSValueConst opts)
 }
 
 static int plain_get_number(JSContext *ctx, JSValueConst obj, const char *key,
-                             int *value, bool *present, bool positive)
+                             int *value, bool *present, PlainNumberKind kind)
 {
     JSValue field = JS_GetPropertyStr(ctx, obj, key);
     if (JS_IsException(field))
         return -1;
     *present = !JS_IsUndefined(field);
-    int err = *present ? plain_number(ctx, field, value) : 0;
+    int err = *present ? plain_field_number(ctx, field, value, kind) : 0;
     JS_FreeValue(ctx, field);
-    if (!err && positive && *present && *value <= 0) {
-        JS_ThrowRangeError(ctx, "expected a positive calendar field");
-        return -1;
-    }
     return err;
 }
 
@@ -448,7 +461,7 @@ static int plain_get_era(JSContext *ctx, JSValueConst obj, int calendar, Tempora
             memcpy(era->name, text, length);
         JS_FreeCString(ctx, text);
     }
-    return plain_get_number(ctx, obj, "eraYear", &era->year, &era->has_year, false);
+    return plain_get_number(ctx, obj, "eraYear", &era->year, &era->has_year, PLAIN_INTEGER);
 }
 
 static int plain_resolve_era(JSContext *ctx, int calendar, const TemporalEraFields *era,
@@ -563,7 +576,7 @@ static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
     int day = projected.day, month = projected.month, year = projected.year;
     TemporalEraFields era = {0};
     if (type != P_TIME) {
-        if (type != P_YEARMONTH && plain_get_number(ctx, obj, "day", &day, &has_day, true))
+        if (type != P_YEARMONTH && plain_get_number(ctx, obj, "day", &day, &has_day, PLAIN_POSITIVE_INTEGER))
             return -1;
     }
     if (type != P_TIME && plain_get_era(ctx, obj, p->calendar, &era))
@@ -574,18 +587,18 @@ static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
         for (int i = 0; i < countof(order); i++) {
             bool present;
             int field = order[i];
-            if (plain_get_number(ctx, obj, time_fields[field], &time[field], &present, false))
+            if (plain_get_number(ctx, obj, time_fields[field], &time[field], &present, PLAIN_INTEGER))
                 return -1;
             has_time |= present;
         }
     }
     if (type != P_TIME &&
-        (plain_get_number(ctx, obj, "month", &month, &has_month, true) ||
+        (plain_get_number(ctx, obj, "month", &month, &has_month, PLAIN_POSITIVE_INTEGER) ||
          plain_month_code(ctx, obj, &code, &has_code)))
         return -1;
     if (has_clock) {
         bool present;
-        if (plain_get_number(ctx, obj, "nanosecond", &time[5], &present, false))
+        if (plain_get_number(ctx, obj, "nanosecond", &time[5], &present, PLAIN_INTEGER))
             return -1;
         has_time |= present;
     }
@@ -599,7 +612,7 @@ static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
     }
     if (has_clock) {
         bool present;
-        if (plain_get_number(ctx, obj, "second", &time[2], &present, false))
+        if (plain_get_number(ctx, obj, "second", &time[2], &present, PLAIN_INTEGER))
             return -1;
         has_time |= present;
     }
@@ -615,7 +628,8 @@ static int plain_fields(JSContext *ctx, JSValueConst obj, int type, ISOPlain *p,
             return -1;
     }
     if (type != P_TIME &&
-        plain_get_number(ctx, obj, "year", &year, &has_year, false))
+        plain_get_number(ctx, obj, "year", &year, &has_year,
+                         type == P_MONTHDAY && p->calendar == CAL_ISO ? PLAIN_ISO_MONTHDAY_YEAR : PLAIN_INTEGER))
         return -1;
     if (partial && !(has_day || has_month || has_code || has_year || has_time ||
                      era.has_name || era.has_year || (zoned && zoned->has_offset))) {
@@ -1342,12 +1356,12 @@ static JSValue js_plain_convert(JSContext *ctx, JSValueConst self, int argc,
             int code = calendar_month_code(p.calendar, fields.year, fields.month);
             bool present;
             if (type == P_YEARMONTH) {
-                if (plain_get_number(ctx, argv[0], "day", &fields.day, &present, false))
+                if (plain_get_number(ctx, argv[0], "day", &fields.day, &present, PLAIN_INTEGER))
                     return JS_EXCEPTION;
             } else {
                 TemporalEraFields era = {0};
                 if (plain_get_era(ctx, argv[0], p.calendar, &era) ||
-                    plain_get_number(ctx, argv[0], "year", &fields.year, &present, false) ||
+                    plain_get_number(ctx, argv[0], "year", &fields.year, &present, PLAIN_INTEGER) ||
                     plain_resolve_era(ctx, p.calendar, &era, &fields.year, &present))
                     return JS_EXCEPTION;
             }
