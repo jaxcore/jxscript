@@ -2,17 +2,5 @@ file	desktop profile treatment	observed error
 annexB/language/function-code/block-decl-func-skip-arguments.js	selected	"Test262Error: Expected SameValue(«""function arguments() {}""», «""[object Arguments]""») to be true"
 language/statements/class/elements/private-class-field-on-nonextensible-objects.js	skipped	strict mode: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 language/statements/class/subclass/private-class-field-on-nonextensible-return-override.js	skipped	strict mode: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-staging/sm/Function/function-caller-restrictions.js	excluded	Test262Error: Expected SameValue(«undefined», «null») to be true
 staging/sm/PrivateName/modify-non-extensible.js	excluded	Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 staging/sm/Reflect/argumentsList.js	excluded	RangeError: too many arguments in function call (only 65535 allowed)
-staging/sm/extensions/arguments-property-access-in-function.js	excluded	TypeError: cannot read property '0' of undefined
-staging/sm/extensions/censor-strict-caller.js	excluded	Test262Error: Expected SameValue(«undefined», «null») to be true
-staging/sm/extensions/function-caller-skips-eval-frames.js	excluded	"Test262Error: Expected SameValue(«undefined», «function nest() { return eval(""innermost();""); }») to be true"
-staging/sm/extensions/function-properties.js	excluded	Test262Error: Expected SameValue(«undefined», «null») to be true
-staging/sm/regress/regress-577648-1.js	excluded	Test262Error: 1 Expected SameValue(«true», «false») to be true
-staging/sm/regress/regress-577648-2.js	excluded	Test262Error:  Expected SameValue(«true», «false») to be true
-staging/sm/regress/regress-584355.js	excluded	"Test262Error:  Expected SameValue(«""function f () { ff (); }""», «""undefined""») to be true"
-staging/sm/regress/regress-586482-1.js	excluded	Test262Error: ok Expected SameValue(«true», «false») to be true
-staging/sm/regress/regress-586482-2.js	excluded	Test262Error: ok Expected SameValue(«true», «false») to be true
-staging/sm/regress/regress-586482-3.js	excluded	Test262Error: ok Expected SameValue(«true», «false») to be true
-staging/sm/regress/regress-586482-4.js	excluded	Test262Error: ok Expected SameValue(«function() { this.f(); }», «undefined») to be true

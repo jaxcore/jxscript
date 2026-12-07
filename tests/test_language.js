@@ -731,6 +731,40 @@ function test_spread()
     assert(Object.getOwnPropertyNames(x).toString(), "0,length");
 }
 
+function test_legacy_function_reflection() {
+    function recurse(n) {
+        if (n === 1)
+            return recurse(2, "extra");
+        var args = recurse.arguments;
+        assert(args.length, 2);
+        assert(args[0], 2);
+        assert(args[1], "extra");
+        assert(args.callee === recurse);
+        args[0] = 99;
+        assert(recurse.arguments[0], 2);
+        assert(recurse.caller === recurse);
+        return args;
+    }
+    if (!Object.hasOwn(recurse, "caller")) {
+        assert(recurse.arguments === undefined);
+        return;
+    }
+    for (var key of ["caller", "arguments"]) {
+        var desc = Object.getOwnPropertyDescriptor(Function.prototype, key);
+        assert(desc.get === desc.set);
+        assert_throws(TypeError, () => desc.get.call(recurse));
+    }
+    assert(recurse(1)[0], 99);
+    assert(recurse.arguments === null);
+    function caller() { return caller.caller; }
+    function strictTail() { "use strict"; return caller(); }
+    assert(strictTail() === null);
+    if (typeof ShadowRealm === "function") {
+        var invoke = new ShadowRealm().evaluate("(function (cb) { return cb(); })");
+        assert(invoke(caller) === null);
+    }
+}
+
 function test_function_length()
 {
     assert( ((a, b = 1, c) => {}).length, 1);
@@ -1048,6 +1082,7 @@ test_regexp_skip();
 test_labels();
 test_destructuring();
 test_spread();
+test_legacy_function_reflection();
 test_function_length();
 test_argument_scope();
 test_function_expr_name();

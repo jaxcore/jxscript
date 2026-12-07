@@ -14,6 +14,8 @@ On the optional-Atomics branch, the default portable profile includes Atomics, `
 
 Set `-DJAXCORE_JS_LEGACY_REGEXP=ON` to enable legacy RegExp match properties such as `RegExp.$1`, `input` and `lastMatch`, plus realm and subclass checks for `RegExp.prototype.compile()`. The flag defaults to OFF in standalone and S31 builds. Source escaping and `RegExp.escape()` work in both configurations.
 
+Set `-DJAXCORE_JS_LEGACY_FUNCTION_REFLECTION=ON` for legacy code that reads `fn.caller` or `fn.arguments` on ordinary non-strict functions. The flag defaults to OFF on desktop and S31. Strict callers remain hidden. This option is independent of Annex B block functions named `arguments`. [Behavior, Test262 results and S31 size](compatibility/reports/test262-desktop-overview.md#legacy-function-reflection)
+
 Enable Temporal on desktop with `-DJAXCORE_JS_TEMPORAL=ON`. The default desktop preset keeps it disabled. [Temporal implementation and Test262 profiles](docs/temporal-instant.md)
 
 Set `-DJAXCORE_JS_PROMISE_KEYED=ON` to enable `Promise.allKeyed()` and `Promise.allSettledKeyed()` on desktop or S31. Both default off. The methods accept an object and preserve its enumerable own string and symbol keys in a null-prototype result. [Test262 coverage and S31 size](compatibility/reports/test262-desktop-overview.md#keyed-promise-combinators)

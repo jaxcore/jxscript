@@ -7,8 +7,8 @@ permits. Each file passed only if every applicable execution passed.
 
 | Count | Passed | Failed | Skipped or excluded |
 | --- | ---: | ---: | ---: |
-| Files | 53,108 | 17 | 0 |
-| Executions | 102,018 | 19 | 0 |
+| Files | 53,120 | 5 | 0 |
+| Executions | 102,031 | 6 | 0 |
 
 | Directory | Passed files | Failed files |
 | --- | ---: | ---: |
@@ -17,7 +17,32 @@ permits. Each file passed only if every applicable execution passed.
 | harness | 116 | 0 |
 | intl402 | 3,322 | 0 |
 | language | 23,635 | 2 |
-| staging | 1,470 | 14 |
+| staging | 1,482 | 2 |
+
+## Legacy function reflection
+
+With `JAXCORE_JS_LEGACY_FUNCTION_REFLECTION=ON`, an active ordinary non-strict
+function exposes its eligible caller and a fresh snapshot of its arguments.
+Both properties return `null` on an inactive function. A strict caller is
+hidden. The enabled build retains the throwing accessors on `Function.prototype`.
+The default build preserves its previous behavior for non-strict receivers.
+
+All 12 targeted SpiderMonkey staging files (13 executions) passed with the
+flag enabled. A broader selection covering Function, ShadowRealm and restricted
+properties passed all 1,216 executions across 751 files. Both focused runs
+passed in the JIT-enabled build and the interpreter build. The full desktop
+control run with reflection off matched the previous outcome for every file
+(53,108 passed, 17 failed). Only the 12 targeted files changed outcome when enabled.
+
+| Minimal en-fr S31 image | Flag OFF | Flag ON | Change |
+| --- | ---: | ---: | ---: |
+| Flashable binary | 868,960 B | 869,616 B | +656 B |
+| ESP-IDF unpadded image | 868,614 B | 869,274 B | +660 B |
+| Free in 1 MiB app partition | 179,616 B | 178,960 B | −656 B |
+
+Both S31 builds used Temporal, legacy RegExp, ShadowRealm and JIT off. The
+generated SDK configurations matched byte for byte. The CMake caches differed
+only in the reflection flag. [ECMAScript restrictions on legacy function properties](https://tc39.es/ecma262/multipage/error-handling-and-language-extensions.html#sec-forbidden-extensions)
 
 ## Legacy Date parsing
 
@@ -402,7 +427,7 @@ passed across 430 executions. Compared with the source-only desktop survey,
 | --- | ---: | ---: |
 | Selected | 51,551 | 1 |
 | Feature skips | 89 | 2 |
-| Path exclusions | 1,468 | 14 |
+| Path exclusions | 1,480 | 2 |
 
 The earlier configured portable run passed 83,264 of 83,265 executions (the older arguments test failed) with legacy RegExp and both import
 features enabled. It reported 4,676 feature skips and 4,806 exclusions. The
@@ -738,7 +763,7 @@ Both import features default to OFF.
 
 ## Run conditions
 
-The whole-suite desktop build enabled ShadowRealm, keyed Promise combinators, legacy RegExp, both import phases, Temporal, and every optional Intl feature. The runner
+The whole-suite desktop build enabled legacy function reflection, ShadowRealm, keyed Promise combinators, legacy RegExp, both import phases, Temporal, and every optional Intl feature. The runner
 used the Browse locale pack and set the timezone to America/Los_Angeles.
 The unrestricted run enabled every pinned feature tag and used `-a` after the
 configuration argument. Isolated file lists included staging and the configured

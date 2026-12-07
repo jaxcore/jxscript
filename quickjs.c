@@ -310,7 +310,13 @@ typedef struct JSValueLink {
 #else
 #define JX_READ_INTL_SOURCE 0
 #endif
-#define JX_READ_INTL_BYTECODE (JS_READ_OBJ_BYTECODE | JX_READ_INTL_SOURCE)
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+#define JX_READ_BUILTIN_SOURCE (1 << 17)
+#else
+#define JX_READ_BUILTIN_SOURCE 0
+#endif
+#define JX_READ_BUILTIN_BYTECODE (JS_READ_OBJ_BYTECODE | JX_READ_BUILTIN_SOURCE)
+#define JX_READ_INTL_BYTECODE (JX_READ_BUILTIN_BYTECODE | JX_READ_INTL_SOURCE)
 
 struct JSRuntime {
 #ifdef JXSCRIPT_ENABLE_JIT
@@ -437,6 +443,12 @@ typedef struct JSStackFrame {
     uint16_t var_ref_count; /* number of var refs */
     uint16_t arg_count;
     bool is_strict_mode;
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+    int reflection_argc;
+    JSValueConst *reflection_argv;
+    bool reflection_tail_call;
+    bool reflection_direct_eval;
+#endif
     /* only used in generators. Current stack pointer value. NULL if
        the function is running. */
     JSValue *cur_sp;
@@ -612,6 +624,9 @@ struct JSContext {
     bool loading_source;
 #endif
     JSValue throw_type_error;
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+    JSValue legacy_caller_getter, legacy_arguments_getter;
+#endif
     JSValue eval_obj;
 #if JX_INTL_LEVEL
     JSValue number_format_dispatch;
@@ -906,6 +921,9 @@ typedef struct JSFunctionBytecode {
     uint8_t super_allowed : 1;
     uint8_t arguments_allowed : 1;
     uint8_t backtrace_barrier : 1; /* stop backtrace on this function */
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+    uint8_t reflection_hidden : 1;
+#endif
 #ifdef JAXCORE_JS_LEGACY_REGEXP
     uint8_t is_intl_builtin : 1;
 #endif
@@ -2936,6 +2954,10 @@ static void JS_MarkContext(JSRuntime *rt, JSContext *ctx,
     JS_MarkValue(rt, ctx->abstract_module_source, mark_func);
 #endif
     JS_MarkValue(rt, ctx->throw_type_error, mark_func);
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+    JS_MarkValue(rt, ctx->legacy_caller_getter, mark_func);
+    JS_MarkValue(rt, ctx->legacy_arguments_getter, mark_func);
+#endif
     JS_MarkValue(rt, ctx->eval_obj, mark_func);
 #if JX_INTL_LEVEL
     JS_MarkValue(rt, ctx->number_format_dispatch, mark_func);
@@ -3042,6 +3064,10 @@ void JS_FreeContext(JSContext *ctx)
     JS_FreeValue(ctx, ctx->abstract_module_source);
 #endif
     JS_FreeValue(ctx, ctx->throw_type_error);
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+    JS_FreeValue(ctx, ctx->legacy_caller_getter);
+    JS_FreeValue(ctx, ctx->legacy_arguments_getter);
+#endif
     JS_FreeValue(ctx, ctx->eval_obj);
 #if JX_INTL_LEVEL
     JS_FreeValue(ctx, ctx->number_format_dispatch);
@@ -9189,7 +9215,7 @@ static JSValue js_bytecode_eval(JSContext *ctx, const uint8_t *bytecode,
     JSValue obj, fun, result;
     int i;
 
-    obj = JS_ReadObject(ctx, bytecode, len, JS_READ_OBJ_BYTECODE);
+    obj = JS_ReadObject(ctx, bytecode, len, JX_READ_BUILTIN_BYTECODE);
     if (JS_IsException(obj)) {
         return JS_EXCEPTION;
     }
@@ -9300,12 +9326,12 @@ static JSValue js_bytecode_autoinit(JSContext *ctx, JSObject *p, JSAtom atom,
         JSValue script = JS_ReadObject(ctx,
             encoder ? qjsc_builtin_text_encoder : qjsc_builtin_structured_clone,
             encoder ? sizeof(qjsc_builtin_text_encoder) : sizeof(qjsc_builtin_structured_clone),
-            JS_READ_OBJ_BYTECODE);
+            JX_READ_BUILTIN_BYTECODE);
         return JS_IsException(script) ? JS_EXCEPTION : JS_EvalFunction(ctx, script);
     }
     case JS_BUILTIN_JAXCORE_BUFFER: {
         JSValue script = JS_ReadObject(ctx, qjsc_builtin_jaxcore_buffer,
-                                       sizeof(qjsc_builtin_jaxcore_buffer), JS_READ_OBJ_BYTECODE);
+                                       sizeof(qjsc_builtin_jaxcore_buffer), JX_READ_BUILTIN_BYTECODE);
         if (JS_IsException(script))
             return JS_EXCEPTION;
         JSValue factory = JS_EvalFunction(ctx, script);
@@ -17237,11 +17263,12 @@ static __exception int js_operator_delete(JSContext *ctx, JSValue *sp)
 static JSValue js_throw_type_error(JSContext *ctx, JSValueConst this_val,
                                    int argc, JSValueConst *argv)
 {
+#ifndef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
     JSFunctionBytecode *b = JS_GetFunctionBytecode(this_val);
-    if (!b || b->is_strict_mode || !b->has_prototype) {
-        return JS_ThrowTypeError(ctx, "invalid property access");
-    }
-    return JS_UNDEFINED;
+    if (b && !b->is_strict_mode && b->has_prototype)
+        return JS_UNDEFINED;
+#endif
+    return JS_ThrowTypeError(ctx, "invalid property access");
 }
 
 static JSValue js_function_proto_fileName(JSContext *ctx,
@@ -17380,7 +17407,7 @@ static JSValue js_build_mapped_arguments(JSContext *ctx, int argc,
 
     props[0].u.value = js_int32(argc); /* length */
     props[1].u.value = js_dup(ctx->array_proto_values); /* Symbol.iterator */
-    props[2].u.value = js_dup(ctx->rt->current_stack_frame->cur_func); /* callee */
+    props[2].u.value = js_dup(sf->cur_func); /* callee */
 
     val = JS_NewObjectFromShape(ctx, js_dup_shape(ctx->mapped_arguments_shape),
                                 JS_CLASS_MAPPED_ARGUMENTS, props);
@@ -17413,7 +17440,7 @@ fail1:
                 js_free(ctx, tab);
                 goto fail;
             }
-            var_ref->value = js_dup(argv[i]);
+            var_ref->value = js_dup(i < sf->arg_count ? sf->arg_buf[i] : argv[i]);
             tab[i] = var_ref;
         }
     }
@@ -17424,6 +17451,50 @@ fail:
     JS_FreeValue(ctx, val);
     return JS_EXCEPTION;
 }
+
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+static bool js_legacy_reflectable(const JSFunctionBytecode *b)
+{
+    return b && b->has_prototype && !b->is_strict_mode &&
+           b->func_kind == JS_FUNC_NORMAL && !b->reflection_hidden;
+}
+
+static JSValue js_legacy_function_get(JSContext *ctx, JSValueConst receiver,
+                                      int argc, JSValueConst *argv, int arguments)
+{
+    JSFunctionBytecode *b = JS_GetFunctionBytecode(receiver);
+    if (!js_legacy_reflectable(b) || b->realm != ctx)
+        return JS_ThrowTypeError(ctx, "incompatible function reflection receiver");
+
+    JSStackFrame *sf = ctx->rt->current_stack_frame;
+    for (; sf; sf = sf->prev_frame) {
+        b = JS_GetFunctionBytecode(sf->cur_func);
+        if (b && b->realm != ctx)
+            return JS_NULL;
+        if (JS_IsStrictEqual(ctx, sf->cur_func, receiver))
+            break;
+    }
+    if (!sf)
+        return JS_NULL;
+    if (arguments) {
+        /* Detached argument slots give each read an independent snapshot. */
+        return js_build_mapped_arguments(ctx, sf->reflection_argc,
+                                         sf->reflection_argv, sf, 0);
+    }
+    /* A tail call no longer has its logical caller on the stack. Only
+       transparent direct eval frames may be skipped when walking outward. */
+    while (!sf->reflection_tail_call && (sf = sf->prev_frame) != NULL) {
+        b = JS_GetFunctionBytecode(sf->cur_func);
+        if (!b || b->realm != ctx || sf->is_strict_mode || b->backtrace_barrier)
+            break;
+        if (js_legacy_reflectable(b))
+            return js_dup(sf->cur_func);
+        if (b->func_kind != JS_FUNC_NORMAL || !sf->reflection_direct_eval)
+            break;
+    }
+    return JS_NULL;
+}
+#endif
 
 static JSValue build_for_in_iterator(JSContext *ctx, JSValue obj)
 {
@@ -18408,6 +18479,16 @@ static JSValue js_closure(JSContext *ctx, JSValue bfunc,
            creating cycles for every javascript function. The prototype
            object is created on the fly when first accessed */
         JS_SetConstructorBit(ctx, func_obj, true);
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+        if (js_legacy_reflectable(b) && JS_IsObject(ctx->legacy_caller_getter)) {
+            int flags = JS_PROP_HAS_GET | JS_PROP_HAS_SET;
+            if (JS_DefineProperty(ctx, func_obj, JS_ATOM_caller, JS_UNDEFINED,
+                                  ctx->legacy_caller_getter, JS_UNDEFINED, flags) < 0 ||
+                JS_DefineProperty(ctx, func_obj, JS_ATOM_arguments, JS_UNDEFINED,
+                                  ctx->legacy_arguments_getter, JS_UNDEFINED, flags) < 0)
+                goto fail;
+        }
+#endif
         JS_DefineAutoInitProperty(ctx, func_obj, JS_ATOM_prototype,
                                   JS_AUTOINIT_ID_PROTOTYPE, NULL,
                                   JS_PROP_WRITABLE);
@@ -18571,6 +18652,9 @@ static void close_lexical_var(JSContext *ctx, JSFunctionBytecode *b,
 #define JS_CALL_FLAG_COPY_ARGV   (1 << 1)
 #define JS_CALL_FLAG_GENERATOR   (1 << 2)
 #define JS_CALL_FLAG_TAIL        (1 << 3)
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+#define JS_CALL_FLAG_DIRECT_EVAL (1 << 4)
+#endif
 
 typedef struct JSTailCall {
     JSContext *ctx;
@@ -19399,6 +19483,12 @@ not_a_function:
 
     sf->is_strict_mode = b->is_strict_mode;
     arg_buf = (JSValue *)argv;
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+    sf->reflection_argc = argc;
+    sf->reflection_argv = argv;
+    sf->reflection_tail_call = (flags & JS_CALL_FLAG_TAIL) != 0;
+    sf->reflection_direct_eval = (flags & JS_CALL_FLAG_DIRECT_EVAL) != 0;
+#endif
     sf->arg_count = argc;
     sf->cur_func = unsafe_unconst(func_obj);
     var_refs = p->u.func.var_refs;
@@ -41456,7 +41546,16 @@ static JSValue JS_EvalFunctionInternal(JSContext *ctx, JSValue fun_obj,
     tag = JS_VALUE_GET_TAG(fun_obj);
     if (tag == JS_TAG_FUNCTION_BYTECODE) {
         fun_obj = js_closure(ctx, fun_obj, var_refs, sf);
-        ret_val = JS_CallFree(ctx, fun_obj, this_obj, 0, NULL);
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+        if (sf) {
+            ret_val = JS_CallInternal(ctx, fun_obj, this_obj, JS_UNDEFINED, 0, NULL,
+                                      JS_CALL_FLAG_DIRECT_EVAL);
+            JS_FreeValue(ctx, fun_obj);
+        } else
+#endif
+        {
+            ret_val = JS_CallFree(ctx, fun_obj, this_obj, 0, NULL);
+        }
     } else if (tag == JS_TAG_MODULE) {
         JSModuleDef *m;
         m = JS_VALUE_GET_PTR(fun_obj);
@@ -42841,6 +42940,9 @@ typedef struct BCReaderState {
 #ifdef JAXCORE_JS_LEGACY_REGEXP
     bool is_intl_builtin;
 #endif
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+    bool reflection_hidden;
+#endif
     bool allow_sab;
     bool allow_bytecode;
     bool allow_reference;
@@ -43261,6 +43363,9 @@ static JSValue JS_ReadFunctionTag(BCReaderState *s)
     bc.header.ref_count = 1;
 #ifdef JAXCORE_JS_LEGACY_REGEXP
     bc.is_intl_builtin = s->is_intl_builtin;
+#endif
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+    bc.reflection_hidden = s->reflection_hidden;
 #endif
     //bc.gc_header.mark = 0;
 
@@ -44290,6 +44395,9 @@ JSValue JS_ReadObject2(JSContext *ctx, const uint8_t *buf, size_t buf_len,
     s->allow_sab = ((flags & JS_READ_OBJ_SAB) != 0);
 #ifdef JAXCORE_JS_LEGACY_REGEXP
     s->is_intl_builtin = (flags & JX_READ_INTL_SOURCE) != 0;
+#endif
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+    s->reflection_hidden = (flags & JX_READ_BUILTIN_SOURCE) != 0;
 #endif
     s->allow_reference = ((flags & JS_READ_OBJ_REFERENCE) != 0);
     if (s->allow_bytecode) {
@@ -63490,6 +63598,14 @@ int JS_AddIntrinsicBaseObjects(JSContext *ctx)
     if (JS_IsException(ctx->throw_type_error)) {
         return -1;
     }
+#ifdef JAXCORE_JS_LEGACY_FUNCTION_REFLECTION
+    ctx->legacy_caller_getter = JS_NewCFunctionMagic(ctx, js_legacy_function_get,
+        "get caller", 0, JS_CFUNC_generic_magic, 0);
+    ctx->legacy_arguments_getter = JS_NewCFunctionMagic(ctx, js_legacy_function_get,
+        "get arguments", 0, JS_CFUNC_generic_magic, 1);
+    if (JS_IsException(ctx->legacy_caller_getter) || JS_IsException(ctx->legacy_arguments_getter))
+        return -1;
+#endif
     /* add caller and arguments properties to throw a TypeError */
     if (JS_DefineProperty(ctx, ctx->function_proto, JS_ATOM_caller, JS_UNDEFINED,
                           ctx->throw_type_error, ctx->throw_type_error,
