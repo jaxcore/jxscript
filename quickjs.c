@@ -11030,6 +11030,8 @@ retry:
             if (p1->fast_array) {
                 if (__JS_AtomIsTaggedInt(prop)) {
                     uint32_t idx = __JS_AtomToUInt32(prop);
+                    if (is_typed_array(p1->class_id) && typed_array_is_immutable(p1))
+                        goto read_only_prop;
                     if (idx < p1->u.array.count) {
                         if (unlikely(p == p1)) {
                             return JS_SetPropertyValue(ctx, this_obj, js_int32(idx), val, flags);
@@ -11045,6 +11047,8 @@ retry:
                         if (ret < 0) {
                             goto fail;
                         }
+                        if (typed_array_is_immutable(p1))
+                            goto read_only_prop;
 typed_array_oob:
                         if (p != p1) {
                             JS_FreeValue(ctx, val);
@@ -11247,6 +11251,10 @@ static int JS_SetPropertyValue(JSContext *ctx, JSValueConst this_obj,
         /* fast path for array access */
         p = JS_VALUE_GET_OBJ(this_obj);
         idx = JS_VALUE_GET_INT(prop);
+        if (is_typed_array(p->class_id) && typed_array_is_immutable(p)) {
+            JS_FreeValue(ctx, val);
+            return JS_ThrowTypeErrorOrFalse(ctx, flags, "typed array element is read-only");
+        }
         switch (p->class_id) {
         case JS_CLASS_ARRAY:
             if (unlikely(idx >= (uint32_t)p->u.array.count)) {
@@ -11380,7 +11388,7 @@ ta_cvt_fail:
             }
             if (typed_array_is_immutable(p)) {
 ta_immutable:
-                return false;
+                return JS_ThrowTypeErrorOrFalse(ctx, flags, "typed array element is read-only");
             }
             if (unlikely(idx >= (uint32_t)p->u.array.count)) {
 ta_out_of_bound:
@@ -11948,6 +11956,20 @@ convert_to_slow_array:
             if (idx >= p->u.array.count) {
 typed_array_oob:
                 return JS_ThrowTypeErrorOrFalse(ctx, flags, "out-of-bound index in typed array");
+            }
+            if (typed_array_is_immutable(p)) {
+                if (!check_define_prop_flags(JS_PROP_ENUMERABLE, flags))
+                    return JS_ThrowTypeErrorOrFalse(ctx, flags, "invalid descriptor flags");
+                if (flags & JS_PROP_HAS_VALUE) {
+                    JSValue current = JS_GetPropertyUint32(ctx, this_obj, idx);
+                    if (JS_IsException(current))
+                        return -1;
+                    bool same = js_same_value(ctx, current, val);
+                    JS_FreeValue(ctx, current);
+                    if (!same)
+                        return JS_ThrowTypeErrorReadOnly(ctx, flags, prop);
+                }
+                return true;
             }
             prop_flags = get_prop_flags(flags, JS_PROP_ENUMERABLE | JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
             if (flags & (JS_PROP_HAS_GET | JS_PROP_HAS_SET) ||

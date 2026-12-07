@@ -781,9 +781,10 @@ function test_typed_array()
     var buffer = new ArrayBuffer(2).sliceToImmutable();
     var ta = new Uint16Array(buffer);
     var desc = Object.getOwnPropertyDescriptor(ta, "0");
-    ta[0] = 42;
-    assert(ta[0], 0);
-    Object.defineProperty(ta, "0", {value: 1337});
+    assertThrows(TypeError, () => { ta[0] = 42; });
+    assert(Reflect.set(ta, "0", 42), false);
+    assertThrows(TypeError, () => Object.defineProperty(ta, "0", {value: 1337}));
+    assert(Reflect.defineProperty(ta, "0", desc), true);
     assert(ta[0], 0);
     assert(desc.writable, false);
     assert(desc.enumerable, true);
