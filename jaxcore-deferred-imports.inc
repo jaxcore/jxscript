@@ -18,6 +18,13 @@ static int js_module_list_add(JSContext *ctx, JSModuleList *list, JSModuleDef *m
     return 1;
 }
 
+/* A cycle member can finish its own body while its root is still awaiting. */
+static bool js_module_cycle_evaluated(const JSModuleDef *m)
+{
+    const JSModuleDef *root = m->cycle_root ? m->cycle_root : m;
+    return root->status == JS_MODULE_STATUS_EVALUATED;
+}
+
 static int js_gather_async_modules(JSContext *ctx, JSModuleDef *m,
                                    JSModuleList *seen, JSModuleList *result)
 {
@@ -28,7 +35,7 @@ static int js_gather_async_modules(JSContext *ctx, JSModuleDef *m,
     int added = js_module_list_add(ctx, seen, m);
     if (added <= 0)
         return added;
-    if (m->status == JS_MODULE_STATUS_EVALUATED || m->status == JS_MODULE_STATUS_EVALUATING)
+    if (m->status == JS_MODULE_STATUS_EVALUATING || js_module_cycle_evaluated(m))
         return 0;
     if (m->has_tla)
         return js_module_list_add(ctx, result, m) < 0 ? -1 : 0;
@@ -61,8 +68,7 @@ static int js_module_evaluation_list(JSContext *ctx, JSModuleDef *m, JSModuleLis
 
 static int js_ready_for_sync(JSContext *ctx, JSModuleDef *m, JSModuleList *seen)
 {
-    if (m->status == JS_MODULE_STATUS_EVALUATED && m->cycle_root &&
-        m->cycle_root->status == JS_MODULE_STATUS_EVALUATED)
+    if (js_module_cycle_evaluated(m))
         return 1;
     if (m->status == JS_MODULE_STATUS_EVALUATING ||
         m->status == JS_MODULE_STATUS_EVALUATING_ASYNC || m->has_tla)
@@ -97,8 +103,7 @@ static JSValue js_deferred_target(JSContext *ctx, JSValueConst obj, JSAtom key)
     JSContext *realm = p->u.deferred.realm;
     if (key == JS_ATOM_NULL ||
         (key != JS_ATOM_then && JS_AtomGetKind(ctx, key) == JS_ATOM_KIND_STRING)) {
-        if (m->status != JS_MODULE_STATUS_EVALUATED || !m->cycle_root ||
-            m->cycle_root->status != JS_MODULE_STATUS_EVALUATED) {
+        if (!js_module_cycle_evaluated(m)) {
             JSModuleList seen = {0};
             int ready = js_ready_for_sync(ctx, m, &seen);
             js_free(ctx, seen.items);
