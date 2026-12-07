@@ -14,6 +14,35 @@ dependencies. They are ignored by the parent JXScript repository and are not
 included in firmware builds or normal application builds. The test runners
 remain in `jaxcore-cli`.
 
+## Standalone engine tests
+
+From the JXScript root, build and run the default local regression suite:
+
+```sh
+cmake --preset desktop
+cmake --build build/desktop --target run-test262 api-test --parallel
+./build/desktop/run-test262 -c tests.conf
+./build/desktop/api-test
+```
+
+On macOS, build the optional Intl and Temporal features and invoke their local
+regressions using the shell:
+
+```sh
+cmake -S . -B build/optional-tests -DCMAKE_BUILD_TYPE=Release \
+  -DJAXCORE_JS_TEMPORAL=ON -DJAXCORE_JS_INTL_PLURAL_RULES=ON \
+  -DJAXCORE_JS_INTL_SEGMENTER=ON -DJAXCORE_JS_INTL_ISLAMIC_CIVIL=ON
+cmake --build build/optional-tests --target qjs_exe --parallel
+for test in intl-islamic-civil plural-rules temporal-calendars temporal-hebrew temporal-named-zones; do
+  ./build/optional-tests/jxscript "tests/$test.js" || exit 1
+done
+./build/optional-tests/jxscript tests/segmenter-breaks.js /path/to/libgrapheme-2.0.2/data
+```
+
+Use the `data` directory from the libgrapheme 2.0.2 source distribution. The
+last command reads the Unicode break-test files from that directory using the
+shell's script arguments.
+
 ## Next.js on jxnode
 
 The `test-nextjs` command pins Next.js v16.5.0 at `62f94d4a9a8fc30e79a6295413cfeba462ab75ac`.
@@ -34,7 +63,7 @@ Node and jxnode with the desktop preload run the same bundles through Jest 30.4.
 The JSON records case names, outcomes, and per-file preparation or load errors.
 Failures and blocked files produce a nonzero exit after the report is written.
 The upstream Jest configuration, Next.js compiler, browser, and server integration suites have separate runtime requirements.
-[Recorded results](STATUS.md#nextjs-on-jxnode) · [Production server fixture](../../jxnode/test/compat/next/README.md)
+[Recorded results](STATUS.md#nextjs-on-jxnode) · [Production server fixture](https://github.com/jaxcore/jxnode/blob/HEAD/test/compat/next/README.md)
 
 ## RegExp emoji data
 
@@ -125,7 +154,7 @@ JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-mantine jxscript/
 JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-mantine jxscript/compatibility/mantine mantine-core.json packages/@mantine/core/src
 ```
 
-The `beep-studio` scope selects the upstream suites for Studio's direct runtime Mantine component imports. It includes tests nested under those component directories and MantineProvider. RangeSlider's suite lives under Slider and is included there. The separately imported `useIsomorphicEffect` hook has no dedicated upstream spec in this checkout. [Studio component inventory](../../jaxcore-cli/tests/mantine/beep-studio.json)
+The `beep-studio` scope selects the upstream suites for Studio's direct runtime Mantine component imports. It includes tests nested under those component directories and MantineProvider. RangeSlider's suite lives under Slider and is included there. The separately imported `useIsomorphicEffect` hook has no dedicated upstream spec in this checkout. [Studio component inventory](https://github.com/jaxcore/jaxcore-cli/blob/HEAD/tests/mantine/beep-studio.json)
 
 ```sh
 JAXCORE_TEST_HEAP_MIB=64 JAXCORE_CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node jaxcore-cli/bin/jaxcore.mjs test-mantine jxscript/compatibility/mantine mantine-studio.json beep-studio
@@ -133,7 +162,7 @@ JAXCORE_TEST_HEAP_MIB=64 JAXCORE_CHROME='/Applications/Google Chrome.app/Content
 
 The directory form discovers `.test.ts` and `.test.tsx` files recursively. Reports identify the version, revision, selected scope and heap limit, then record each case or a file's bundle/setup blocker. Failed cases and blocked files produce a nonzero exit status.
 
-The explicit [won't-fix list](../../jaxcore-cli/tests/mantine/wont-fix.json) records the CSS assertions verified to fail in Chrome, including 742 cases in the Studio profile. These tests still execute. A listed style failure is reported as `skip` with `disposition: "wont-fix"`, its original error and `observedStatus: "fail"`, plus the reason and comparison evidence. When Chrome is enabled, the current Chrome run must also report a style failure for that case. A passing case remains a pass. The jsdom reference keeps its observed status.
+The explicit [won't-fix list](https://github.com/jaxcore/jaxcore-cli/blob/HEAD/tests/mantine/wont-fix.json) records the CSS assertions verified to fail in Chrome, including 742 cases in the Studio profile. These tests still execute. A listed style failure is reported as `skip` with `disposition: "wont-fix"`, its original error and `observedStatus: "fail"`, plus the reason and comparison evidence. When Chrome is enabled, the current Chrome run must also report a style failure for that case. A passing case remains a pass. The jsdom reference keeps its observed status.
 
 If a JXWebView file aborts, the runner collects its cases and retries them in fresh pages in groups of up to 20, splitting any group that aborts. The report keeps the original file error under `jxwebviewRecovery` and records an unresolved failure for any case that still aborts on its own. Recovered results use a different page lifecycle from the initial run.
 
@@ -141,7 +170,7 @@ If a JXWebView file aborts, the runner collects its cases and retries them in fr
 
 Angular 20.3.0’s full core acceptance run covered all 71 files and 2,575 cases with zero blocked files. Desktop JXWebView passed 2,442, failed 130 and skipped three upstream-disabled cases at a 64 MiB heap. Chrome 156 passed all 2,572 enabled cases and skipped the same three. [Case differences](reports/angular-20.3.0-full-acceptance.md) · [Full JSON report](reports/angular-20.3.0-full-acceptance.json)
 
-To test your own application with Jasmine on JXDOM, use the [Interface testing guide](../../jaxcore-interface/docs/TESTING.md). The checkout below supplies the upstream Angular acceptance suite.
+To test your own application with Jasmine on JXDOM, use the [Interface testing guide](https://github.com/jaxcore/jaxcore-interface/blob/HEAD/docs/TESTING.md). The checkout below supplies the upstream Angular acceptance suite.
 
 From the workspace root, install the dedicated Angular 20.3.0 test dependencies and fetch the matching upstream specs:
 
@@ -180,7 +209,7 @@ JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-preact jxscript/c
 
 Reports may contain known compatibility failures. Historical reports retain
 their original paths as evidence of the run that produced them. See the
-[CLI documentation](../../jaxcore-cli/README.md) for runner limitations
+[CLI documentation](https://github.com/jaxcore/jaxcore-cli/blob/HEAD/README.md) for runner limitations
 and baseline results.
 
 Preact tests source-mode browser/shared suites in a fresh JXScript WebView per
@@ -191,8 +220,7 @@ its results are not directly comparable to this source-mode run.
 The initial Preact source baseline (2026-11-26, 64 MiB heap) attempted 105 files:
 1,233 cases passed, 42 failed, 10 were skipped, and two files were blocked during
 JXScript execution. No files failed to bundle. The focused shared-core run passed
-all 26 cases. See the [full report](../../jaxcore-cli/preact-upstream-results-64mib.json)
-for failures and blocked-file diagnostics.
+all 26 cases. The CLI writes per-file failures and blocked-file diagnostics to its JSON output.
 
 ## jsdom DOM Level 1
 

@@ -2,6 +2,8 @@
 
 **JXScript** (pronounced *jax-script*) is a lightweight, embeddable ECMAScript engine based on [QuickJS-NG](https://github.com/quickjs-ng/quickjs). The same engine source targets native desktop applications, **ESP32-S31**, and **nRF54**.
 
+[Official upstream QuickJS-NG project site](https://quickjs-ng.github.io/quickjs/)
+
 **Version 0.0.1** is the first source release candidate. [Standalone build](#build-the-standalone-engine-on-macos) · [Release notes](docs/release-0.0.1.md) · [Compatibility status](compatibility/STATUS.md)
 
 The fork adds embedded build profiles, compact international formatting, a lazy global `Buffer`, and ECMAScript fixes verified against Test262. For the original engine overview, see the [QuickJS-NG v0.14.0 README](QUICKJS-README.md).
@@ -73,7 +75,7 @@ cmake --build --preset desktop --parallel
 ./build/desktop/jxscript -e 'console.log(Buffer.from("Jaxcore").toString("hex"))'
 ```
 
-The last command prints `4a6178636f7265`. This build uses only the JXScript checkout. **jxnode** is an optional consumer that adds a Node-API host. The [framework compatibility suites](#framework-compatibility) use additional repositories. The NRF54 engine smoke test also builds from this checkout alone:
+The last command prints `4a6178636f7265`. [Run the standalone engine tests](compatibility/README.md#standalone-engine-tests). This build uses only the JXScript checkout. **jxnode** is an optional consumer that adds a Node-API host. The [framework compatibility suites](#framework-compatibility) use additional repositories. The NRF54 engine smoke test also builds from this checkout alone:
 
 ```sh
 python3 nrf54/build.py host

@@ -16,8 +16,8 @@ the C embedding API, and build integrations for ESP32-S31 and nRF54.
 
 ## Release scope
 
-The release candidate is source-first. The desktop smoke checks cover macOS
-arm64. The S31 measurements verify cross-compilation and image size. Device
+The release candidate is source-first. The desktop smoke checks, default
+regression suite, and optional Intl and Temporal regressions were verified on macOS arm64. The S31 measurements verify cross-compilation and image size. Device
 execution, device memory use, and a cross-platform binary release matrix
 remain outside those checks. The experimental JIT defaults to off.
 
@@ -27,7 +27,7 @@ checkouts can be obtained separately.
 
 ## Publishing
 
-Use `jxscript-v0.0.1` for the first source release tag. The inherited
+Publish from `master` with `jxscript-v0.0.1` as the first source release tag. The inherited
 QuickJS-NG binary workflow uses `v*.*.*` tags and checks the upstream Meson
 version. Verify the destination repository, review the source archive and
 checksum, and publish the release notes with the source. Enable binary
