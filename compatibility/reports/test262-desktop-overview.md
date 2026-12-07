@@ -7,8 +7,8 @@ permits. Each file passed only if every applicable execution passed.
 
 | Count | Passed | Failed | Skipped or excluded |
 | --- | ---: | ---: | ---: |
-| Files | 53,120 | 5 | 0 |
-| Executions | 102,031 | 6 | 0 |
+| Files | 53,121 | 4 | 0 |
+| Executions | 102,033 | 4 | 0 |
 
 | Directory | Passed files | Failed files |
 | --- | ---: | ---: |
@@ -17,7 +17,16 @@ permits. Each file passed only if every applicable execution passed.
 | harness | 116 | 0 |
 | intl402 | 3,322 | 0 |
 | language | 23,635 | 2 |
-| staging | 1,482 | 2 |
+| staging | 1,483 | 1 |
+
+## Reflect argument-list lengths
+
+`Reflect.apply`, `Reflect.construct` and `Function.prototype.apply` convert
+array-like lengths with `ToLength` before enforcing the 65,535-argument limit.
+Negative lengths supply zero arguments. A length of 2³² exceeds the limit.
+All 68 focused files passed across 128 executions on both the default and
+all-enabled desktop builds. Only the two executions of the staging Reflect
+argument-list test changed outcome in the whole survey.
 
 ## Legacy function reflection
 
@@ -427,7 +436,7 @@ passed across 430 executions. Compared with the source-only desktop survey,
 | --- | ---: | ---: |
 | Selected | 51,551 | 1 |
 | Feature skips | 89 | 2 |
-| Path exclusions | 1,480 | 2 |
+| Path exclusions | 1,481 | 1 |
 
 The earlier configured portable run passed 83,264 of 83,265 executions (the older arguments test failed) with legacy RegExp and both import
 features enabled. It reported 4,676 feature skips and 4,806 exclusions. The

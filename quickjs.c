@@ -46430,6 +46430,7 @@ static void free_arg_list(JSContext *ctx, JSValue *tab, uint32_t len)
 static JSValue *build_arg_list(JSContext *ctx, uint32_t *plen,
                                JSValueConst array_arg)
 {
+    int64_t length;
     uint32_t len, i;
     JSValue *tab, ret;
     JSObject *p;
@@ -46438,15 +46439,16 @@ static JSValue *build_arg_list(JSContext *ctx, uint32_t *plen,
         JS_ThrowTypeError(ctx, "not a object");
         return NULL;
     }
-    if (js_get_length32(ctx, &len, array_arg)) {
+    if (js_get_length64(ctx, &length, array_arg)) {
         return NULL;
     }
-    if (len > JS_MAX_LOCAL_VARS) {
+    if (length > JS_MAX_LOCAL_VARS) {
         // XXX: check for stack overflow?
         JS_ThrowRangeError(ctx, "too many arguments in function call (only %d allowed)",
                            JS_MAX_LOCAL_VARS);
         return NULL;
     }
+    len = (uint32_t)length;
     /* avoid allocating 0 bytes */
     tab = js_mallocz(ctx, sizeof(tab[0]) * max_uint32(1, len));
     if (!tab) {

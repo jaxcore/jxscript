@@ -145,6 +145,16 @@ function test_function()
         Reflect.apply((function () { return 1; }), null, undefined);
     }));
 
+    for (const invoke of [
+        args => Reflect.apply(f, null, args),
+        args => Reflect.construct(f, args),
+        args => f.apply(null, args),
+    ]) {
+        // f returns its receiver followed by the supplied arguments.
+        assert(invoke({length: -1}).length, 1);
+        assertThrows(RangeError, () => invoke({length: 2 ** 32}));
+    }
+
     r = new Function("a", "b", "return a + b;");
     assert(r(2,3), 5, "function");
 

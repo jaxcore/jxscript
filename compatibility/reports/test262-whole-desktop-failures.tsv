@@ -3,4 +3,3 @@ annexB/language/function-code/block-decl-func-skip-arguments.js	selected	"Test26
 language/statements/class/elements/private-class-field-on-nonextensible-objects.js	skipped	strict mode: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 language/statements/class/subclass/private-class-field-on-nonextensible-return-override.js	skipped	strict mode: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 staging/sm/PrivateName/modify-non-extensible.js	excluded	Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-staging/sm/Reflect/argumentsList.js	excluded	RangeError: too many arguments in function call (only 65535 allowed)
