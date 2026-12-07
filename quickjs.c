@@ -49434,126 +49434,53 @@ static void js_iterator_concat_mark(JSRuntime *rt, JSValueConst val,
     }
 }
 
-static JSValue js_iterator_concat_next(JSContext *ctx, JSValueConst this_val,
-                                       int argc, JSValueConst *argv,
-                                       int *pdone, int magic)
+static JSValue js_iterator_concat_resume(JSContext *ctx, JSIteratorConcatData *it,
+                                         int *pdone, int magic)
 {
-    JSValue iter, item, next, val, *obj, *meth;
-    JSIteratorConcatData *it;
-    int done;
+    JSValue val = JS_UNDEFINED;
 
-    it = JS_GetOpaque2(ctx, this_val, JS_CLASS_ITERATOR_CONCAT);
-    if (!it) {
-        return JS_EXCEPTION;
-    }
-    if (it->running) {
+    *pdone = true;
+    if (it->running)
         return JS_ThrowTypeError(ctx, "already running");
-    }
     it->running = true;
-next:
-    if (it->index >= it->count) {
-        *pdone = true;
-        val = JS_UNDEFINED;
-        goto done;
-    }
-    obj = &it->values[it->index + 0];
-    meth = &it->values[it->index + 1];
-    iter = it->iter;
-    if (JS_IsUndefined(iter)) {
-        iter = JS_GetIterator2(ctx, *obj, *meth);
-        if (JS_IsException(iter)) {
-            goto fail;
+    if (magic == GEN_MAGIC_RETURN) {
+        if (!JS_IsUndefined(it->iter) && JS_IteratorClose(ctx, it->iter, false) < 0)
+            val = JS_EXCEPTION;
+    } else {
+        while (it->index < it->count) {
+            if (JS_IsUndefined(it->iter)) {
+                it->iter = JS_GetIterator2(ctx, it->values[it->index],
+                                           it->values[it->index + 1]);
+                if (JS_IsException(it->iter))
+                    goto fail;
+                it->next = JS_GetProperty(ctx, it->iter, JS_ATOM_next);
+                if (JS_IsException(it->next))
+                    goto fail;
+            }
+            val = JS_IteratorNext(ctx, it->iter, it->next, 0, NULL, pdone);
+            if (JS_IsException(val))
+                goto fail;
+            if (!*pdone) {
+                it->running = false;
+                return val;
+            }
+            set_value(ctx, &it->iter, JS_UNDEFINED);
+            set_value(ctx, &it->next, JS_UNDEFINED);
+            JS_FreeValue(ctx, it->values[it->index++]);
+            JS_FreeValue(ctx, it->values[it->index++]);
         }
-        it->iter = iter;
     }
-    next = it->next;
-    if (JS_IsUndefined(next)) {
-        next = JS_GetProperty(ctx, iter, JS_ATOM_next);
-        if (JS_IsException(next)) {
-            goto fail;
-        }
-        it->next = next;
-    }
-    item = JS_IteratorNext2(ctx, iter, next, 0, NULL, &done);
-    if (JS_IsException(item)) {
-        goto fail;
-    }
-    if (!done) {
-        *pdone = false;
-        val = item;
-        goto done;
-    }
-    // done==1 means really done, done==2 means "unknown, inspect object"
-    if (done == 2) {
-        val = JS_GetProperty(ctx, item, JS_ATOM_done);
-        if (JS_IsException(val)) {
-            JS_FreeValue(ctx, item);
-            goto fail;
-        }
-        done = JS_ToBoolFree(ctx, val);
-    }
-    if (done) {
-        JS_FreeValue(ctx, item);
-        JS_FreeValue(ctx, iter);
-        JS_FreeValue(ctx, next);
-        it->iter = JS_UNDEFINED;
-        it->next = JS_UNDEFINED;
-        JS_FreeValue(ctx, *meth);
-        JS_FreeValue(ctx, *obj);
-        it->index += 2;
-        goto next;
-    }
-    val = JS_GetProperty(ctx, item, JS_ATOM_value);
-    JS_FreeValue(ctx, item);
-    *pdone = false;
-done:
-    it->running = false;
-    return val;
+    goto complete;
 fail:
     val = JS_EXCEPTION;
-    goto done;
+complete:
+    while (it->index < it->count)
+        JS_FreeValue(ctx, it->values[it->index++]);
+    set_value(ctx, &it->iter, JS_UNDEFINED);
+    set_value(ctx, &it->next, JS_UNDEFINED);
+    it->running = false;
+    return val;
 }
-
-static JSValue js_iterator_concat_return(JSContext *ctx, JSValueConst this_val,
-                                         int argc, JSValueConst *argv)
-{
-    JSIteratorConcatData *it;
-    JSValue ret, *pval;
-
-    it = JS_GetOpaque2(ctx, this_val, JS_CLASS_ITERATOR_CONCAT);
-    if (!it) {
-        return JS_EXCEPTION;
-    }
-    if (it->running) {
-        return JS_ThrowTypeError(ctx, "already running");
-    }
-    ret = JS_UNDEFINED;
-    if (!JS_IsUndefined(it->iter)) {
-        ret = JS_GetProperty(ctx, it->iter, JS_ATOM_return);
-        if (JS_IsException(ret)) {
-            return JS_EXCEPTION;
-        }
-        it->running = true;
-        ret = JS_CallFree(ctx, ret, it->iter, 0, NULL);
-        it->running = false;
-    }
-    while (it->index < it->count) {
-        pval = &it->values[it->index++];
-        JS_FreeValue(ctx, *pval);
-        *pval = JS_UNDEFINED;
-    }
-    JS_FreeValue(ctx, it->iter);
-    JS_FreeValue(ctx, it->next);
-    it->iter = JS_UNDEFINED;
-    it->next = JS_UNDEFINED;
-    return ret;
-}
-
-static const JSCFunctionListEntry js_iterator_concat_proto_funcs[] = {
-    JS_ITERATOR_NEXT_DEF("next", 1, js_iterator_concat_next, 0),
-    JS_CFUNC_DEF("return", 1, js_iterator_concat_return),
-    JS_PROP_STRING_DEF("[Symbol.toStringTag]", "Iterator Concat", JS_PROP_CONFIGURABLE),
-};
 
 static JSValue js_iterator_concat(JSContext *ctx, JSValueConst this_val,
                                   int argc, JSValueConst *argv)
@@ -49687,40 +49614,16 @@ static JSValue js_create_iterator_helper(JSContext *ctx, JSValueConst this_val,
     switch (magic) {
     case JS_ITERATOR_HELPER_KIND_DROP:
     case JS_ITERATOR_HELPER_KIND_TAKE: {
-        JSValue v;
-        double dlimit;
-        v = JS_ToNumber(ctx, argv[0]);
-        if (JS_IsException(v)) {
+        double limit;
+        if (JS_ToFloat64(ctx, &limit, argv[0]))
+            goto fail;
+        limit = trunc(limit);
+        if (isnan(limit) || limit < 0 || (isfinite(limit) && limit > MAX_SAFE_INTEGER)) {
+            JS_ThrowRangeError(ctx, "invalid iterator limit");
             goto fail;
         }
-        // Check for Infinity.
-        if (JS_ToFloat64(ctx, &dlimit, v)) {
-            JS_FreeValue(ctx, v);
-            goto fail;
-        }
-        if (isnan(dlimit)) {
-            JS_FreeValue(ctx, v);
-            goto range_error;
-        }
-        if (!isfinite(dlimit)) {
-            JS_FreeValue(ctx, v);
-            if (dlimit < 0) {
-                goto range_error;
-            } else {
-                count = MAX_SAFE_INTEGER;
-            }
-        } else {
-            v = JS_ToIntegerFree(ctx, v);
-            if (JS_IsException(v)) {
-                goto fail;
-            }
-            if (JS_ToInt64Free(ctx, &count, v)) {
-                goto fail;
-            }
-        }
-        if (count < 0) {
-            goto range_error;
-        }
+        /* A negative count represents an unbounded take or drop. */
+        count = isinf(limit) ? -1 : (int64_t)limit;
     }
     break;
     case JS_ITERATOR_HELPER_KIND_FILTER:
@@ -49763,8 +49666,6 @@ static JSValue js_create_iterator_helper(JSContext *ctx, JSValueConst this_val,
     it->done = 0;
     JS_SetOpaqueInternal(obj, it);
     return obj;
-range_error:
-    JS_ThrowRangeError(ctx, "must be positive");
 fail:
     JS_IteratorClose(ctx, this_val, true);
     return JS_EXCEPTION;
@@ -50182,6 +50083,9 @@ static JSValue js_iterator_helper_next(JSContext *ctx, JSValueConst this_val,
 
     *pdone = false;
 
+    JSIteratorConcatData *concat = JS_GetOpaque(this_val, JS_CLASS_ITERATOR_CONCAT);
+    if (concat)
+        return js_iterator_concat_resume(ctx, concat, pdone, magic);
     it = JS_GetOpaque2(ctx, this_val, JS_CLASS_ITERATOR_HELPER);
     if (!it) {
         return JS_EXCEPTION;
@@ -50217,7 +50121,7 @@ static JSValue js_iterator_helper_next(JSContext *ctx, JSValueConst this_val,
             *pdone = true;
             goto return_outer;
         }
-        if (it->kind == JS_ITERATOR_HELPER_KIND_DROP && it->count > 0) {
+        if (it->kind == JS_ITERATOR_HELPER_KIND_DROP && it->count != 0) {
             /* IteratorStep on a discarded element does not read its value. */
             int done;
             JSValue result = JS_IteratorNext2(ctx, it->obj, it->next, 0, NULL, &done);
@@ -50237,7 +50141,8 @@ static JSValue js_iterator_helper_next(JSContext *ctx, JSValueConst this_val,
                 ret = JS_UNDEFINED;
                 break;
             }
-            it->count--;
+            if (it->count > 0)
+                it->count--;
             continue;
         }
 
@@ -50246,7 +50151,7 @@ static JSValue js_iterator_helper_next(JSContext *ctx, JSValueConst this_val,
             goto step_failed;
         if (*pdone || it->kind == JS_ITERATOR_HELPER_KIND_DROP ||
             it->kind == JS_ITERATOR_HELPER_KIND_TAKE) {
-            if (!*pdone && it->kind == JS_ITERATOR_HELPER_KIND_TAKE)
+            if (!*pdone && it->kind == JS_ITERATOR_HELPER_KIND_TAKE && it->count > 0)
                 it->count--;
             ret = item;
             break;
@@ -63733,14 +63638,6 @@ int JS_AddIntrinsicBaseObjects(JSContext *ctx)
                               (void *)(uintptr_t)JS_BUILTIN_ITERATOR_ZIP_KEYED,
                               JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
 
-    ctx->class_proto[JS_CLASS_ITERATOR_CONCAT] =
-        JS_NewObjectProtoList(ctx, ctx->class_proto[JS_CLASS_ITERATOR],
-                              js_iterator_concat_proto_funcs,
-                              countof(js_iterator_concat_proto_funcs));
-    if (JS_IsException(ctx->class_proto[JS_CLASS_ITERATOR_CONCAT])) {
-        return -1;
-    }
-
     ctx->class_proto[JS_CLASS_ITERATOR_HELPER] =
         JS_NewObjectProtoList(ctx, ctx->class_proto[JS_CLASS_ITERATOR],
                               js_iterator_helper_proto_funcs,
@@ -63748,6 +63645,8 @@ int JS_AddIntrinsicBaseObjects(JSContext *ctx)
     if (JS_IsException(ctx->class_proto[JS_CLASS_ITERATOR_HELPER])) {
         return -1;
     }
+
+    ctx->class_proto[JS_CLASS_ITERATOR_CONCAT] = js_dup(ctx->class_proto[JS_CLASS_ITERATOR_HELPER]);
 
     ctx->class_proto[JS_CLASS_ITERATOR_WRAP] =
         JS_NewObjectProtoList(ctx, ctx->class_proto[JS_CLASS_ITERATOR],
