@@ -43,7 +43,7 @@
 #include <math.h>
 
 #ifdef JXSCRIPT_ENABLE_JIT
-#include "jit/constant.h"
+#include "jit/backend.h"
 #endif
 
 #include "cutils.h"
@@ -897,7 +897,7 @@ typedef struct JSFunctionBytecode {
     uint8_t is_intl_builtin : 1;
 #endif
 #ifdef JXSCRIPT_ENABLE_JIT
-    JXConstantCode jit_code;
+    JXJitCode jit_code;
     bool jit_checked;
 #endif
     uint8_t *byte_code_buf; /* (self pointer) */
@@ -18802,20 +18802,85 @@ static no_inline int js_prepare_tail_call(JSContext *ctx, JSTailCall *call,
 #ifdef JXSCRIPT_ENABLE_JIT
 #define JIT_MAX_LIVE_MAPPINGS 8
 
-static void js_jit_compile_constant(JSRuntime *rt, JSFunctionBytecode *b)
+/* Recognize the entire finalized function, including branch targets. At
+   SUM_TEST_PC both locals are initialized and the operand stack is empty. */
+enum { SUM_TEST_PC = 10 };
+static bool js_jit_match_sum(JSFunctionBytecode *b)
+{
+    static const uint8_t init[] = {
+        OP_set_loc_uninitialized, 0, 0, OP_push_0, OP_put_loc0,
+        OP_set_loc_uninitialized, 1, 0, OP_push_0, OP_put_loc1,
+        OP_get_loc_check, 1, 0
+    };
+    static const uint8_t body[] = {
+        OP_get_loc_check, 0, 0, OP_get_loc_check, 1, 0, OP_add, OP_dup,
+        OP_put_loc_check, 0, 0, OP_drop, OP_get_loc_check, 1, 0
+    };
+    static const uint8_t store_index[] = {OP_put_loc_check, 1, 0, OP_drop, OP_goto8};
+    static const uint8_t result[] = {OP_get_loc_check, 0, 0, OP_return};
+    const uint8_t *bc = b->byte_code_buf;
+    /* The bound and increment each have two encodings differing by one byte. */
+    if (b->byte_code_len < 43 || b->byte_code_len > 45 || b->var_count != 2 ||
+        b->var_ref_count || memcmp(bc, init, sizeof(init)))
+        return false;
+
+    const uint8_t *p = bc + sizeof(init);
+    JXJitKind kind;
+    int literal = 0;
+    if (*p == OP_get_arg0 && b->arg_count >= 1) {
+        kind = JX_JIT_SUM_ARG;
+        p++;
+    } else if (*p == OP_push_i8) {
+        kind = JX_JIT_SUM_LITERAL;
+        literal = get_i8(p + 1);
+        p += 2;
+    } else {
+        return false;
+    }
+    if (p[0] != OP_lt || p[1] != OP_if_false8)
+        return false;
+    const uint8_t *exit_offset = p + 2;
+    p += 3;
+    if (memcmp(p, body, sizeof(body)))
+        return false;
+    p += sizeof(body);
+    if (*p == OP_post_inc)
+        p++;
+    else if (p[0] == OP_inc && p[1] == OP_dup)
+        p += 2;
+    else
+        return false;
+    if (b->byte_code_len - (p - bc) != sizeof(store_index) + 1 + sizeof(result) ||
+        memcmp(p, store_index, sizeof(store_index)))
+        return false;
+    p += sizeof(store_index);
+    if ((p - bc) + get_i8(p) != SUM_TEST_PC ||
+        (exit_offset - bc) + get_i8(exit_offset) != p + 1 - bc ||
+        memcmp(p + 1, result, sizeof(result)))
+        return false;
+    b->jit_code.kind = kind;
+    b->jit_code.literal = literal;
+    return true;
+}
+
+static void js_jit_compile(JSRuntime *rt, JSFunctionBytecode *b)
 {
     const uint8_t *bc = b->byte_code_buf;
     b->jit_checked = true;
-    if (b->func_kind != JS_FUNC_NORMAL || b->byte_code_len != 3 ||
-        bc[0] != OP_push_i8 || bc[2] != OP_return ||
-        rt->jit_live_mappings >= JIT_MAX_LIVE_MAPPINGS)
+    if (b->func_kind != JS_FUNC_NORMAL || rt->jit_live_mappings >= JIT_MAX_LIVE_MAPPINGS)
         return;
-
-    if (!jx_jit_emit_constant(get_i8(bc + 1), &b->jit_code))
+    if (b->byte_code_len == 3 && bc[0] == OP_push_i8 && bc[2] == OP_return) {
+        b->jit_code.kind = JX_JIT_CONSTANT;
+        b->jit_code.literal = get_i8(bc + 1);
+    } else if (!js_jit_match_sum(b)) {
         return;
-    rt->jit_live_mappings++;
-    rt->jit_compilations++;
+    }
+    if (jx_jit_emit(&b->jit_code)) {
+        rt->jit_live_mappings++;
+        rt->jit_compilations++;
+    }
 }
+
 #endif
 
 /* argv[] is modified if (flags & JS_CALL_FLAG_COPY_ARGV) = 0. */
@@ -18979,11 +19044,51 @@ not_a_function:
 
 #ifdef JXSCRIPT_ENABLE_JIT
     if (!b->jit_checked)
-        js_jit_compile_constant(rt, b);
+        js_jit_compile(rt, b);
     if (b->jit_code.entry) {
-        ret_val = js_int32(jx_jit_call_constant(&b->jit_code));
-        rt->jit_native_entries++;
-        goto done;
+        const JXJitCode *code = &b->jit_code;
+        if (code->kind == JX_JIT_CONSTANT) {
+            ret_val = js_int32(jx_jit_call(code, 0, 0, 0));
+            rt->jit_native_entries++;
+            goto done;
+        }
+        JSValue bound = code->kind == JX_JIT_SUM_ARG ? arg_buf[0] : js_int32(code->literal);
+        if (JS_VALUE_GET_TAG(bound) == JS_TAG_INT && JS_VALUE_GET_INT(bound) > 0) {
+            int limit = JS_VALUE_GET_INT(bound);
+            /* sum(0..65535) fits int32, adding 65536 does not. */
+            int safe_limit = min_int(limit, 65536);
+            int index = 0, sum = 0;
+            while (index < safe_limit) {
+                int count = min_int(64, safe_limit - index);
+                /* Each iteration has two polling branches. Stop batching
+                   before a host callback is due; poll that iteration normally. */
+                int budget = (ctx->interrupt_counter - 1) / 2;
+                if (budget > 0) {
+                    count = min_int(count, budget);
+                    ctx->interrupt_counter -= 2 * count;
+                } else {
+                    count = 1;
+                    pc = b->byte_code_buf + SUM_TEST_PC;
+                    if (js_poll_interrupts(ctx))
+                        goto exception;
+                }
+                sum = jx_jit_call(code, sum, index, index + count);
+                rt->jit_native_entries++;
+                index += count;
+                if (budget <= 0 && js_poll_interrupts(ctx))
+                    goto exception;
+            }
+            if (limit == index) {
+                pc = b->byte_code_buf + b->byte_code_len - 4;
+                if (js_poll_interrupts(ctx))
+                    goto exception;
+                ret_val = js_int32(sum);
+                goto done;
+            }
+            var_buf[0] = js_int32(sum);
+            var_buf[1] = js_int32(index);
+            pc = b->byte_code_buf + SUM_TEST_PC;
+        }
     }
 #endif
 
@@ -39292,7 +39397,7 @@ static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b)
 
 #ifdef JXSCRIPT_ENABLE_JIT
     if (b->jit_code.entry) {
-        jx_jit_release_constant(&b->jit_code);
+        jx_jit_release(&b->jit_code);
         rt->jit_live_mappings--;
     }
 #endif

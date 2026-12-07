@@ -4,7 +4,7 @@
 # Applications include only quickjs.h / quickjs-libc.h from INCLUDE_DIRS; port/include is
 # for compiling this component only (poll.h, esp_libc_compat, etc.).
 
-option(JXSCRIPT_ENABLE_JIT "Enable the experimental S31 constant-return JIT" OFF)
+option(JXSCRIPT_ENABLE_JIT "Enable the experimental S31 baseline JIT" OFF)
 idf_component_register(
     SRCS
         "../../dtoa.c"
@@ -22,7 +22,7 @@ idf_component_register(
 )
 
 if(JXSCRIPT_ENABLE_JIT)
-    target_sources(${COMPONENT_LIB} PRIVATE "../../jit/constant-s31.c")
+    target_sources(${COMPONENT_LIB} PRIVATE "../../jit/backend-s31.c")
     target_compile_definitions(${COMPONENT_LIB} PUBLIC JXSCRIPT_ENABLE_JIT)
 endif()
 

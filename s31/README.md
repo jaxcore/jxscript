@@ -26,6 +26,8 @@ The host command compiles the same JavaScript engine core and C smoke test into 
 
 ## Constant-return JIT smoke test
 
+This profile also exercises the integer summation loop.
+
 From `jxscript/s31` with the ESP-IDF environment activated, build the opt-in RISC-V firmware.
 
 ```sh
@@ -34,13 +36,15 @@ cmake --preset "$profile"
 cmake --build --preset "$profile" --parallel
 ```
 
-This preset dedicates 128 bytes of low-power RAM to the smoke firmware. ESP-IDF enables main-CPU execution for this reservation while retaining PMP protection for the rest of internal RAM. The JIT uses eight 8-byte slots and releases each slot with its bytecode function. The reservation must be exclusive to this backend while it runs. This profile does not run a low-power coprocessor program.
+This preset dedicates 128 bytes of low-power RAM to the smoke firmware. ESP-IDF enables main-CPU execution for this reservation while retaining PMP protection for the rest of internal RAM. The JIT uses fourteen 8-byte slots (one per constant function, two per loop) and releases each slot with its bytecode function. The reservation must be exclusive to this backend while it runs. This profile does not run a low-power coprocessor program.
 
 The board test calls functions returning `42`, `-128`, and `127`, calls an interpreted increment function, and checks native-entry counters and slot cleanup. It repeats the test to exercise slot reuse. After running the firmware, expect this line twice on the serial monitor:
 
 ```text
 S31 constant JIT PASS: compiled=3 native_entries=4 live_mappings=0
 ```
+
+The loop check prints `sumTo JIT PASS: bounds, overflow, coercion, interrupt and cleanup` after exercising the native loop and interpreter exits.
 
 ## Run on an S31
 

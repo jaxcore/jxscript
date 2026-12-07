@@ -73,6 +73,60 @@ static int run_constant_jit_test(JSContext *ctx)
            after.live_mappings);
     return 0;
 }
+
+static int stop_after_native_entry(JSRuntime *rt, void *opaque)
+{
+    return JS_GetJITStats(rt).native_entries > *(uint64_t *)opaque;
+}
+
+static int run_sum_jit_test(JSContext *ctx)
+{
+    static const char cases[] =
+        "(() => {"
+        "function sumTo(n) { let s=0; for(let i=0;i<n;i++) s+=i; return s; }"
+        "function fixed() { let s=0; for(let i=0;i<64;++i) s+=i; return s; }"
+        "let calls=0; const bound={valueOf(){calls++;return 3;}};"
+        "return sumTo(100)===4950 && fixed()===2016 && sumTo(65536)===2147450880"
+        " && sumTo(65537)===2147516416 && sumTo(100000)===4999950000"
+        " && sumTo(bound)===3 && calls===4 && sumTo('10')===45"
+        " && sumTo(-1)===0 && sumTo()===0 && sumTo(3.5)===6; })()";
+    static const char interrupt_case[] =
+        "(function sumTo(n){let s=0;for(let i=0;i<n;i++)s+=i;return s;})(65536)";
+    JSRuntime *rt = JS_GetRuntime(ctx);
+    JSJITStats before = JS_GetJITStats(rt);
+    JSValue result = JS_Eval(ctx, cases, sizeof(cases) - 1, "sum-tests.js", JS_EVAL_TYPE_GLOBAL);
+    if (JS_IsException(result))
+        return -1;
+    bool correct = JS_ToBool(ctx, result) == 1;
+    JS_FreeValue(ctx, result);
+    JSJITStats after = JS_GetJITStats(rt);
+    if (!correct || after.compilations - before.compilations != 2 ||
+        after.native_entries == before.native_entries)
+        goto fail;
+
+    JS_SetInterruptHandler(rt, stop_after_native_entry, &after.native_entries);
+    result = JS_Eval(ctx, interrupt_case, sizeof(interrupt_case) - 1,
+                     "sum-interrupt.js", JS_EVAL_TYPE_GLOBAL);
+    JS_SetInterruptHandler(rt, NULL, NULL);
+    bool interrupted = JS_IsException(result);
+    if (interrupted) {
+        JSValue error = JS_GetException(ctx);
+        interrupted = JS_IsUncatchableError(error);
+        JS_FreeValue(ctx, error);
+    }
+    JS_FreeValue(ctx, result);
+    JS_RunGC(rt);
+    JSJITStats final = JS_GetJITStats(rt);
+    if (interrupted && final.native_entries > after.native_entries &&
+        final.live_mappings == before.live_mappings) {
+        puts("sumTo JIT PASS: bounds, overflow, coercion, interrupt and cleanup");
+        return 0;
+    }
+fail:
+    JS_ThrowInternalError(ctx, "sumTo JIT smoke test failed");
+    return -1;
+}
+
 #endif
 
 void app_main(void)
@@ -91,6 +145,8 @@ void app_main(void)
         /* The second run reuses slots released by the first. */
         for (int pass = 0; status == 0 && pass < 2; pass++)
             status = run_constant_jit_test(ctx);
+        if (status == 0)
+            status = run_sum_jit_test(ctx);
 #endif
         if (status < 0) {
             JSValue exception = JS_GetException(ctx);
