@@ -903,6 +903,9 @@ typedef struct JSFunctionBytecode {
         uint32_t slot[2];
         int receiver_ref; /* -1 for argument zero */
     } jit_fields;
+#ifdef __APPLE__
+    uint32_t jit_method_slot;
+#endif
     bool jit_checked;
 #endif
     uint8_t *byte_code_buf; /* (self pointer) */
@@ -18893,6 +18896,16 @@ static bool js_jit_match_fields(JSFunctionBytecode *b)
     } else {
         return false;
     }
+#ifdef __APPLE__
+    /* return receiver.method() */
+    if (b->byte_code_len == prefix + 8 && bc[prefix] == OP_get_field2 &&
+        bc[prefix + 5] == OP_tail_call_method && get_u16(bc + prefix + 6) == 0) {
+        b->jit_fields.receiver_ref = ref;
+        b->jit_fields.atom[0] = get_u32(bc + prefix + 1);
+        b->jit_code.kind = JX_JIT_METHOD;
+        return true;
+    }
+#endif
     int read_size = prefix + 5; /* get_field + atom */
     bool pair = b->byte_code_len == 2 * read_size + 2;
     if ((!pair && b->byte_code_len != read_size + 1) ||
@@ -18911,7 +18924,7 @@ static bool js_jit_match_fields(JSFunctionBytecode *b)
 
 /* Validate the slot against the current shape on every call. The cache holds
    indices only, so object mutation, shape collection and slot reuse are safe. */
-static inline const JSValue *js_jit_int_field(JSObject *obj, JSAtom atom, uint32_t *cached)
+static inline const JSValue *js_jit_own_field(JSObject *obj, JSAtom atom, uint32_t *cached)
 {
     JSShape *shape = obj->shape;
     uint32_t index = *cached;
@@ -18924,8 +18937,48 @@ static inline const JSValue *js_jit_int_field(JSObject *obj, JSAtom atom, uint32
     }
     if ((shape->prop[index].flags & JS_PROP_TMASK) != JS_PROP_NORMAL)
         return NULL;
-    const JSValue *value = &obj->prop[index].u.value;
-    return JS_VALUE_GET_TAG(*value) == JS_TAG_INT ? value : NULL;
+    return &obj->prop[index].u.value;
+}
+
+#ifdef __APPLE__
+/* Match the current target, including after an own data slot is overwritten.
+   Only this exact body can be inlined without running any user code. */
+static bool js_jit_method_fields(JSObject *obj, JSFunctionBytecode *caller,
+                                 JSAtom *first, JSAtom *second)
+{
+    const JSValue *method = js_jit_own_field(obj, caller->jit_fields.atom[0],
+                                             &caller->jit_method_slot);
+    if (!method || JS_VALUE_GET_TAG(*method) != JS_TAG_OBJECT)
+        return false;
+    JSObject *fn = JS_VALUE_GET_OBJ(*method);
+    if (fn->class_id != JS_CLASS_BYTECODE_FUNCTION)
+        return false;
+    JSFunctionBytecode *body = fn->u.func.function_bytecode;
+    const uint8_t *bc = body->byte_code_buf;
+    if (body->byte_code_len != 16 || body->arg_count || body->func_kind != JS_FUNC_NORMAL ||
+        bc[0] != OP_push_this || bc[1] != OP_put_loc0 || bc[2] != OP_get_loc0 ||
+        bc[3] != OP_get_field || bc[8] != OP_get_loc0 || bc[9] != OP_get_field ||
+        bc[14] != OP_add || bc[15] != OP_return)
+        return false;
+    *first = get_u32(bc + 4);
+    *second = get_u32(bc + 10);
+    return true;
+}
+#endif
+
+static inline const JSValue *js_jit_int_field(JSObject *obj, JSAtom atom, uint32_t *slot)
+{
+    const JSValue *value = js_jit_own_field(obj, atom, slot);
+    return value && JS_VALUE_GET_TAG(*value) == JS_TAG_INT ? value : NULL;
+}
+
+static bool js_jit_install(JSRuntime *rt, JXJitCode *code)
+{
+    if (rt->jit_live_mappings >= JIT_MAX_LIVE_MAPPINGS || !jx_jit_emit(code))
+        return false;
+    rt->jit_live_mappings++;
+    rt->jit_compilations++;
+    return true;
 }
 
 static inline bool js_jit_read_fields(JSContext *ctx, JSFunctionBytecode *b,
@@ -18938,15 +18991,37 @@ static inline bool js_jit_read_fields(JSContext *ctx, JSFunctionBytecode *b,
     JSObject *obj = JS_VALUE_GET_OBJ(receiver);
     if (obj->class_id != JS_CLASS_OBJECT || obj->is_exotic)
         return false;
-    const JSValue *a = js_jit_int_field(obj, b->jit_fields.atom[0], &b->jit_fields.slot[0]);
+    JSAtom first_atom = b->jit_fields.atom[0], second_atom = b->jit_fields.atom[1];
+    bool pair = b->jit_code.kind == JX_JIT_FIELD_ADD;
+#ifdef __APPLE__
+    bool method = b->jit_code.kind == JX_JIT_METHOD;
+    if (method) {
+        /* Let normal call dispatch perform any interrupt due at callee entry. */
+        if ((ctx->interrupt_counter <= 1 && ctx->rt->interrupt_handler) ||
+            !js_jit_method_fields(obj, b, &first_atom, &second_atom))
+            return false;
+        pair = true;
+    }
+#endif
+    const JSValue *a = js_jit_int_field(obj, first_atom, &b->jit_fields.slot[0]);
     if (!a)
         return false;
     const JSValue *second = NULL;
-    if (b->jit_code.kind == JX_JIT_FIELD_ADD) {
-        second = js_jit_int_field(obj, b->jit_fields.atom[1], &b->jit_fields.slot[1]);
+    if (pair) {
+        second = js_jit_int_field(obj, second_atom, &b->jit_fields.slot[1]);
         if (!second)
             return false;
     }
+#ifdef __APPLE__
+    if (method) {
+        /* A site with only unsupported callees must not consume a code mapping. */
+        if (!b->jit_code.entry && !js_jit_install(ctx->rt, &b->jit_code)) {
+            b->jit_code.kind = JX_JIT_CONSTANT;
+            return false;
+        }
+        js_poll_interrupts(ctx);
+    }
+#endif
     /* Both supported ABIs store the int32 payload in the first word. The
        generated code loads current values and returns an exact signed sum. */
     *out = JS_NewInt64(ctx, jx_jit_read(&b->jit_code, a, second));
@@ -18966,10 +19041,8 @@ static void js_jit_compile(JSRuntime *rt, JSFunctionBytecode *b)
     } else if (!js_jit_match_sum(b) && !js_jit_match_fields(b)) {
         return;
     }
-    if (jx_jit_emit(&b->jit_code)) {
-        rt->jit_live_mappings++;
-        rt->jit_compilations++;
-    }
+    if (b->jit_code.kind != JX_JIT_METHOD)
+        js_jit_install(rt, &b->jit_code);
 }
 
 #endif
@@ -19136,6 +19209,13 @@ not_a_function:
 #ifdef JXSCRIPT_ENABLE_JIT
     if (!b->jit_checked)
         js_jit_compile(rt, b);
+#ifdef __APPLE__
+    if (b->jit_code.kind == JX_JIT_METHOD) {
+        if (js_jit_read_fields(ctx, b, arg_buf, var_refs, &ret_val))
+            goto done;
+        goto restart;
+    }
+#endif
     if (b->jit_code.entry) {
         const JXJitCode *code = &b->jit_code;
         if (code->kind == JX_JIT_CONSTANT) {

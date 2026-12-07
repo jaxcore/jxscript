@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = ("constant-call", "sum-64", "property-read")
+CASES = ("constant-call", "sum-64", "property-read", "method-call")
 
 
 def build(mode):
@@ -23,7 +23,7 @@ def build(mode):
     return directory / "jit-benchmark"
 
 
-def samples(log, expected_mode):
+def samples(log, expected_mode, historical=False):
     rows = {name: [] for name in CASES}
     target = None
     for line in log.splitlines():
@@ -38,6 +38,8 @@ def samples(log, expected_mode):
             raise ValueError("unexpected benchmark sample: " + line)
         target = device
         rows[case].append((count, elapsed, first, entries))
+    if target == "s31" or (historical and not rows["method-call"]):
+        rows.pop("method-call")
     lengths = {len(group) for group in rows.values()}
     if len(lengths) != 1 or not rows[CASES[0]] or len(rows[CASES[0]]) % 5:
         raise ValueError("incomplete benchmark capture")
@@ -48,26 +50,28 @@ def throughput(group):
     return median(count * 1e6 / elapsed for count, elapsed, _, _ in group)
 
 
-def report(logs, baseline=None):
-    device, off = samples(logs["off"], "off")
-    other, on = samples(logs["on"], "on")
+def report(logs, baseline=None, historical=False):
+    device, off = samples(logs["off"], "off", historical)
+    other, on = samples(logs["on"], "on", historical)
     if device != other:
         raise ValueError("captures must come from the same target")
+    if off.keys() != on.keys():
+        raise ValueError("captures must contain the same workloads")
     previous = None
     if baseline:
-        old_device, previous = samples((baseline / "on.log").read_text(), "on")
+        old_device, previous = samples((baseline / "on.log").read_text(), "on", historical=True)
         if old_device != device:
             raise ValueError("baseline comes from a different target")
     print(f"\n{device} | median warmed operations/sec | {len(off[CASES[0]])} samples per mode")
     history = "  on/previous-on" if previous else ""
     print(f"{'workload':16} {'JIT off':>12} {'JIT on':>12} {'on/off':>8} {'native/batch':>13} {'first us off/on':>17}{history}")
-    for case in CASES:
+    for case in on:
         a, b = off[case], on[case]
         if [r[0] for r in a] != [r[0] for r in b]:
             raise ValueError("batch sizes or sample counts differ: " + case)
         rates = [throughput(group) for group in (a, b)]
         comparison = ""
-        if previous:
+        if previous and case in previous:
             if {r[0] for r in previous[case]} != {r[0] for r in b}:
                 raise ValueError("baseline batch size differs: " + case)
             comparison = f" {rates[1] / throughput(previous[case]):15.3f}x"
@@ -86,7 +90,7 @@ def main():
         parser.error("--save needs a separate directory from --baseline")
     modes = ("off", "on")
     if args.logs:
-        report({mode: path.read_text() for mode, path in zip(modes, args.logs)}, args.baseline)
+        report({mode: path.read_text() for mode, path in zip(modes, args.logs)}, args.baseline, historical=True)
         return
     binaries = {mode: build(mode) for mode in modes}
     logs = dict.fromkeys(modes, "")

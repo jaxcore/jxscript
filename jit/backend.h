@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef enum { JX_JIT_CONSTANT, JX_JIT_SUM_ARG, JX_JIT_SUM_LITERAL, JX_JIT_FIELD, JX_JIT_FIELD_ADD } JXJitKind;
+typedef enum { JX_JIT_CONSTANT, JX_JIT_SUM_ARG, JX_JIT_SUM_LITERAL, JX_JIT_FIELD, JX_JIT_FIELD_ADD, JX_JIT_METHOD } JXJitKind;
 typedef struct {
     void *entry;
     uint8_t size;
