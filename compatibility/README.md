@@ -1,4 +1,6 @@
-# Framework and web platform compatibility tests
+# Compatibility testing
+
+For the release Test262 totals and pinned revisions, see the [whole-suite report](reports/test262-2026-12-04.md).
 
 See [STATUS.md](STATUS.md) for recorded pass/fail/skip counts, blocked files,
 intentional exclusions, unresolved gaps and microcontroller resource caveats.

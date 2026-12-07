@@ -1,4 +1,20 @@
-# Framework compatibility verification
+# JXScript compatibility status
+
+## Whole-suite Test262 result for 0.0.1
+
+The all-enabled macOS arm64 build with JIT enabled at `ff71e5f` passed **53,824 of 53,828 files (99.993%)** and **103,410 of 103,414 executions** on Test262 revision `b0f0d0972a66d8d35665c16edba725889faef15b`, with zero skips. The raw totals include one Annex B `arguments` assertion that conflicts with our reading of the specification and three tests tagged for the unimplemented `nonextensible-applies-to-private` proposal. These results apply to the all-enabled desktop profile. The portable core and host integration profiles below have their own coverage. [Full survey](reports/test262-2026-12-04.md) · [Four remaining expectations](../docs/test262-suggested-revisions.md)
+
+### ESP32-S31 application image size
+
+The same ESP-IDF 6.1.1 configuration was used before and after within each profile. The comparison spans JXScript `c0c9c52` to `ff71e5f` and measures the minimal Control OS application binary.
+
+| Profile | Before | After | Increase | 1 MiB factory partition |
+| --- | ---: | ---: | ---: | --- |
+| Stock S31 defaults | 870,720 B | 873,664 B | 2,944 B | 174,912 B free |
+| Smaller S31 comparison profile | 868,976 B | 871,664 B | 2,688 B | 176,912 B free |
+| Desktop features and JIT on S31 | 1,169,984 B | 1,174,688 B | 4,704 B | 126,112 B over |
+
+Temporal and JIT were off in both S31-native profiles. The desktop-feature image was generated, and ESP-IDF rejected it at the partition size check. These measurements cover compilation and image size. Hardware execution remains unverified for these images.
 
 ## Next.js on jxnode
 
@@ -68,9 +84,7 @@ to 6,717,136 bytes (+560 bytes) and fits in the 8 MiB factory partition.
 That engine revision wrote bytecode version 26 and also read version 25.
 [Inline modifiers runner output](reports/test262-core-2026-12-04-regexp-modifiers.txt)
 
-The current engine defers `Atomics.waitAsync()`. Its cases remain skipped in
-the portable Test262 profile. Include this limitation in the next Jaxcore
-Browse README update.
+This historical portable profile skipped `Atomics.waitAsync()`. The engine now supports it when both Atomics build options are enabled. [Atomics configuration](../docs/optional-atomics.md)
 
 ### Initial run and fixes
 
