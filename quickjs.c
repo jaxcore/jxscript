@@ -49876,6 +49876,102 @@ step_failed:
     return JS_EXCEPTION;
 }
 
+static JSValue js_iterator_proto_includes(JSContext *ctx, JSValueConst this_val,
+                                          int argc, JSValueConst *argv)
+{
+    double remaining = 0;
+    if (check_iterator(ctx, this_val) < 0)
+        return JS_EXCEPTION;
+    if (argc > 1 && !JS_IsUndefined(argv[1])) {
+        if (!JS_IsNumber(argv[1]) || JS_ToFloat64(ctx, &remaining, argv[1]) ||
+            remaining != trunc(remaining)) {
+            JS_ThrowTypeError(ctx, "skip count must be an integer Number or infinity");
+            goto invalid_limit;
+        }
+        if (remaining < 0 || (isfinite(remaining) && remaining > MAX_SAFE_INTEGER)) {
+            JS_ThrowRangeError(ctx, "skip count out of range");
+            goto invalid_limit;
+        }
+    }
+
+    JSValue next = JS_GetProperty(ctx, this_val, JS_ATOM_next);
+    if (JS_IsException(next))
+        return JS_EXCEPTION;
+    JSValue result = JS_FALSE;
+    for (;;) {
+        int done;
+        JSValue item = JS_IteratorNext(ctx, this_val, next, 0, NULL, &done);
+        if (JS_IsException(item)) {
+            result = JS_EXCEPTION;
+            break;
+        }
+        if (done)
+            break;
+        bool match = remaining == 0 && js_same_value_zero(ctx, item, argv[0]);
+        JS_FreeValue(ctx, item);
+        if (match) {
+            result = JS_IteratorClose(ctx, this_val, false) < 0 ? JS_EXCEPTION : JS_TRUE;
+            break;
+        }
+        if (remaining > 0)
+            remaining--;
+    }
+    JS_FreeValue(ctx, next);
+    return result;
+invalid_limit:
+    JS_IteratorClose(ctx, this_val, true);
+    return JS_EXCEPTION;
+}
+
+static JSValue js_iterator_proto_join(JSContext *ctx, JSValueConst this_val,
+                                      int argc, JSValueConst *argv)
+{
+    if (check_iterator(ctx, this_val) < 0)
+        return JS_EXCEPTION;
+    JSValue separator = JS_IsUndefined(argv[0]) ? JS_NewString(ctx, ",") : JS_ToString(ctx, argv[0]);
+    if (JS_IsException(separator)) {
+        JS_IteratorClose(ctx, this_val, true);
+        return JS_EXCEPTION;
+    }
+    JSValue next = JS_GetProperty(ctx, this_val, JS_ATOM_next);
+    if (JS_IsException(next)) {
+        JS_FreeValue(ctx, separator);
+        return JS_EXCEPTION;
+    }
+
+    StringBuffer buf;
+    JSValue result = JS_EXCEPTION;
+    bool first = true;
+    if (string_buffer_init(ctx, &buf, 0))
+        goto close_iterator;
+    for (;;) {
+        int done;
+        JSValue item = JS_IteratorNext(ctx, this_val, next, 0, NULL, &done);
+        if (JS_IsException(item))
+            break;
+        if (done) {
+            result = string_buffer_end(&buf);
+            goto cleanup;
+        }
+        if (!first && string_buffer_concat_value(&buf, separator)) {
+            JS_FreeValue(ctx, item);
+            goto close_iterator;
+        }
+        first = false;
+        if (!JS_IsNull(item) && !JS_IsUndefined(item) && string_buffer_concat_value_free(&buf, item))
+            goto close_iterator;
+    }
+    goto free_buffer;
+close_iterator:
+    JS_IteratorClose(ctx, this_val, true);
+free_buffer:
+    string_buffer_free(&buf);
+cleanup:
+    JS_FreeValue(ctx, next);
+    JS_FreeValue(ctx, separator);
+    return result;
+}
+
 static JSValue js_iterator_proto_reduce(JSContext *ctx, JSValueConst this_val,
                                         int argc, JSValueConst *argv)
 {
@@ -50303,6 +50399,8 @@ static const JSCFunctionListEntry js_iterator_funcs[] = {
 };
 
 static const JSCFunctionListEntry js_iterator_proto_funcs[] = {
+    JS_CFUNC_DEF("includes", 1, js_iterator_proto_includes),
+    JS_CFUNC_DEF("join", 1, js_iterator_proto_join),
     JS_CFUNC_MAGIC_DEF("chunks", 1, js_create_iterator_helper, JS_ITERATOR_HELPER_KIND_CHUNKS),
     JS_CFUNC_MAGIC_DEF("windows", 1, js_create_iterator_helper, JS_ITERATOR_HELPER_KIND_WINDOWS),
     JS_CFUNC_MAGIC_DEF("drop", 1, js_create_iterator_helper, JS_ITERATOR_HELPER_KIND_DROP),

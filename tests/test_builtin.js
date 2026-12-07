@@ -1171,6 +1171,37 @@ function test_weak_set()
     }
 }
 
+function test_iterator_includes_and_join()
+{
+    let steps = 0, reads = 0, closes = 0;
+    const source = {
+        next() {
+            ++steps;
+            return { get value() { ++reads; return NaN; } };
+        },
+        return() { ++closes; return {}; }
+    };
+    assert(Iterator.prototype.includes.call(source, NaN, 2));
+    assert(steps, 3);
+    assert(reads, 3);
+    assert(closes, 1);
+
+    // Preserve the element's coercion error when closing also throws.
+    const original = new Error();
+    const failing = {
+        next() { return { value: { toString() { throw original; } } }; },
+        return() { ++closes; throw new Error(); }
+    };
+    let caught;
+    try {
+        Iterator.prototype.join.call(failing);
+    } catch (error) {
+        caught = error;
+    }
+    assert(caught === original);
+    assert(closes, 2);
+}
+
 function test_iterator_grouping()
 {
     const windows = [1, 2, 3].values().windows(2, "allow-partial");
@@ -1377,6 +1408,7 @@ test_map();
 test_weak_map();
 test_set();
 test_weak_set();
+test_iterator_includes_and_join();
 test_iterator_grouping();
 test_generator();
 test_proxy_iter();
