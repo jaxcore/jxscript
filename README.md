@@ -96,6 +96,7 @@ At the `jxscript >` prompt, enter a JavaScript expression such as `6 * 7` and pr
 
 ## What JXScript adds to QuickJS-NG
 
+- **Experimental baseline JIT.** The 0.0.1 source release includes opt-in backends for Apple silicon and ESP32-S31. The JIT compiles selected functions and loops, with other workloads handled by the interpreter. [Build options](#build-profiles) · [Benchmarks](benchmarks/README.md)
 - **International formatting and comparison.** Apps can format prices, dates, times and ranges, and compare strings through standard ECMA-402 APIs. Mac JXWebView and S31 share the formatter implementation and can supply their own language and clock preferences. See [International formatting](#international-formatting).
 - **UTF-8 encoding and object cloning.** Standard contexts expose a lazy `TextEncoder` with `encode` and `encodeInto`. The lazy `structuredClone` function copies primitives, arrays and plain object graphs, including cycles and shared references. Nonempty transfer lists and specialized objects such as dates and maps raise `DataCloneError`.
 - **A lazy global `Buffer`.** Full script contexts can allocate byte buffers, share an `ArrayBuffer` range, and convert UTF-8, Latin-1, hex and Base64. The supported Node-style methods load on first use and buffer storage counts toward the runtime heap limit.
