@@ -1,6 +1,6 @@
 # JXScript
 
-**JXScript** (pronounced *jax-script*) is a lightweight, embeddable ECMAScript engine based on [QuickJS-NG](https://github.com/quickjs-ng/quickjs). The same engine source targets native desktop applications, **ESP32-S31**, and **nRF54**.
+**JXScript** (pronounced *jack-script*) is a lightweight, embeddable ECMAScript engine based on [QuickJS-NG](https://github.com/quickjs-ng/quickjs). The same engine source targets native desktop applications, **ESP32-S31**, and **nRF54**.
 
 [Official upstream QuickJS-NG project site](https://quickjs-ng.github.io/quickjs/)
 
