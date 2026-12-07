@@ -22,8 +22,9 @@
         if (co !== undefined && !/^[a-z0-9]{3,8}(?:-[a-z0-9]{3,8})*$/i.test(co))
             throw new RangeError("Invalid collation");
         const extensionCo = /(?:^|-)co-(phonebk|eor)(?=$|-[a-z0-9]{2}(?:-|$))/.exec(unicode)?.[1];
-        const collation = german && usage === "sort" ?
-            (co === "phonebk" || co === "eor" ? co : extensionCo ?? "default") : "default";
+        const supports = value => usage === "sort" &&
+            (value === "eor" || (german && value === "phonebk"));
+        const collation = supports(co) ? co : supports(extensionCo) ? extensionCo : "default";
         const kn = /(?:^|-)kn(?:-(false))?(?=$|-[a-z0-9]{2}(?:-|$))/.exec(unicode);
         const kf = /(?:^|-)kf-(upper|lower|false)(?=$|-[a-z0-9]{2}(?:-|$))/.exec(unicode);
         const numericOption = opts.numeric;
@@ -37,8 +38,8 @@
         const sensitivity = choice(opts,"sensitivity","variant",["base","accent","case","variant"]);
         const punctuation = opts.ignorePunctuation;
         const ignorePunctuation = punctuation === undefined ? thai : !!punctuation;
-        const profile = thai ? 4 : german && usage === "search" ? 2 :
-            collation === "phonebk" ? 1 : collation === "eor" ? 3 : 0;
+        const profile = collation === "eor" ? 3 : thai ? 4 : german && usage === "search" ? 2 :
+            collation === "phonebk" ? 1 : 0;
         collatorSlots.set(instance,{profile,options:{locale,usage,sensitivity,ignorePunctuation,
             collation,numeric,caseFirst}});
     }
