@@ -65248,7 +65248,7 @@ static JSValue js_typed_array_with(JSContext *ctx, JSValueConst this_val,
 
     /* re-validate after user code (spec step 9: IsValidIntegerIndex) */
     newlen = p->u.array.count;
-    if (idx < 0 || idx >= newlen) {
+    if (idx < 0 || idx >= newlen || typed_array_is_oob(p)) {
         JS_FreeValue(ctx, val);
         return JS_ThrowRangeError(ctx, "invalid typed array index");
     }
