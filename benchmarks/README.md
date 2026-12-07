@@ -68,7 +68,7 @@ The `s31-http-off` and `s31-http-on` presets run the same Hello World handler on
 
 Build with the [S31 toolchain](../s31/README.md#build-on-this-mac) and the accompanying JXNode checkout next to JXScript. To use a different checkout, pass `-DJXNODE_SOURCE_DIR=/path/to/jxnode` when configuring. CMake can reuse JXNode’s cached llhttp release or download the pinned archive. For a separate offline copy, pass `-DFETCHCONTENT_SOURCE_DIR_LLHTTP=/path/to/llhttp-release`.
 
-From `jxscript/s31` with the ESP-IDF environment active:
+With ESP-IDF activated, run these commands from the `s31/` directory in your JXScript checkout.
 
 ```sh
 cmake --preset s31-http-off

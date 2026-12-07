@@ -1,0 +1,31 @@
+JXScript portable-core Test262 verification, December 7, 2026
+JXScript engine: c8b9c6c95e53b58af8798af41c989d42861e6649
+JXScript Test262 profile and pin: 4978730
+Test262: b0f0d0972a66d8d35665c16edba725889faef15b
+Profile: macOS arm64, CMake Release defaults, JIT and Temporal off, test262.conf
+Command: run-test262 -m -c test262.conf -a
+Exit status: 1
+
+Result: 1/83276 errors, 4896 excluded, 5342 skipped, 1 new
+test262/test/annexB/language/function-code/block-decl-func-skip-arguments.js:27: unexpected error: Test262Error: Expected SameValue(«"function arguments() {}"», «"[object Arguments]"») to be true
+
+Average memory statistics for 83276 tests:
+
+QuickJS-ng memory usage -- 0.14.0 version, 64-bit, malloc limit: 0
+
+NAME                    COUNT     SIZE
+memory allocated         1351   168869  (125.0 per block)
+memory used              1369   109523  (0 overhead, 43.3 average slack)
+atoms                     706    33213  (47.0 per atom)
+strings                     1       90  (90.0 per string)
+objects                   225    16209  (72.0 per object)
+  properties             1175    20131  (5.2 per object)
+  shapes                  115    20999  (182.6 per shape)
+bytecode functions         21    11237
+  bytecode                 21     1660  (79.0 per function)
+  pc2line                  20      373  (18.6 per function)
+C functions               132
+arrays                      1
+  fast arrays               1
+  elements                  3       48  (3.0 per fast array)
+

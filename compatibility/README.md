@@ -14,6 +14,12 @@ dependencies. They are ignored by the parent JXScript repository and are not
 included in firmware builds or normal application builds. The test runners
 remain in `jaxcore-cli`.
 
+Jaxcore CLI is a separate, unreleased project. Its executable is `jaxcore`.
+The framework commands below run the CLI directly from its source checkout
+using Node.js. They also require the host and test fixtures specified in each
+profile. Standalone JXScript engine tests use the tools built from this
+repository.
+
 ## Standalone engine tests
 
 From the JXScript root, build and run the default local regression suite:

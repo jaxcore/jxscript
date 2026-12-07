@@ -28,7 +28,7 @@ The host command compiles the same JavaScript engine core and C smoke test into 
 
 This profile also exercises the integer summation loop.
 
-From `jxscript/s31` with the ESP-IDF environment activated, build the opt-in RISC-V firmware.
+With ESP-IDF activated, open the `s31/` directory in your JXScript checkout and build the opt-in RISC-V firmware with the `s31-jit` CMake preset.
 
 ```sh
 profile=s31-jit

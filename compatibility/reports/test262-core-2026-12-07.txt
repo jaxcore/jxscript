@@ -1,0 +1,44 @@
+JXScript portable-core Test262 verification, December 7, 2026
+JXScript: c8b9c6c95e53b58af8798af41c989d42861e6649
+Test262: a6f387de323eb9ae56448bdb71c5d315df631ce4
+Profile: macOS arm64, CMake Release defaults, JIT and Temporal off, test262.conf
+Command: run-test262 -m -c test262.conf -a
+Exit status: 1
+
+Result: 15/82420 errors, 4806 excluded, 5165 skipped, 15 new
+test262/test/annexB/language/function-code/block-decl-func-skip-arguments.js:27: unexpected error: Test262Error: Expected SameValue(«"function arguments() {}"», «"[object Arguments]"») to be true
+test262/test/built-ins/DataView/prototype/byteLength/resizable-array-buffer-fixed.js:39: unexpected error: Test262Error: Expected a TypeError but got a Test262Error
+test262/test/built-ins/DataView/prototype/byteLength/resizable-array-buffer-fixed.js:39: strict mode: unexpected error: Test262Error: Expected a TypeError but got a Test262Error
+test262/test/built-ins/DataView/prototype/byteOffset/detached-buffer.js:20: unexpected error: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+test262/test/built-ins/DataView/prototype/byteOffset/detached-buffer.js:20: strict mode: unexpected error: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+test262/test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-auto.js:45: unexpected error: Test262Error: Expected a TypeError but got a Test262Error
+test262/test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-auto.js:45: strict mode: unexpected error: Test262Error: Expected a TypeError but got a Test262Error
+test262/test/built-ins/DataView/prototype/byteLength/resizable-array-buffer-auto.js:48: unexpected error: Test262Error: Expected a TypeError but got a Test262Error
+test262/test/built-ins/DataView/prototype/byteLength/resizable-array-buffer-auto.js:48: strict mode: unexpected error: Test262Error: Expected a TypeError but got a Test262Error
+test262/test/built-ins/DataView/prototype/byteLength/instance-has-detached-buffer.js:19: unexpected error: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+test262/test/built-ins/DataView/prototype/byteLength/instance-has-detached-buffer.js:19: strict mode: unexpected error: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+test262/test/built-ins/DataView/prototype/byteLength/detached-buffer.js:19: unexpected error: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+test262/test/built-ins/DataView/prototype/byteLength/detached-buffer.js:19: strict mode: unexpected error: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+test262/test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-fixed.js:39: unexpected error: Test262Error: Expected a TypeError but got a Test262Error
+test262/test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-fixed.js:39: strict mode: unexpected error: Test262Error: Expected a TypeError but got a Test262Error
+
+Average memory statistics for 82420 tests:
+
+QuickJS-ng memory usage -- 0.14.0 version, 64-bit, malloc limit: 0
+
+NAME                    COUNT     SIZE
+memory allocated         1335   166982  (125.1 per block)
+memory used              1352   107399  (0 overhead, 44.1 average slack)
+atoms                     700    32970  (47.1 per atom)
+strings                     1       89  (89.0 per string)
+objects                   222    16052  (72.3 per object)
+  properties             1165    20026  (5.2 per object)
+  shapes                  115    20988  (182.5 per shape)
+bytecode functions         19     9852
+  bytecode                 19     1509  (79.4 per function)
+  pc2line                  18      309  (17.2 per function)
+C functions               132
+arrays                      1
+  fast arrays               1
+  elements                  3       48  (3.0 per fast array)
+
