@@ -63,7 +63,8 @@ FMT(label_u16)
 #define def(id, size, n_pop, n_push, f) DEF(id, size, n_pop, n_push, f)
 #endif
 
-DEF(invalid, 1, 0, 0, none) /* never emitted */
+/* Formerly reserved byte zero; existing instruction numbers stay stable. */
+DEF(class_strict, 2, 0, 0, u8)
 
 /* push values */
 DEF(push_i32, 5, 0, 1, i32)
@@ -295,6 +296,7 @@ def(scope_in_private_field, 7, 1, 1, atom_u16) /* obj -> res emitted in phase 1,
 def(get_field_opt_chain, 5, 1, 1, atom) /* emitted in phase 1, removed in phase 2 */
 def(get_array_el_opt_chain, 1, 2, 1, none) /* emitted in phase 1, removed in phase 2 */
 def(set_class_name, 5, 1, 1, u32)  /* emitted in phase 1, removed in phase 2 */
+def(copy_block_func, 3, 0, 0, u16) /* Annex B binding copy, resolved in phase 2 */
 def(call_expr, 1, 0, 0, none)       /* Annex B parser marker, removed in phase 2 */
 #ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
 

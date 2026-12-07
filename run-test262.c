@@ -1257,6 +1257,9 @@ void load_config(const char *filename, const char *ignore)
 #ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
             if (str_equal(p, "explicit-resource-management")) q = "skip";
 #endif
+#ifndef JAXCORE_JS_PROMISE_KEYED
+            if (str_equal(p, "await-dictionary")) q = "skip";
+#endif
 #ifndef JAXCORE_JS_UINT8ARRAY_BASE64
             if (str_equal(p, "uint8array-base64")) q = "skip";
 #endif
@@ -1830,6 +1833,9 @@ int run_test_buf(ThreadLocalStorage *tls, const char *filename, char *harness,
 
     /* loader for ES6 modules */
     JS_SetModuleLoaderFunc2(rt, NULL, js_module_loader_test, NULL, (void *) filename);
+#ifdef JAXCORE_JS_SHADOW_REALM
+    JS_SetShadowRealmModuleLoader(rt, js_module_loader_test);
+#endif
 
     if (track_promise_rejections)
         JS_SetHostPromiseRejectionTracker(rt, js_std_promise_rejection_tracker, NULL);
@@ -2082,6 +2088,9 @@ int run_test262_harness_test(ThreadLocalStorage *tls, const char *filename,
 
     /* loader for ES6 modules */
     JS_SetModuleLoaderFunc2(rt, NULL, js_module_loader_test, NULL, (void *) filename);
+#ifdef JAXCORE_JS_SHADOW_REALM
+    JS_SetShadowRealmModuleLoader(rt, js_module_loader_test);
+#endif
 
     add_helpers(ctx);
 

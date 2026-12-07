@@ -5,7 +5,7 @@ intentional exclusions, unresolved gaps and microcontroller resource caveats.
 
 `react/`, `vue/`, `angular/`, `mantine/`, `nextjs/` and `preact/` contain optional upstream framework checkouts used to test
 JXScript, WebView DOM behavior, and the Jaxcore test adapters together. A failing
-framework test does not necessarily indicate a QuickJS engine defect.
+framework test does not necessarily indicate a JXScript engine defect.
 
 The checkouts retain their own Git histories, local changes, and installed
 dependencies. They are ignored by the parent JXScript repository and are not
@@ -181,14 +181,14 @@ their original paths as evidence of the run that produced them. See the
 [CLI documentation](../../jaxcore-cli/README.md) for runner limitations
 and baseline results.
 
-Preact tests source-mode browser/shared suites in a fresh QuickJS WebView per
+Preact tests source-mode browser/shared suites in a fresh JXScript WebView per
 file. Node-only and TypeScript suites are excluded. The older Browse harness
 remains available for testing the shipped npm module through the module loader;
 its results are not directly comparable to this source-mode run.
 
 The initial Preact source baseline (2026-11-26, 64 MiB heap) attempted 105 files:
 1,233 cases passed, 42 failed, 10 were skipped, and two files were blocked during
-QuickJS execution. No files failed to bundle. The focused shared-core run passed
+JXScript execution. No files failed to bundle. The focused shared-core run passed
 all 26 cases. See the [full report](../../jaxcore-cli/preact-upstream-results-64mib.json)
 for failures and blocked-file diagnostics.
 

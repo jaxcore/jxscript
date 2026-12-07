@@ -147,9 +147,9 @@ field count and string boundaries before making a record available. French recor
 
 The records contain Latin-digit number, currency and percent patterns, Gregorian date and time patterns, month and weekday names, and AM/PM strings. Canadian records store only differences from the parent language. Static strings can be read directly from flash.
 
-Regenerate the checked-in files from the jxscript root with `python3 intl/generate.py --cache /tmp/jaxcore-cldr-47`. The generator checks the pinned SHA-256 hashes and reuses verified cached inputs. The upstream data is [CLDR JSON 47.0.0](https://github.com/unicode-org/cldr-json/tree/47.0.0). Redistribute its [Unicode License V3](LICENSE-UNICODE.txt) with the data.
+Regenerate the checked-in files from the JXScript repository root with `python3 intl/generate.py --cache /tmp/jaxcore-cldr-47`. The generator checks the pinned SHA-256 hashes and reuses verified cached inputs. The upstream data is [CLDR JSON 47.0.0](https://github.com/unicode-org/cldr-json/tree/47.0.0). Redistribute its [Unicode License V3](LICENSE-UNICODE.txt) with the data.
 
-From the jxscript root, run the native regression against the three profiles with:
+From the JXScript repository root, run the native regression against the three profiles with:
 
 ```sh
 for profile in off en en-fr; do

@@ -8,11 +8,17 @@ The fork adds embedded build profiles, compact international formatting, a lazy 
 
 ## ECMAScript and Test262
 
+JXScript follows ECMAScript when pinned tests disagree. One Annex B test and two staging tests expect different values for `arguments` after the same kind of block declaration. The whole-suite report counts the older Annex B expectation as a failure. [Example, specification rule, and conflicting tests](docs/annex-b-arguments.md)
+
 On the optional-Atomics branch, the default portable profile includes Atomics, `waitAsync`, the six Uint8Array Base64 and hex methods, and explicit resource management. This profile passes 82,146 Test262 executions. Set `-DJAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT=OFF` to omit `using`, `await using` and the disposal builtins on smaller targets. [Atomics configuration](docs/optional-atomics.md) · [Uint8Array codecs](docs/uint8array-codecs.md) · [Explicit resource management measurements and reproduction](docs/explicit-resource-management.md)
 
 Set `-DJAXCORE_JS_LEGACY_REGEXP=ON` to enable legacy RegExp match properties such as `RegExp.$1`, `input` and `lastMatch`, plus realm and subclass checks for `RegExp.prototype.compile()`. The flag defaults to OFF in standalone and S31 builds. Source escaping and `RegExp.escape()` work in both configurations.
 
 Enable Temporal on desktop with `-DJAXCORE_JS_TEMPORAL=ON`. The default desktop preset keeps it disabled. [Temporal implementation and Test262 profiles](docs/temporal-instant.md)
+
+Set `-DJAXCORE_JS_PROMISE_KEYED=ON` to enable `Promise.allKeyed()` and `Promise.allSettledKeyed()` on desktop or S31. Both default off. The methods accept an object and preserve its enumerable own string and symbol keys in a null-prototype result. [Test262 coverage and S31 size](compatibility/reports/test262-desktop-overview.md#keyed-promise-combinators)
+
+Set `-DJAXCORE_JS_SHADOW_REALM=ON` to enable `ShadowRealm`, including `evaluate(source)` and asynchronous `importValue(specifier, exportName)`. The flag defaults to OFF on desktop and S31. The shell supports file modules. Embedders can register a realm-aware loader with `JS_SetShadowRealmModuleLoader` after configuring their regular loader. It receives the importing realm’s context and must create modules in that context. [Coverage and S31 measurements](compatibility/reports/test262-desktop-overview.md#shadowrealm-module-imports)
 
 Source-phase imports and deferred imports have independent, default-off build flags. Both are implemented on the desktop and can be enabled independently on S31. [Build settings, usage and test coverage](docs/import-phases.md)
 
@@ -50,6 +56,8 @@ cmake --build --preset s31-english-french --parallel
 ```
 
 For a Control OS Browse firmware image, the corresponding build settings are `JAXCORE_INTL_PROFILE=en-fr` (default) and `JAXCORE_INTL_PROFILE=en` on the [S31 firmware build command](../jaxcore-control-os/scripts/build-display-s31.sh). See the [locale configuration](intl/README.md) for individual French selections and SD installation.
+
+The experimental JIT is included in the source tree and defaults to OFF. On Apple silicon, configure the desktop preset with `cmake --preset desktop -DJXSCRIPT_ENABLE_JIT=ON`. ESP32-S31 has a dedicated smoke firmware preset. [S31 JIT smoke build](s31/README.md#constant-return-jit-smoke-test) · [JIT benchmarks](benchmarks/README.md)
 
 ## Build the standalone engine on macOS
 
@@ -171,7 +179,7 @@ See the [Build CLI documentation](https://github.com/jaxcore/jaxcore-cli#readme)
 
 ## Repository layout and development notes
 
-- Root: the shared QuickJS engine, Jaxcore extensions, and common tests.
+- Root: the JXScript engine and its common tests.
 - `esp-idf/espressif__quickjs-ng/`: ESP-IDF adapter using the root engine sources.
 - `s31/`: S31 engine smoke project.
 - `nrf54/`: NRF54 adapter and engine smoke builder.

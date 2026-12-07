@@ -19,6 +19,7 @@ const quickjs_libc_c = loadFile("quickjs-libc.c")
 const quickjs_libc_h = loadFile("quickjs-libc.h")
 const quickjs_opcode_h = loadFile("quickjs-opcode.h")
 const gen_builtin_array_fromasync_h = loadFile("builtin-array-fromasync.h")
+const gen_builtin_member_decorators_h = loadFile("builtin-member-decorators.h")
 const gen_builtin_iterator_zip_h = loadFile("builtin-iterator-zip.h")
 const gen_builtin_iterator_zip_keyed_h = loadFile("builtin-iterator-zip-keyed.h")
 
@@ -50,6 +51,7 @@ for (const name of ["builtin-structured-clone.h", "builtin-text-encoder.h"])
     source = source.replace('#include "' + name + '"', () => loadFile(name))
 source = source.replace(/#include "builtin-array-fromasync.h"/g,
                         gen_builtin_array_fromasync_h)
+source = source.replace(/#include "builtin-member-decorators.h"/g, gen_builtin_member_decorators_h)
 source = source.replace(/#include "builtin-iterator-zip.h"/g,
                         gen_builtin_iterator_zip_h)
 source = source.replace(/#include "builtin-iterator-zip-keyed.h"/g,

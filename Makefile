@@ -105,7 +105,13 @@ temporal-intl-codegen: $(QJSC)
 	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL intl/number-format.js -o $(BUILD_DIR)/number-format-temporal.js
 	$(QJSC) -C -ss -N qjsc_number_format -o intl/number-format-temporal.h $(BUILD_DIR)/number-format-temporal.js
 
-codegen: $(QJSC) date-codegen
+# The shared helper must also load on targets without explicit resource management.
+member-decorator-codegen:
+	cmake -S . -B $(BUILD_DIR)/portable-codegen -DJAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT=OFF -DCMAKE_BUILD_TYPE=Release
+	cmake --build $(BUILD_DIR)/portable-codegen --target qjsc -j $(JOBS)
+	$(BUILD_DIR)/portable-codegen/qjsc -C -ss -o builtin-member-decorators.h builtin-member-decorators.js
+
+codegen: $(QJSC) date-codegen member-decorator-codegen
 	$(QJSC) -ss -o gen/repl.c -m repl.js
 	$(QJSC) -ss -o gen/standalone.c -m standalone.js
 	$(QJSC) -e -o gen/function_source.c tests/function_source.js

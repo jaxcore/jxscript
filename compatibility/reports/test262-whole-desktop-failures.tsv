@@ -1,143 +1,16 @@
 file	desktop profile treatment	observed error
-built-ins/Promise/allKeyed/extensible.js	skipped	Test262Error: Expected true but got false
-built-ins/Promise/allKeyed/length.js	skipped	TypeError: Cannot convert undefined or null to object
-built-ins/Promise/allKeyed/name.js	skipped	TypeError: Cannot convert undefined or null to object
-built-ins/Promise/allKeyed/not-a-constructor.js	skipped	Test262Error: isConstructor invoked with a non-function value
-built-ins/Promise/allKeyed/prop-desc.js	skipped	Test262Error: obj should have an own property allKeyed
-built-ins/Promise/allKeyed/proto.js	skipped	TypeError: not an object
-built-ins/Promise/allSettledKeyed/extensible.js	skipped	Test262Error: Expected true but got false
-built-ins/Promise/allSettledKeyed/length.js	skipped	TypeError: Cannot convert undefined or null to object
-built-ins/Promise/allSettledKeyed/name.js	skipped	TypeError: Cannot convert undefined or null to object
-built-ins/Promise/allSettledKeyed/not-a-constructor.js	skipped	Test262Error: isConstructor invoked with a non-function value
-built-ins/Promise/allSettledKeyed/prop-desc.js	skipped	Test262Error: obj should have an own property allSettledKeyed
-built-ins/Promise/allSettledKeyed/proto.js	skipped	TypeError: not an object
-built-ins/ShadowRealm/WrappedFunction/length-throws-typeerror.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/WrappedFunction/length.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/WrappedFunction/name-throws-typeerror.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/WrappedFunction/name.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/WrappedFunction/throws-typeerror-on-revoked-proxy.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/constructor.js	skipped	"Test262Error: This test must fail if ShadowRealm is not a function Expected SameValue(«""undefined""», «""function""») to be true"
-built-ins/ShadowRealm/descriptor.js	skipped	Test262Error: obj should have an own property ShadowRealm
-built-ins/ShadowRealm/extensibility.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/instance-extensibility.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/instance.js	skipped	"Test262Error: This test must fail if ShadowRealm is not a function Expected SameValue(«""undefined""», «""function""») to be true"
-built-ins/ShadowRealm/length.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/name.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/proto.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/Symbol.toStringTag.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/descriptor.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/errors-from-the-other-realm-is-wrapped-into-a-typeerror.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/globalthis-available-properties.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/globalthis-ordinary-object.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/length.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/name.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/nested-realms.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/no-conditional-strict-mode.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/not-constructor.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/proto.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/returns-primitive-values.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/returns-proxy-callable-object.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/returns-symbol-values.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/throws-error-from-ctor-realm.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/throws-syntaxerror-on-bad-syntax.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/throws-typeerror-if-evaluation-resolves-to-non-primitive.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/throws-typeerror-wrap-throwing.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/throws-when-argument-is-not-a-string.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/validates-realm-object.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-arguments-are-wrapped-into-the-inner-realm-extended.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-arguments-are-wrapped-into-the-inner-realm.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-from-return-values-share-no-identity.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-multiple-different-realms-nested.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-multiple-different-realms.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-observing-their-scopes.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-proto-from-caller-realm.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-proxied-observes-boundary.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-from-caller-realm.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-on-exceptional-exit.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-on-non-primitive-arguments.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-on-non-primitive-returns.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-accepts-callable-objects.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-can-resolve-callable-returns.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-new-wrapping-on-each-evaluation.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-share-no-properties-extended.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-share-no-properties.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/importValue/descriptor.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/importValue/import-value.js	skipped	TypeError: $DONE() not called
-built-ins/ShadowRealm/prototype/importValue/length.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/importValue/name.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/importValue/not-constructor.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/importValue/proto.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/importValue/specifier-tostring.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/importValue/throws-if-exportname-not-string.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/importValue/throws-if-import-value-does-not-exist.js	skipped	TypeError: $DONE() not called
-built-ins/ShadowRealm/prototype/importValue/throws-typeerror-import-syntax-error.js	skipped	TypeError: $DONE() not called
-built-ins/ShadowRealm/prototype/importValue/throws-typeerror-import-throws.js	skipped	TypeError: $DONE() not called
-built-ins/ShadowRealm/prototype/importValue/validates-realm-object.js	skipped	ReferenceError: ShadowRealm is not defined
-built-ins/ShadowRealm/prototype/proto.js	skipped	ReferenceError: ShadowRealm is not defined
-language/expressions/class/decorator/syntax/class-valid/decorator-member-expr-private-identifier.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/expressions/class/decorator/syntax/valid/decorator-call-expr-identifier-reference-yield.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/expressions/class/decorator/syntax/valid/decorator-call-expr-identifier-reference.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/expressions/class/decorator/syntax/valid/decorator-member-expr-decorator-member-expr.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/expressions/class/decorator/syntax/valid/decorator-member-expr-identifier-reference-yield.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/expressions/class/decorator/syntax/valid/decorator-member-expr-identifier-reference.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/expressions/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference-yield.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/expressions/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/expressions/class/elements/syntax/valid/grammar-field-accessor.js	skipped	SyntaxError: expecting ';'
-language/statements/class/decorator/syntax/class-valid/decorator-member-expr-private-identifier.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/statements/class/decorator/syntax/valid/class-element-decorator-call-expr-identifier-reference.js	skipped	SyntaxError: invalid property name
-language/statements/class/decorator/syntax/valid/class-element-decorator-member-expr-decorator-member-expr.js	skipped	SyntaxError: invalid property name
-language/statements/class/decorator/syntax/valid/class-element-decorator-member-expr-identifier-reference.js	skipped	SyntaxError: invalid property name
-language/statements/class/decorator/syntax/valid/class-element-decorator-parenthesized-expr-identifier-reference.js	skipped	SyntaxError: invalid property name
-language/statements/class/decorator/syntax/valid/decorator-call-expr-identifier-reference-yield.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/statements/class/decorator/syntax/valid/decorator-call-expr-identifier-reference.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/statements/class/decorator/syntax/valid/decorator-member-expr-decorator-member-expr.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/statements/class/decorator/syntax/valid/decorator-member-expr-identifier-reference-yield.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/statements/class/decorator/syntax/valid/decorator-member-expr-identifier-reference.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/statements/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference-yield.js	skipped	SyntaxError: unexpected token in expression: '@'
-language/statements/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference.js	skipped	SyntaxError: unexpected token in expression: '@'
+annexB/language/function-code/block-decl-func-skip-arguments.js	selected	"Test262Error: Expected SameValue(«""function arguments() {}""», «""[object Arguments]""») to be true"
 language/statements/class/elements/private-class-field-on-nonextensible-objects.js	skipped	strict mode: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-language/statements/class/elements/syntax/valid/grammar-field-accessor.js	skipped	SyntaxError: expecting ';'
 language/statements/class/subclass/private-class-field-on-nonextensible-return-override.js	skipped	strict mode: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-staging/decorators/private-auto-accessor.js	excluded	SyntaxError: expecting ';'
-staging/decorators/public-auto-accessor.js	excluded	SyntaxError: expecting ';'
-staging/sm/Array/frozen-dense-array.js	excluded	Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-staging/sm/Array/group.js	excluded	Test262Error: Expected SameValue(«2», «1») to be true
-staging/sm/Atomics/detached-buffers.js	excluded	Test262Error: Expected a TypeError but got a RangeError
 staging/sm/Date/non-iso.js	excluded	Test262Error: Expected SameValue(«NaN», «-40071559730000») to be true
 staging/sm/Date/two-digit-years.js	excluded	Test262Error: Expected SameValue(«915177600000», «NaN») to be true
-staging/sm/Function/arguments-parameter-shadowing.js	excluded	Test262Error: Expected SameValue(«true», «false») to be true
-staging/sm/Function/constructor-binding.js	excluded	"Test262Error: Expected SameValue(«""function""», «""undefined""») to be true"
 staging/sm/Function/function-caller-restrictions.js	excluded	Test262Error: Expected SameValue(«undefined», «null») to be true
-staging/sm/Function/function-name-for.js	excluded	"Test262Error: Expected SameValue(«""""», «""forInHead""») to be true"
-staging/sm/Function/implicit-this-in-parameter-expression.js	excluded	Test262Error: Expected SameValue(«[object Object]», «undefined») to be true
-staging/sm/Function/invalid-parameter-list.js	excluded	Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-staging/sm/JSON/parse-with-source.js	excluded	Test262Error: Actual [null, null] and expected [4, null] should have the same contents.
 staging/sm/PrivateName/modify-non-extensible.js	excluded	Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-staging/sm/Proxy/getPrototypeOf.js	excluded	TypeError: proxy: inconsistent prototype
 staging/sm/Reflect/argumentsList.js	excluded	RangeError: too many arguments in function call (only 65535 allowed)
-staging/sm/async-functions/async-contains-unicode-escape.js	excluded	Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-staging/sm/async-functions/await-in-arrow-parameters.js	excluded	Test262Error: AsyncFunction:(a = (b = await/r/g) => {}) => {} Expected a SyntaxError to be thrown but no exception was thrown at all
-staging/sm/class/boundFunctionSubclassing.js	excluded	Test262Error: Expected SameValue(«false», «true») to be true
-staging/sm/class/compPropNames.js	excluded	Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-staging/sm/class/methDefn.js	excluded	Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-staging/sm/class/strictExecution.js	excluded	Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-staging/sm/class/superPropOrdering.js	excluded	Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-staging/sm/expressions/optional-chain.js	excluded	Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
 staging/sm/extensions/arguments-property-access-in-function.js	excluded	TypeError: cannot read property '0' of undefined
 staging/sm/extensions/censor-strict-caller.js	excluded	Test262Error: Expected SameValue(«undefined», «null») to be true
 staging/sm/extensions/function-caller-skips-eval-frames.js	excluded	"Test262Error: Expected SameValue(«undefined», «function nest() { return eval(""innermost();""); }») to be true"
 staging/sm/extensions/function-properties.js	excluded	Test262Error: Expected SameValue(«undefined», «null») to be true
-staging/sm/generators/syntax.js	excluded	Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-staging/sm/lexical-environment/block-scoped-functions-annex-b-arguments.js	excluded	"Test262Error: Expected SameValue(«""object""», «""function""») to be true"
-staging/sm/lexical-environment/block-scoped-functions-annex-b-eval.js	excluded	"Test262Error: Expected SameValue(«""outer-gouter-geval-gtruefalseq""», «""outer-geval-gwith-gtruefalseq""») to be true"
-staging/sm/lexical-environment/block-scoped-functions-annex-b-if.js	excluded	TypeError: undefined is not a function
-staging/sm/lexical-environment/block-scoped-functions-annex-b-notapplicable.js	excluded	Test262Error: Expected SameValue(«function x() {2}», «function x() {1}») to be true
-staging/sm/lexical-environment/block-scoped-functions-deprecated-redecl.js	excluded	Test262Error: Expected SameValue(«3», «4») to be true
-staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js	excluded	"Test262Error: Expected SameValue(«""g""», «""global-x""») to be true"
-staging/sm/module/module-export-name-star.js	excluded	"Test262Error: Expected SameValue(«[object Module]», «""ok""») to be true"
-staging/sm/object/accessor-arguments-rest.js	excluded	Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-staging/sm/regress/regress-1383630.js	excluded	Test262Error: proxy must report the same value for the non-writable, non-configurable property Expected a TypeError to be thrown but no exception was thrown at all
 staging/sm/regress/regress-577648-1.js	excluded	Test262Error: 1 Expected SameValue(«true», «false») to be true
 staging/sm/regress/regress-577648-2.js	excluded	Test262Error:  Expected SameValue(«true», «false») to be true
 staging/sm/regress/regress-584355.js	excluded	"Test262Error:  Expected SameValue(«""function f () { ff (); }""», «""undefined""») to be true"
@@ -145,7 +18,3 @@ staging/sm/regress/regress-586482-1.js	excluded	Test262Error: ok Expected SameVa
 staging/sm/regress/regress-586482-2.js	excluded	Test262Error: ok Expected SameValue(«true», «false») to be true
 staging/sm/regress/regress-586482-3.js	excluded	Test262Error: ok Expected SameValue(«true», «false») to be true
 staging/sm/regress/regress-586482-4.js	excluded	Test262Error: ok Expected SameValue(«function() { this.f(); }», «undefined») to be true
-staging/sm/regress/regress-602621.js	excluded	"Test262Error: function sub-statement must override arguments Expected SameValue(«""function""», «""object""») to be true"
-staging/sm/regress/regress-699682.js	excluded	Test262Error: Expected SameValue(«false», «true») to be true
-staging/sm/statements/arrow-function-in-for-statement-head.js	excluded	Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-staging/sm/statements/try-completion.js	excluded	"Test262Error: Expected SameValue(«""try""», «undefined») to be true"

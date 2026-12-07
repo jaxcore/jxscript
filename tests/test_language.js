@@ -385,6 +385,281 @@ function test_class()
     assert(new Q().f(), 5);
 };
 
+function test_shadow_realm_evaluate()
+{
+    const a = new ShadowRealm(), b = new ShadowRealm();
+    assert(a.evaluate("var count = 1; let local = 2; globalThis.shared = 3; ++count"), 2);
+    assert(a.evaluate("count + shared"), 5);
+    assert(a.evaluate("typeof local"), "undefined");
+    assert(a.evaluate("'use strict'; var privateVar = 4; privateVar"), 4);
+    assert(a.evaluate("typeof privateVar"), "undefined");
+    assert(b.evaluate("typeof count + ':' + typeof shared"), "undefined:undefined");
+    assert(a.evaluate("new ShadowRealm().evaluate('42n')"), 42n);
+    assert(a.evaluate("Symbol.for('realm-test')") === Symbol.for("realm-test"));
+    assert_throws(SyntaxError, () => a.evaluate("new.target"));
+    assert_throws(TypeError, () => a.evaluate("throw new SyntaxError('runtime')"));
+    assert_throws(TypeError, () => a.evaluate("({ toString() { globalThis.coerced = true; } })"));
+    assert(a.evaluate("typeof coerced"), "undefined");
+    class Derived extends ShadowRealm {}
+    assert(new Derived().evaluate("globalThis === this"), true);
+    assert_throws(TypeError, () => ShadowRealm.prototype.evaluate.call(Object.create(a), "1"));
+}
+
+async function test_shadow_realm_import()
+{
+    const first = new ShadowRealm(), second = new ShadowRealm();
+    function get(realm, name) {
+        return Reflect.apply(realm.importValue, realm, ["./shadow-realm-exports.mjs", name]);
+    }
+    const pending = get(first, "increment");
+    assert(Object.getPrototypeOf(pending) === Promise.prototype);
+    const increment = await pending;
+    assert(Object.getPrototypeOf(increment) === Function.prototype);
+    assert(increment(), 1);
+    assert(await get(first, "count"), 1);
+    assert(await get(second, "count"), 0);
+    assert(await get(first, "empty"), undefined);
+    for (const name of ["object", "missing"]) {
+        await get(first, name).then(
+            () => { throw Error("unexpected export: " + name); },
+            err => assert(Object.getPrototypeOf(err) === TypeError.prototype));
+    }
+}
+
+function test_shadow_realm_wrappers()
+{
+    // The realm object can go out of scope while its wrapped functions survive.
+    function makeCaller() {
+        const realm = new ShadowRealm();
+        return realm.evaluate("(function (cb, x) { 'use strict'; return cb(this, x); })");
+    }
+    const invoke = makeCaller();
+    assert(invoke.call(20, (receiver, x) => receiver + x, 22), 42);
+    assert(invoke.call(() => 6, (receiver, x) => receiver() * x, 7), 42);
+    assert_throws(TypeError, () => new invoke());
+    assert(Object.hasOwn(invoke, "prototype"), false);
+    assert_throws(TypeError, () => invoke.call({}, () => 1, 0));
+    assert_throws(TypeError, () => invoke(() => Promise.resolve(1)));
+    const error = { toString() { throw Error("foreign exception coerced"); } };
+    assert_throws(TypeError, () => invoke(() => { throw error; }));
+
+    // Convert arguments left to right before the receiver and call the target last.
+    const reads = [];
+    function watched(label) {
+        return Object.defineProperty(() => {}, "name", {get() { reads.push(label); return label; }});
+    }
+    const noop = new ShadowRealm().evaluate("() => 0");
+    noop.call(watched("receiver"), watched("first"), watched("second"));
+    assert(reads.join(","), "first,second,receiver");
+    reads.length = 0;
+    assert_throws(TypeError, () => noop.call(watched("receiver"), watched("first"), {}));
+    assert(reads.join(","), "first");
+
+    const roundTrip = invoke(() => invoke);
+    assert(roundTrip === invoke, false);
+    assert(roundTrip((_, x) => x, 42), 42);
+}
+
+function test_class_decorators()
+{
+    const order = [];
+    let original, lateAdd;
+    function outer(value, context) {
+        order.push("outer");
+        assert(value === original, false);
+        assert(context.kind, "class");
+        assert(context.name, "Example");
+        context.addInitializer(function () {
+            order.push("outer init");
+            assert(this.read(), 42);
+        });
+    }
+    const registry = {
+        get outer() { order.push("lookup"); return outer; },
+        make() {
+            order.push("factory");
+            assert(this === registry);
+            return function (value, context) {
+                order.push("inner");
+                original = value;
+                lateAdd = context.addInitializer;
+                context.addInitializer(function () {
+                    order.push("inner init");
+                    assert(this.field, 42);
+                });
+                return class extends value {};
+            };
+        }
+    };
+    class Base { static get answer() { return 42; } }
+    @registry.outer @registry.make()
+    class Example extends Base {
+        static #read() { return this.field; }
+        static read() { return this.#read(); }
+        static field = super.answer;
+        static { order.push("static"); assert(this === Example); }
+    }
+    assert(order.join(","), "lookup,factory,inner,outer,static,inner init,outer init");
+    assert(Example.read(), 42);
+    assert(Object.hasOwn(original, "field"), false);
+    assert_throws(TypeError, () => lateAdd(() => {}));
+    assert_throws(TypeError, () => { @(function () { return null; }) class Bad {} });
+    assert_throws(TypeError, () => { @((v, ctx) => ctx.addInitializer(1)) class Bad {} });
+
+    let receiver, inferred;
+    const methods = { dec(v, ctx) { receiver = this; inferred = ctx.name; } };
+    const Named = @methods.dec class { static name() {} };
+    assert(receiver === methods);
+    assert(inferred, "Named");
+    assert(typeof Named.name, "function");
+    const observe = (v, ctx) => { inferred = ctx.name; };
+    void (@observe class {});
+    assert(inferred === undefined);
+    const empty = "";
+    const obj = { [empty]: @observe class {} };
+    assert(inferred, "");
+    assert(obj[empty].name, "");
+    let ran = false;
+    assert_throws(RangeError, () => {
+        @((v, ctx) => { lateAdd = ctx.addInitializer; throw new RangeError(); })
+        class Bad { static { ran = true; } }
+    });
+    assert(ran, false);
+    assert_throws(TypeError, () => lateAdd(() => {}));
+    for (const text of ["@methods['dec'] class C {}", "@methods?.dec class C {}",
+                        "@factory()() class C {}", "@42 class C {}",
+                        "@async function f() {} class C {}"])
+        assert_throws(SyntaxError, () => eval(text));
+}
+
+function test_member_decorators()
+{
+    const log = [], sym = Symbol("method");
+    let fieldAccess, methodAccess, late;
+    const key = { [Symbol.toPrimitive]() { log.push("key"); return sym; } };
+    function method(fn, ctx) {
+        assert(ctx.name === sym);
+        methodAccess = ctx.access;
+        ctx.addInitializer(function () { log.push("method init"); assert(this.branded()); });
+        return function (x) { return fn.call(this, x) + 1; };
+    }
+    const field = n => (value, ctx) => {
+        assert(value === undefined);
+        fieldAccess = ctx.access;
+        late = ctx.addInitializer;
+        ctx.addInitializer(function () { log.push("field extra " + n + ":" + this.x); });
+        return function (v) { log.push("field " + n); return v * 10 + n; };
+    };
+    class Example {
+        #brand() {}
+        branded() { return #brand in this; }
+        first = log.push("first");
+        @field(1) @field(2) x = 3;
+        @method [key](x) { return this.x + x; }
+        @((pair, ctx) => {
+            assert(ctx.kind, "accessor");
+            return { init(v) { return v + 1; }, get() { return pair.get.call(this) * 2; } };
+        }) accessor doubled = 4;
+    }
+    const instance = new Example();
+    assert(log.join(","), "key,method init,first,field 1,field 2,field extra 2:312,field extra 1:312");
+    assert(instance.doubled, 10);
+    assert(methodAccess.has(instance));
+    assert(methodAccess.get(instance).call(instance, 2), 315);
+    fieldAccess.set(instance, 8);
+    assert(fieldAccess.get(instance), 8);
+    assert_throws(TypeError, () => late(() => {}));
+
+    const events = [];
+    function record(value, ctx) {
+        events.push(ctx.kind + " " + ctx.name);
+    }
+    // Use an inner class name so static initializers observe its decorated value.
+    let replacement;
+    const WithStaticsResult = @((v) => (replacement = class extends v {})) class WithStatics {
+        @record static x = events.push("static field");
+        @record method() {}
+        @((v, ctx) => {
+            events.push("method staticMethod");
+            ctx.addInitializer(function () { assert(this === replacement); events.push("static extra"); });
+        }) static staticMethod() {}
+        @record y;
+    };
+    assert(WithStaticsResult === replacement);
+    assert(events.join(","), "method staticMethod,method method,field x,field y,static extra,static field");
+    assert_throws(TypeError, () => { class Bad { @(() => 1) m() {} } });
+    assert_throws(TypeError, () => { class Bad { @(() => ({})) x; } });
+}
+
+function test_class_auto_accessors()
+{
+    let conversions = 0;
+    const key = { [Symbol.toPrimitive]() { conversions++; return "item"; } };
+    function factory() {
+        return class {
+            accessor [key] = function () {};
+            hasPrivateAccessor = #value in this;
+            accessor #value = 42;
+            get value() { return this.#value; }
+        };
+    }
+    const C = factory(), D = factory();
+    const instance = new C();
+    const {get, set, enumerable} = Object.getOwnPropertyDescriptor(C.prototype, "item");
+    assert(conversions, 2);
+    assert(instance.item.name, "item");
+    assert(get.name, "get item");
+    assert(set.name, "set item");
+    assert(set.length, 1);
+    assert(enumerable, false);
+    assert(instance.hasPrivateAccessor, true);
+    assert(instance.value, 42);
+    assert_throws(TypeError, () => get.call(new D()));
+
+    class Plain {
+        accessor
+        other = 1;
+        static accessor() { return 2; }
+    }
+    assert(Object.hasOwn(new Plain(), "accessor"), true);
+    assert(new Plain().other, 1);
+    assert(Plain.accessor(), 2);
+}
+
+function test_class_evaluation()
+{
+    const frozen = Object.freeze({ x: 0 });
+    function* suspended() {
+        try {
+            class C { [yield 1]() {} }
+        } finally {
+            frozen.x = 2; // enclosing code is sloppy
+        }
+    }
+    const it = suspended();
+    assert(it.next().value, 1);
+    assert(it.return(3).value, 3);
+
+    const names = { key() { return this === names ? "ok" : "wrong"; } };
+    with (names) {
+        class C { [key()]() {} }
+        assert(typeof C.prototype.ok, "function");
+    }
+
+    class Derived {
+        call(key) { return super[key()](); }
+    }
+    const receiver = new Derived();
+    const base = { get method() {
+        assert(this, receiver);
+        return function() { return this; };
+    } };
+    assert(receiver.call(() => {
+        Object.setPrototypeOf(Derived.prototype, base);
+        return "method";
+    }), receiver);
+}
+
 function test_template()
 {
     var a, b;
@@ -486,6 +761,14 @@ function test_argument_scope()
     f = function(a = eval("1"), b = () => arguments) { return b; };
     assert(f(12)()[0], 12);
 
+    f = function(read = () => arguments, value = (arguments = 17)) {
+        var arguments;
+        assert(arguments, 17);
+        arguments = 19;
+        assert(read(), 17);
+    };
+    f();
+
     (function() {
         "use strict";
         f = function(a = this) { return a; };
@@ -538,6 +821,10 @@ function test_argument_scope()
 function test_function_expr_name()
 {
     var f;
+
+    var observedName;
+    for (var key = class { static { observedName = this.name; } } in {}) {}
+    assert(observedName, "key");
 
     /* non strict mode test : assignment to the function name silently
        fails */
@@ -745,6 +1032,15 @@ test_constructor();
 test_prototype();
 test_arguments();
 test_class();
+test_class_auto_accessors();
+test_class_decorators();
+if (typeof ShadowRealm === "function") {
+    test_shadow_realm_evaluate();
+    test_shadow_realm_wrappers();
+    test_shadow_realm_import();
+}
+test_member_decorators();
+test_class_evaluation();
 test_template();
 test_template_skip();
 test_object_literal();

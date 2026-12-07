@@ -10,3 +10,7 @@ export { value2 as "string-export-2" };
 // Mixed: regular and string exports
 const mixed = "mixed-value";
 export { mixed as normalName, mixed as "string-name" };
+
+let star = "first";
+export { star as "*" };
+export function updateStar(value) { star = value; }
