@@ -62172,8 +62172,10 @@ static bool string_get_tzoffset(const uint8_t *sp, int *pp, int *tzp, bool stric
             hh = hh / 100;
         } else {
             mm = 0;
-            if (string_skip_char(sp, &p, ':')  /* optional separator */
-                    &&  !string_get_digits(sp, &p, &mm, 2, 2)) {
+            if (string_skip_char(sp, &p, ':')) {
+                if (!string_get_digits(sp, &p, &mm, 2, 2))
+                    return false;
+            } else if (strict) {
                 return false;
             }
         }
@@ -62369,11 +62371,15 @@ static bool js_date_parse_otherstring(const uint8_t *sp,
     while (string_skip_spaces(sp, &p)) {
         p_start = p;
         if ((c = sp[p]) == '+' || c == '-') {
-            if (has_time && string_get_tzoffset(sp, &p, &fields[8], false)) {
+            if (has_time) {
+                if (!string_get_tzoffset(sp, &p, &fields[8], false))
+                    return false;
                 *is_local = false;
             } else {
                 p++;
                 if (string_get_digits(sp, &p, &val, 1, 0)) {
+                    if (has_year)
+                        return false;
                     if (c == '-') {
                         if (val == 0) {
                             return false;
@@ -62396,16 +62402,20 @@ static bool js_date_parse_otherstring(const uint8_t *sp,
                         return false;
                     }
                     string_get_milliseconds(sp, &p, &fields[6]);
-                } else if (sp[p] != '\0' && sp[p] != ' ') {
+                } else if (sp[p] != '\0' && sp[p] != ' ' && sp[p] != '+' && sp[p] != '-') {
                     return false;
                 }
                 has_time = true;
+                /* A sign immediately following the clock starts a UTC offset. */
+                if (sp[p] == '+' || sp[p] == '-')
+                    continue;
             } else {
-                if (p - p_start > 2) {
+                if (p - p_start > 2 || val < 1 || val > 31) {
+                    if (has_year)
+                        return false;
+                    if (p - p_start <= 2)
+                        val += val < 50 ? 2000 : 1900;
                     fields[0] = val;
-                    has_year = true;
-                } else if (val < 1 || val > 31) {
-                    fields[0] = val + (val < 100) * 1900 + (val < 50) * 100;
                     has_year = true;
                 } else {
                     if (num_index == 3) {

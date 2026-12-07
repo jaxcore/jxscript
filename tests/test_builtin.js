@@ -816,6 +816,11 @@ function test_date()
     assert(Date.parse("2000-01-01T00:00:00.1000Z"), 946684800100);
     assert(Date.parse("2000-01-01T00:00:00+00:00"), 946684800000);
     //assert(Date.parse("2000-01-01T00:00:00+00:30"), 946686600000);
+    // Check the instant directly so two equally incorrect legacy parses cannot pass.
+    assert(Date.parse("1997-03-08 11:19:10-0700"), Date.UTC(1997, 2, 8, 18, 19, 10));
+    assert(Date.parse("1997-03-08 11:19-07"), Date.UTC(1997, 2, 8, 18, 19));
+    assert(Date.parse("1997-03-08 11:19+05:30"), Date.UTC(1997, 2, 8, 5, 49));
+    assert(Date.parse("1997-03-08 11:19:10-24:00"), NaN);
     var d = new Date("2000T00:00");  // Jan 1st 2000, 0:00:00 local time
     assert(typeof d === 'object' && d.toString() != 'Invalid Date');
     assert((new Date('Jan 1 2000')).toISOString(),
