@@ -1235,8 +1235,6 @@ static JSValue js_plain_difference(JSContext *ctx, JSValueConst self, int argc,
         int radix = smallest == DUR_HOUR ? 24 : smallest <= DUR_SECOND ? 60 : 1000;
         if (increment >= radix || radix % increment)
             return JS_ThrowRangeError(ctx, "invalid difference increment");
-    } else if (type != P_YEARMONTH && increment > 1 && largest != smallest) {
-        return JS_ThrowRangeError(ctx, "invalid calendar difference increment");
     }
     if (type == P_TIME) {
         int64_t delta = b.time - a->time;
