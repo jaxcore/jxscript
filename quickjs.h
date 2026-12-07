@@ -517,6 +517,14 @@ typedef void JSRuntimeFinalizer(JSRuntime *rt, void *arg);
 typedef struct JSGCObjectHeader JSGCObjectHeader;
 
 JS_EXTERN JSRuntime *JS_NewRuntime(void);
+#ifdef JXSCRIPT_ENABLE_JIT
+typedef struct {
+    uint64_t compilations;
+    uint64_t native_entries;
+    unsigned live_mappings;
+} JSJITStats;
+JS_EXTERN JSJITStats JS_GetJITStats(JSRuntime *rt);
+#endif
 /* info lifetime must exceed that of rt */
 JS_EXTERN void JS_SetRuntimeInfo(JSRuntime *rt, const char *info);
 /* use 0 to disable memory limit */

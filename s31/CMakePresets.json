@@ -32,6 +32,14 @@
       "cacheVariables": {
         "JAXCORE_INTL_PROFILE": "en"
       }
+    },
+    {
+      "name": "s31-jit",
+      "inherits": "s31-english-french",
+      "cacheVariables": {
+        "JXSCRIPT_ENABLE_JIT": "ON",
+        "SDKCONFIG_DEFAULTS": "sdkconfig.defaults;sdkconfig.jit.defaults"
+      }
     }
   ],
   "buildPresets": [
@@ -44,6 +52,10 @@
       "name": "s31-english-only",
       "displayName": "S31 English-Only",
       "configurePreset": "s31-english-only"
+    },
+    {
+      "name": "s31-jit",
+      "configurePreset": "s31-jit"
     }
   ]
 }

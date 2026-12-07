@@ -43,12 +43,7 @@
 #include <math.h>
 
 #ifdef JXSCRIPT_ENABLE_JIT
-#if !defined(__APPLE__) || !defined(__aarch64__) || defined(__arm64e__)
-#error "The experimental JIT requires macOS arm64"
-#endif
-#include <libkern/OSCacheControl.h>
-#include <pthread.h>
-#include <sys/mman.h>
+#include "jit/constant.h"
 #endif
 
 #include "cutils.h"
@@ -902,7 +897,7 @@ typedef struct JSFunctionBytecode {
     uint8_t is_intl_builtin : 1;
 #endif
 #ifdef JXSCRIPT_ENABLE_JIT
-    void *jit_code;
+    JXConstantCode jit_code;
     bool jit_checked;
 #endif
     uint8_t *byte_code_buf; /* (self pointer) */
@@ -2506,6 +2501,13 @@ void JS_SetRuntimeInfo(JSRuntime *rt, const char *s)
         rt->rt_info = s;
     }
 }
+
+#ifdef JXSCRIPT_ENABLE_JIT
+JSJITStats JS_GetJITStats(JSRuntime *rt)
+{
+    return (JSJITStats){ rt->jit_compilations, rt->jit_native_entries, rt->jit_live_mappings };
+}
+#endif
 
 void JS_FreeRuntime(JSRuntime *rt)
 {
@@ -18798,8 +18800,6 @@ static no_inline int js_prepare_tail_call(JSContext *ctx, JSTailCall *call,
 }
 
 #ifdef JXSCRIPT_ENABLE_JIT
-/* One movz/movn into w0 and one ret. mmap rounds each mapping to a page. */
-#define JIT_CONSTANT_CODE_SIZE (2 * sizeof(uint32_t))
 #define JIT_MAX_LIVE_MAPPINGS 8
 
 static void js_jit_compile_constant(JSRuntime *rt, JSFunctionBytecode *b)
@@ -18811,23 +18811,8 @@ static void js_jit_compile_constant(JSRuntime *rt, JSFunctionBytecode *b)
         rt->jit_live_mappings >= JIT_MAX_LIVE_MAPPINGS)
         return;
 
-    int value = get_i8(bc + 1);
-    uint32_t instructions[] = {
-        value < 0 ? 0x12800000u | ((uint32_t)~value << 5)
-                  : 0x52800000u | ((uint32_t)value << 5),
-        0xd65f03c0u, /* ret */
-    };
-    void *code = mmap(NULL, sizeof(instructions), PROT_READ | PROT_WRITE | PROT_EXEC,
-                      MAP_PRIVATE | MAP_ANON | MAP_JIT, -1, 0);
-    if (code == MAP_FAILED)
+    if (!jx_jit_emit_constant(get_i8(bc + 1), &b->jit_code))
         return;
-
-    pthread_jit_write_protect_np(0);
-    memcpy(code, instructions, sizeof(instructions));
-    pthread_jit_write_protect_np(1);
-    sys_icache_invalidate(code, sizeof(instructions));
-
-    b->jit_code = code;
     rt->jit_live_mappings++;
     rt->jit_compilations++;
 }
@@ -18995,9 +18980,8 @@ not_a_function:
 #ifdef JXSCRIPT_ENABLE_JIT
     if (!b->jit_checked)
         js_jit_compile_constant(rt, b);
-    if (b->jit_code) {
-        int32_t (*entry)(void) = (int32_t (*)(void))b->jit_code;
-        ret_val = js_int32(entry());
+    if (b->jit_code.entry) {
+        ret_val = js_int32(jx_jit_call_constant(&b->jit_code));
         rt->jit_native_entries++;
         goto done;
     }
@@ -39307,8 +39291,8 @@ static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b)
     int i;
 
 #ifdef JXSCRIPT_ENABLE_JIT
-    if (b->jit_code) {
-        munmap(b->jit_code, JIT_CONSTANT_CODE_SIZE);
+    if (b->jit_code.entry) {
+        jx_jit_release_constant(&b->jit_code);
         rt->jit_live_mappings--;
     }
 #endif

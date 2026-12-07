@@ -24,6 +24,24 @@ sh smoke-host.sh
 
 The host command compiles the same JavaScript engine core and C smoke test into `build-host/quickjs-smoke`. The firmware uses a 16 KiB main task stack and sets QuickJS's stack limit to 8 KiB.
 
+## Constant-return JIT smoke test
+
+From `jxscript/s31` with the ESP-IDF environment activated, build the opt-in RISC-V firmware.
+
+```sh
+profile=s31-jit
+cmake --preset "$profile"
+cmake --build --preset "$profile" --parallel
+```
+
+This preset dedicates 128 bytes of low-power RAM to the smoke firmware. ESP-IDF enables main-CPU execution for this reservation while retaining PMP protection for the rest of internal RAM. The JIT uses eight 8-byte slots and releases each slot with its bytecode function. The reservation must be exclusive to this backend while it runs. This profile does not run a low-power coprocessor program.
+
+The board test calls functions returning `42`, `-128`, and `127`, calls an interpreted increment function, and checks native-entry counters and slot cleanup. It repeats the test to exercise slot reuse. After running the firmware, expect this line twice on the serial monitor:
+
+```text
+S31 constant JIT PASS: compiled=3 native_entries=4 live_mappings=0
+```
+
 ## Run on an S31
 
 Connect an ESP32-S31 development board and identify its serial port. From the activated ESP-IDF shell, replace the port below with the board's port.

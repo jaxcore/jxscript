@@ -1,3 +1,4 @@
+#include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
 
@@ -39,6 +40,41 @@ static int run_smoke_test(JSContext *ctx)
     return status;
 }
 
+#ifdef JXSCRIPT_ENABLE_JIT
+static int run_constant_jit_test(JSContext *ctx)
+{
+    static const char script[] =
+        "(() => {"
+        "function answer() { return 42; }"
+        "function lower() { return -128; }"
+        "function upper() { return 127; }"
+        "function increment(n) { return n + 1; }"
+        "return answer() === 42 && answer() === 42 && lower() === -128"
+        " && upper() === 127 && increment(41) === 42;"
+        "})()";
+    JSRuntime *rt = JS_GetRuntime(ctx);
+    JSJITStats before = JS_GetJITStats(rt);
+    JSValue value = JS_Eval(ctx, script, sizeof(script) - 1, "jit-smoke.js", JS_EVAL_TYPE_GLOBAL);
+    if (JS_IsException(value))
+        return -1;
+    bool correct = JS_ToBool(ctx, value) == 1;
+    JS_FreeValue(ctx, value);
+    JS_RunGC(rt);
+    JSJITStats after = JS_GetJITStats(rt);
+    uint64_t compiled = after.compilations - before.compilations;
+    uint64_t entries = after.native_entries - before.native_entries;
+    if (!correct || compiled != 3 || entries != 4 || after.live_mappings != before.live_mappings) {
+        JS_ThrowInternalError(ctx, "S31 constant JIT: correct=%d compiled=%" PRIu64
+                              " native_entries=%" PRIu64 " live_mappings=%u",
+                              correct, compiled, entries, after.live_mappings);
+        return -1;
+    }
+    printf("S31 constant JIT PASS: compiled=3 native_entries=4 live_mappings=%u\n",
+           after.live_mappings);
+    return 0;
+}
+#endif
+
 void app_main(void)
 {
     JSRuntime *runtime = JS_NewRuntime();
@@ -50,7 +86,13 @@ void app_main(void)
     JS_SetMaxStackSize(runtime, 8 * 1024);
     JSContext *ctx = JS_NewContext(runtime);
     if (ctx) {
-        if (run_smoke_test(ctx) < 0) {
+        int status = run_smoke_test(ctx);
+#ifdef JXSCRIPT_ENABLE_JIT
+        /* The second run reuses slots released by the first. */
+        for (int pass = 0; status == 0 && pass < 2; pass++)
+            status = run_constant_jit_test(ctx);
+#endif
+        if (status < 0) {
             JSValue exception = JS_GetException(ctx);
             const char *message = JS_ToCString(ctx, exception);
             printf("QuickJS-NG smoke test FAIL: %s\n", message ? message : "JavaScript exception");

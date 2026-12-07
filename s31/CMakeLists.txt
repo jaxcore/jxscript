@@ -1,4 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 idf_build_set_property(MINIMAL_BUILD ON)
+if(JXSCRIPT_ENABLE_JIT)
+    set(COMPONENTS main ulp)
+endif()
 project(quickjs_s31)
