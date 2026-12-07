@@ -1622,10 +1622,9 @@ static int eval_buf(JSContext *ctx, const char *buf, size_t buf_len,
         free(s);
     }
 
-    if (local) {
-        ret = js_std_loop(ctx);
-        if (ret)
-            js_std_dump_error(ctx);
+    if (local && js_std_loop(ctx)) {
+        js_std_dump_error(ctx);
+        ret = -1;
     }
 
     JS_FreeCString(ctx, error_name);
