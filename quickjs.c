@@ -47666,9 +47666,8 @@ static int js_typed_array_get_length_unsafe(JSContext *ctx, JSValueConst obj)
     return p->u.array.count;
 }
 
-static JSValue js_typed_array___speciesCreate(JSContext *ctx,
-                                              JSValueConst this_val,
-                                              int argc, JSValueConst *argv);
+static JSValue js_typed_array_species_create(JSContext *ctx, int argc,
+                                             JSValueConst *argv, bool for_write);
 
 static JSValue js_array_every(JSContext *ctx, JSValueConst this_val,
                               int argc, JSValueConst *argv, int special)
@@ -47728,7 +47727,7 @@ static JSValue js_array_every(JSContext *ctx, JSValueConst this_val,
     case special_map | special_TA:
         args[0] = obj;
         args[1] = js_int32(len);
-        ret = js_typed_array___speciesCreate(ctx, JS_UNDEFINED, 2, args);
+        ret = js_typed_array_species_create(ctx, 2, args, true);
         if (JS_IsException(ret)) {
             goto exception;
         }
@@ -47813,7 +47812,7 @@ done:
         JSValue arr;
         args[0] = obj;
         args[1] = js_int32(n);
-        arr = js_typed_array___speciesCreate(ctx, JS_UNDEFINED, 2, args);
+        arr = js_typed_array_species_create(ctx, 2, args, true);
         if (JS_IsException(arr)) {
             goto exception;
         }
@@ -65316,7 +65315,7 @@ static JSValue js_create_typed_array_iterator(JSContext *ctx, JSValueConst this_
 }
 
 static JSValue js_typed_array_create(JSContext *ctx, JSValueConst ctor,
-                                     int argc, JSValueConst *argv)
+                                     int argc, JSValueConst *argv, bool for_write)
 {
     JSValue ret;
     int new_len;
@@ -65331,6 +65330,10 @@ static JSValue js_typed_array_create(JSContext *ctx, JSValueConst ctor,
     if (new_len < 0) {
         goto fail;
     }
+    if (for_write && typed_array_is_immutable(JS_VALUE_GET_OBJ(ret))) {
+        JS_ThrowTypeErrorImmutableArrayBuffer(ctx);
+        goto fail;
+    }
     if (argc == 1) {
         /* ensure that it is large enough */
         if (JS_ToLengthFree(ctx, &len, js_dup(argv[0]))) {
@@ -65338,17 +65341,17 @@ static JSValue js_typed_array_create(JSContext *ctx, JSValueConst ctor,
         }
         if (new_len < len) {
             JS_ThrowTypeError(ctx, "TypedArray length is too small");
-fail:
-            JS_FreeValue(ctx, ret);
-            return JS_EXCEPTION;
+            goto fail;
         }
     }
     return ret;
+fail:
+    JS_FreeValue(ctx, ret);
+    return JS_EXCEPTION;
 }
 
-static JSValue js_typed_array___speciesCreate(JSContext *ctx,
-                                              JSValueConst this_val,
-                                              int argc, JSValueConst *argv)
+static JSValue js_typed_array_species_create(JSContext *ctx, int argc,
+                                             JSValueConst *argv, bool for_write)
 {
     JSValueConst obj;
     JSObject *p;
@@ -65369,7 +65372,7 @@ static JSValue js_typed_array___speciesCreate(JSContext *ctx,
         ret = js_typed_array_constructor(ctx, JS_UNDEFINED, argc1, argv + 1,
                                          p->class_id);
     } else {
-        ret = js_typed_array_create(ctx, ctor, argc1, argv + 1);
+        ret = js_typed_array_create(ctx, ctor, argc1, argv + 1, for_write);
         JS_FreeValue(ctx, ctor);
     }
     return ret;
@@ -65443,7 +65446,7 @@ static JSValue js_typed_array_from(JSContext *ctx, JSValueConst this_val,
         goto exception;
     }
     v = js_int64(len);
-    r = js_typed_array_create(ctx, this_val, 1, vc(&v));
+    r = js_typed_array_create(ctx, this_val, 1, vc(&v), true);
     JS_FreeValue(ctx, v);
     if (JS_IsException(r)) {
         goto exception;
@@ -65490,7 +65493,7 @@ static JSValue js_typed_array_of(JSContext *ctx, JSValueConst this_val,
     int i;
 
     v = js_int32(argc);
-    obj = js_typed_array_create(ctx, this_val, 1, vc(&v));
+    obj = js_typed_array_create(ctx, this_val, 1, vc(&v), true);
     if (JS_IsException(obj)) {
         return obj;
     }
@@ -66148,8 +66151,11 @@ static JSValue js_typed_array_reverse(JSContext *ctx, JSValueConst this_val,
     if (len < 0) {
         return JS_EXCEPTION;
     }
+    p = JS_VALUE_GET_OBJ(this_val);
+    if (typed_array_is_immutable(p)) {
+        return JS_ThrowTypeErrorImmutableArrayBuffer(ctx);
+    }
     if (len > 0) {
-        p = JS_VALUE_GET_OBJ(this_val);
         switch (typed_array_size_log2(p->class_id)) {
         case 0: {
             uint8_t *p1 = p->u.array.u.uint8_ptr;
@@ -66249,7 +66255,7 @@ static JSValue js_typed_array_slice(JSContext *ctx, JSValueConst this_val,
 
     args[0] = this_val;
     args[1] = js_int32(count);
-    arr = js_typed_array___speciesCreate(ctx, JS_UNDEFINED, 2, args);
+    arr = js_typed_array_species_create(ctx, 2, args, true);
     if (JS_IsException(arr)) {
         goto exception;
     }
@@ -66337,7 +66343,7 @@ static JSValue js_typed_array_subarray(JSContext *ctx, JSValueConst this_val,
     args[3] = safe_const(js_int32(count));
     /* Omit the length argument for a length-tracking subarray. */
     nargs = ta->track_rab && JS_IsUndefined(argv[1]) ? 3 : 4;
-    arr = js_typed_array___speciesCreate(ctx, JS_UNDEFINED, nargs, args);
+    arr = js_typed_array_species_create(ctx, nargs, args, false);
     JS_FreeValue(ctx, ta_buffer);
     return arr;
 exception:
