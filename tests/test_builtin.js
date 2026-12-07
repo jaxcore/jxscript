@@ -112,6 +112,32 @@ function test_exception_capture_stack_trace_filter()
   assert(!o.stack.includes('log_stack'));
 }
 
+function test_exception_stack_storage()
+{
+    const format = Error.prepareStackTrace;
+    let calls = 0;
+    try {
+        Error.prepareStackTrace = () => { calls++; return undefined; };
+        const err = new Error();
+        const getter = Object.getOwnPropertyDescriptor(Error.prototype, "stack").get;
+        assert(!Object.hasOwn(err, "stack"));
+        assert(getter.call(err), undefined);
+        try {
+            throw err;
+        } catch (caught) {
+            assert(caught === err);
+        }
+        assert(calls, 1);
+        err.stack = "override";
+        assert(err.stack, "override");
+        assert(getter.call(err), undefined);
+        delete err.stack;
+        assert(err.stack, undefined);
+    } finally {
+        Error.prepareStackTrace = format;
+    }
+}
+
 function my_func(a, b)
 {
     return a + b;
@@ -1420,4 +1446,5 @@ test_exception_prepare_stack();
 test_exception_stack_size_limit();
 test_exception_capture_stack_trace();
 test_exception_capture_stack_trace_filter();
+test_exception_stack_storage();
 test_cur_pc();

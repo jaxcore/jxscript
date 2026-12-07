@@ -2066,7 +2066,7 @@ typedef struct JSClassShortDef {
 static JSClassShortDef const js_std_class_def[] = {
     { JS_ATOM_Object, NULL, NULL },                             /* JS_CLASS_OBJECT */
     { JS_ATOM_Array, js_array_finalizer, js_array_mark },       /* JS_CLASS_ARRAY */
-    { JS_ATOM_Error, NULL, NULL }, /* JS_CLASS_ERROR */
+    { JS_ATOM_Error, js_object_data_finalizer, js_object_data_mark }, /* JS_CLASS_ERROR */
     { JS_ATOM_Number, js_object_data_finalizer, js_object_data_mark }, /* JS_CLASS_NUMBER */
     { JS_ATOM_String, js_object_data_finalizer, js_object_data_mark }, /* JS_CLASS_STRING */
     { JS_ATOM_Boolean, js_object_data_finalizer, js_object_data_mark }, /* JS_CLASS_BOOLEAN */
@@ -6356,6 +6356,10 @@ fail:
         p->u.array.u.ptr = NULL;
         p->u.array.count = 0;
         break;
+    case JS_CLASS_ERROR:
+        /* A prepareStackTrace callback can itself return undefined. */
+        p->u.object_data = JS_UNINITIALIZED;
+        goto set_exotic;
     case JS_CLASS_NUMBER:
     case JS_CLASS_STRING:
     case JS_CLASS_BOOLEAN:
@@ -7851,6 +7855,7 @@ void JS_ComputeMemoryUsage(JSRuntime *rt, JSMemoryUsage *s)
                 }
             }
             break;
+        case JS_CLASS_ERROR:             /* captured stack */
         case JS_CLASS_NUMBER:            /* u.object_data */
         case JS_CLASS_STRING:            /* u.object_data */
         case JS_CLASS_BOOLEAN:           /* u.object_data */
@@ -8353,6 +8358,8 @@ static bool can_add_backtrace(JSValueConst obj)
     if (p->class_id != JS_CLASS_ERROR && p->class_id != JS_CLASS_DOM_EXCEPTION) {
         return false;
     }
+    if (p->class_id == JS_CLASS_ERROR && !JS_IsUninitialized(p->u.object_data))
+        return false;
     if (find_own_property1(p, JS_ATOM_stack)) {
         return false;
     }
@@ -8573,6 +8580,9 @@ done:
     if (JS_IsUndefined(ctx->error_back_trace)) {
         ctx->error_back_trace = js_dup(stack);
     }
+    if (JS_GetClassID(error_val) == JS_CLASS_ERROR)
+        set_value(ctx, &JS_VALUE_GET_OBJ(error_val)->u.object_data, js_dup(stack));
+    /* Explicit captureStackTrace targets and DOM exceptions keep an own property. */
     if (has_filter_func || can_add_backtrace(error_val)) {
         JS_DefinePropertyValue(ctx, error_val, JS_ATOM_stack, stack,
                                JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
@@ -19003,7 +19013,7 @@ static bool needs_backtrace(JSValue exc)
     if (p->class_id != JS_CLASS_ERROR) {
         return false;
     }
-    return !find_own_property1(p, JS_ATOM_stack);
+    return can_add_backtrace(exc);
 }
 
 /* Keep the operands alive after the current frame closes its variable
@@ -46908,7 +46918,33 @@ static JSValue js_error_toString(JSContext *ctx, JSValueConst this_val,
     return JS_ConcatString(ctx, name, msg);
 }
 
+static JSValue js_error_get_stack(JSContext *ctx, JSValueConst receiver)
+{
+    if (!JS_IsObject(receiver))
+        return JS_ThrowTypeErrorNotAnObject(ctx);
+    if (JS_GetClassID(receiver) != JS_CLASS_ERROR)
+        return JS_UNDEFINED;
+    JSValue stack = JS_VALUE_GET_OBJ(receiver)->u.object_data;
+    return JS_IsUninitialized(stack) ? js_empty_string(ctx->rt) : js_dup(stack);
+}
+
+static JSValue js_error_set_stack(JSContext *ctx, JSValueConst receiver, JSValueConst value)
+{
+    if (!JS_IsObject(receiver))
+        return JS_ThrowTypeErrorNotAnObject(ctx);
+    if (js_same_value(ctx, receiver, ctx->class_proto[JS_CLASS_ERROR]))
+        return JS_ThrowTypeError(ctx, "cannot overwrite Error.prototype.stack");
+    int owns = JS_GetOwnProperty(ctx, NULL, receiver, JS_ATOM_stack);
+    if (owns < 0)
+        return JS_EXCEPTION;
+    int ret = owns ? JS_SetProperty(ctx, receiver, JS_ATOM_stack, js_dup(value))
+                   : JS_DefinePropertyValueConst(ctx, receiver, JS_ATOM_stack, value,
+                                                 JS_PROP_C_W_E | JS_PROP_THROW);
+    return ret < 0 ? JS_EXCEPTION : JS_UNDEFINED;
+}
+
 static const JSCFunctionListEntry js_error_proto_funcs[] = {
+    JS_CGETSET_DEF("stack", js_error_get_stack, js_error_set_stack),
     JS_CFUNC_DEF("toString", 0, js_error_toString),
     JS_PROP_STRING_DEF("name", "Error", JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE),
     JS_PROP_STRING_DEF("message", "", JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE),
