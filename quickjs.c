@@ -61912,6 +61912,7 @@ static JSValue set_date_field(JSContext *ctx, JSValueConst this_val,
     double fields[9];
     int res, first_field, end_field, is_local, i, n;
     double d, a;
+    bool finite_args = true;
 
     d = NAN;
     first_field = (magic >> 8) & 0x0F;
@@ -61930,7 +61931,7 @@ static JSValue set_date_field(JSContext *ctx, JSValueConst this_val,
             return JS_EXCEPTION;
         }
         if (!isfinite(a)) {
-            res = false;
+            finite_args = false;
         }
         fields[first_field + i] = trunc(a);
     }
@@ -61939,7 +61940,7 @@ static JSValue set_date_field(JSContext *ctx, JSValueConst this_val,
         return JS_NAN;
     }
 
-    if (argc > 0) {
+    if (argc > 0 && finite_args) {
         d = set_date_fields(fields, is_local);
     }
 
@@ -64424,15 +64425,12 @@ static JSValue js_array_buffer_transfer(JSContext *ctx, JSValueConst this_val,
     if (abuf->shared) {
         return JS_ThrowTypeError(ctx, "cannot transfer a SharedArrayBuffer");
     }
-    if (magic == JS_ARRAY_BUFFER_TRANSFER_TO_IMMUTABLE && abuf->immutable) {
-        return JS_ThrowTypeErrorImmutableArrayBuffer(ctx);
-    }
     if (argc < 1 || JS_IsUndefined(argv[0])) {
         new_len = abuf->byte_length;
     } else if (JS_ToIndex(ctx, &new_len, argv[0])) {
         return JS_EXCEPTION;
     }
-    if (magic != JS_ARRAY_BUFFER_TRANSFER_TO_IMMUTABLE && abuf->immutable) {
+    if (abuf->immutable) {
         return JS_ThrowTypeErrorImmutableArrayBuffer(ctx);
     }
     if (abuf->detached) {
@@ -64590,6 +64588,13 @@ static JSValue js_array_buffer_slice(JSContext *ctx,
         }
     }
     new_len = max_int64(end - start, 0);
+    if (immutable) {
+        /* Argument coercion can detach or shrink the source. */
+        if (abuf->detached)
+            return JS_ThrowTypeErrorDetachedArrayBuffer(ctx);
+        if (abuf->byte_length < end)
+            return JS_ThrowRangeError(ctx, "source ArrayBuffer is too small");
+    }
     // note: difference between slice and sliceToImmutable is that the
     // latter does not have this step:
     //        1. Let _ctor_ be ? SpeciesConstructor(_O_, %ArrayBuffer%)
@@ -64634,11 +64639,12 @@ static JSValue js_array_buffer_slice(JSContext *ctx,
         goto fail;
     }
     /* must test again because of side effects */
-    if (abuf->detached || abuf->byte_length < start + new_len) {
+    if (!immutable && (abuf->detached || abuf->byte_length < start + new_len)) {
         JS_ThrowTypeErrorDetachedArrayBuffer(ctx);
         goto fail;
     }
-    memcpy(new_abuf->data, abuf->data + start, new_len);
+    if (new_len > 0)
+        memcpy(new_abuf->data, abuf->data + start, new_len);
     new_abuf->immutable = immutable;
     return new_obj;
 fail:
@@ -67061,7 +67067,7 @@ static JSValue js_dataview_get_byteLength(JSContext *ctx, JSValueConst this_val)
         return JS_EXCEPTION;
     }
     if (dataview_is_oob(p)) {
-        return JS_ThrowTypeErrorArrayBufferOOB(ctx);
+        return js_int32(0);
     }
     ta = p->u.typed_array;
     if (ta->track_rab) {
@@ -67081,7 +67087,7 @@ static JSValue js_dataview_get_byteOffset(JSContext *ctx, JSValueConst this_val)
         return JS_EXCEPTION;
     }
     if (dataview_is_oob(p)) {
-        return JS_ThrowTypeErrorArrayBufferOOB(ctx);
+        return js_int32(0);
     }
     ta = p->u.typed_array;
     return js_uint32(ta->offset);
@@ -67421,7 +67427,7 @@ typedef enum AtomicsOpEnum {
 static JSObject *js_atomics_get_buf(JSContext *ctx,
                                     JSValueConst obj, JSValueConst idx_val,
                                     JSArrayBuffer **pabuf,
-                                    uint64_t *pindex, int is_waitable)
+                                    uint64_t *pindex, int is_waitable, bool is_write)
 {
     JSObject *p;
     JSTypedArray *ta;
@@ -67461,6 +67467,10 @@ fail:
         JS_ThrowTypeErrorArrayBufferOOB(ctx);
         return NULL;
     }
+    if (is_write && abuf->immutable) {
+        JS_ThrowTypeErrorImmutableArrayBuffer(ctx);
+        return NULL;
+    }
     /* ValidateAtomicAccess snapshots the length before coercing the index. */
     length = p->u.array.count;
     if (JS_ToIndex(ctx, &idx, idx_val)) {
@@ -67494,7 +67504,7 @@ static JSValue js_atomics_op(JSContext *ctx,
     JSObject *p;
     JSValue ret;
 
-    p = js_atomics_get_buf(ctx, argv[0], argv[1], NULL, &idx, 0);
+    p = js_atomics_get_buf(ctx, argv[0], argv[1], NULL, &idx, 0, op != ATOMICS_OP_LOAD);
     if (!p) {
         return JS_EXCEPTION;
     }
@@ -67642,7 +67652,7 @@ static JSValue js_atomics_store(JSContext *ctx,
     JSObject *p;
     JSValue ret;
 
-    p = js_atomics_get_buf(ctx, argv[0], argv[1], NULL, &idx, 0);
+    p = js_atomics_get_buf(ctx, argv[0], argv[1], NULL, &idx, 0, true);
     if (!p) {
         return JS_EXCEPTION;
     }
@@ -67859,7 +67869,7 @@ static JSValue js_atomics_wait(JSContext *ctx,
     int ret, size_log2, res;
     double d;
 
-    p = js_atomics_get_buf(ctx, argv[0], argv[1], NULL, &idx, 2);
+    p = js_atomics_get_buf(ctx, argv[0], argv[1], NULL, &idx, 2, false);
     if (!p) {
         return JS_EXCEPTION;
     }
@@ -68007,7 +68017,7 @@ static JSValue js_atomics_notify(JSContext *ctx,
     JSArrayBuffer *abuf;
     JSAtomicsWaiter *waiter;
 
-    p = js_atomics_get_buf(ctx, argv[0], argv[1], &abuf, &idx, 1);
+    p = js_atomics_get_buf(ctx, argv[0], argv[1], &abuf, &idx, 1, false);
     if (!p) {
         return JS_EXCEPTION;
     }
