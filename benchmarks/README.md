@@ -41,3 +41,15 @@ python3 benchmarks/jit.py --logs off.log on.log
 ```
 
 On S31, each warmed method-call batch makes 32,000 calls, checks a sum of 1,344,000, and expects 32,000 native entries with the JIT enabled. Compare the on/off ratio within each target.
+
+## Mac Latin-1 encoder and HTTP server
+
+Use Release JXNode executables linked against the baseline and candidate JXScript revisions, with the JIT enabled in both. From the adjacent JXNode checkout, run the encoder with each executable and run the HTTP driver with both paths.
+
+```sh
+"$before" bench/latin1.cjs
+"$after" bench/latin1.cjs
+python3 bench/latin1-http.py "$before" "$after"
+```
+
+The encoder measures public `Buffer.from(header, 'latin1')` calls per second, including allocation, copying and a sampled output byte per call. The HTTP driver runs a plaintext Hello World handler on loopback. It verifies the response, warms up with 500 requests, then measures 5,000 fresh connections at concurrency 16 using ApacheBench. It reports medians across seven runs per binary and alternates their order.

@@ -29,11 +29,22 @@ bool jx_jit_emit(JXJitCode *out)
         0xb9800000, 0xb9800021, /* sign-extend each int32 field */
         0x8b010000, 0xd65f03c0, /* add x0,x0,x1; ret */
     };
+    /* x0 = little-endian code units, x1 = uninitialized JSValue slots,
+       w2 = positive length, x3 = input stride (1 or 2). */
+    static const uint32_t latin1[] = {
+        0x39400004, /* ldrb w4, [x0] */
+        0x8b030000, /* add x0, x0, x3 */
+        0xa8817c24, /* stp x4, xzr, [x1], #16 */
+        0x71000442, /* subs w2, w2, #1 */
+        0x54ffff81, /* b.ne loop */
+        0xd65f03c0, /* ret */
+    };
     const uint32_t *instructions = sum_loop;
     size_t size = sizeof(sum_loop);
     switch (out->kind) {
     case JX_JIT_CONSTANT: instructions = constant; size = sizeof(constant); break;
     case JX_JIT_FIELD: instructions = field; size = sizeof(field); break;
+    case JX_JIT_LATIN1: instructions = latin1; size = sizeof(latin1); break;
     case JX_JIT_METHOD:
     case JX_JIT_FIELD_ADD: instructions = fields_add; size = sizeof(fields_add); break;
     default: break;

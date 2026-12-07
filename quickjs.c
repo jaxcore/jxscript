@@ -19035,12 +19035,98 @@ static bool js_jit_call_method(JSContext *ctx, JSFunctionBytecode *b,
     return true;
 }
 
+#ifdef __APPLE__
+static JSValue js_string_charCodeAt(JSContext *, JSValueConst, int, JSValueConst *);
+
+static bool js_jit_match_latin1(JSFunctionBytecode *b)
+{
+    /* for (let i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 255;
+       return out;  Match both branches as well as the empty entry stack. */
+    static const uint8_t prefix[] = {
+        OP_set_loc_uninitialized, 0, 0, OP_push_0, OP_put_loc0,
+        OP_get_loc_check, 0, 0, OP_get_arg0, OP_get_length, OP_lt, OP_if_false8, 32,
+        OP_get_arg1, OP_get_loc_check, 0, 0, OP_get_arg0, OP_get_field2,
+    };
+    static const uint8_t suffix[] = {
+        OP_get_loc_check, 0, 0, OP_call_method, 1, 0, OP_push_i16, 255, 0, OP_and,
+        OP_put_array_el, OP_get_loc_check, 0, 0, OP_post_inc, OP_put_loc_check, 0, 0,
+        OP_drop, OP_goto8, (uint8_t)-38, OP_get_arg1, OP_return,
+    };
+    const uint8_t *bc = b->byte_code_buf;
+    if (b->byte_code_len != sizeof(prefix) + 4 + sizeof(suffix) ||
+        b->arg_count != 2 || b->var_count != 1 || b->var_ref_count ||
+        memcmp(bc, prefix, sizeof(prefix)) ||
+        memcmp(bc + sizeof(prefix) + 4, suffix, sizeof(suffix)))
+        return false;
+    JSAtom atom = get_u32(bc + sizeof(prefix));
+    if (__JS_AtomIsTaggedInt(atom) || atom == JS_ATOM_length)
+        return false;
+    b->jit_fields.atom[0] = atom;
+    b->jit_code.kind = JX_JIT_LATIN1;
+    return true;
+}
+
+static bool js_jit_latin1(JSContext *ctx, JSFunctionBytecode *b, JSValue *args, JSValue *out)
+{
+    _Static_assert(sizeof(JSValue) == 16 && offsetof(JSValue, u) == 0 &&
+                   offsetof(JSValue, tag) == 8 && JS_TAG_INT == 0, "ARM64 integer slot layout");
+    if (!tag_is_string(JS_VALUE_GET_TAG(args[0])) || JS_VALUE_GET_TAG(args[1]) != JS_TAG_OBJECT ||
+        ctx->rt->interrupt_handler)
+        return false;
+    uint32_t len = string_rope_get_len(args[0]);
+    JSObject *array = JS_VALUE_GET_OBJ(args[1]);
+    /* Only fill holes in a pre-sized, ordinary, extensible array. Live entries
+       need reference-counted replacement and exotic stores may run user code. */
+    if (!len || len > 16384 || array->class_id != JS_CLASS_ARRAY || !array->fast_array ||
+        !array->extensible || array->u.array.count || !ctx->std_array_prototype ||
+        array->shape->proto != JS_VALUE_GET_OBJ(ctx->class_proto[JS_CLASS_ARRAY]) ||
+        JS_VALUE_GET_TAG(array->prop[0].u.value) != JS_TAG_INT ||
+        JS_VALUE_GET_INT(array->prop[0].u.value) != (int)len)
+        return false;
+    if (JS_VALUE_GET_TAG(ctx->class_proto[JS_CLASS_STRING]) != JS_TAG_OBJECT)
+        return false;
+    JSObject *proto = JS_VALUE_GET_OBJ(ctx->class_proto[JS_CLASS_STRING]);
+    const JSValue *method = js_jit_own_field(proto, b->jit_fields.atom[0], &b->jit_fields.slot[0]);
+    if (!method || !JS_IsCFunction(ctx, *method, js_string_charCodeAt, 0))
+        return false;
+    if (!b->jit_code.entry && !js_jit_install(ctx->rt, &b->jit_code))
+        return false;
+    if (array->u.array.u1.size < len && expand_fast_array(ctx, array, len)) {
+        /* Replay ordinary element stores on allocation failure so any partial
+           writes and exception are observed at the interpreter's usual point. */
+        JS_FreeValue(ctx, JS_GetException(ctx));
+        return false;
+    }
+    typedef void (*Encode)(const void *, JSValue *, uint32_t, uintptr_t);
+    Encode encode = (Encode)b->jit_code.entry;
+    JSStringRopeIter iter;
+    string_rope_iter_init(&iter, args[0]);
+    JSString *leaf;
+    JSValue *dst = array->u.array.u.values;
+    while ((leaf = string_rope_iter_next(&iter))) {
+        if (!leaf->len)
+            continue;
+        encode(leaf->is_wide_char ? (const void *)str16(leaf) : (const void *)str8(leaf),
+               dst, leaf->len, leaf->is_wide_char ? 2 : 1);
+        dst += leaf->len;
+        ctx->rt->jit_native_entries++;
+    }
+    array->u.array.count = len;
+    *out = js_dup(args[1]);
+    return true;
+}
+#endif
+
 static void js_jit_compile(JSRuntime *rt, JSFunctionBytecode *b)
 {
     const uint8_t *bc = b->byte_code_buf;
     b->jit_checked = true;
     if (b->func_kind != JS_FUNC_NORMAL || rt->jit_live_mappings >= JIT_MAX_LIVE_MAPPINGS)
         return;
+#ifdef __APPLE__
+    if (js_jit_match_latin1(b))
+        return; /* install on the first eligible input */
+#endif
     if (b->byte_code_len == 3 && bc[0] == OP_push_i8 && bc[2] == OP_return) {
         b->jit_code.kind = JX_JIT_CONSTANT;
         b->jit_code.literal = get_i8(bc + 1);
@@ -19215,6 +19301,13 @@ not_a_function:
 #ifdef JXSCRIPT_ENABLE_JIT
     if (!b->jit_checked)
         js_jit_compile(rt, b);
+#ifdef __APPLE__
+    if (b->jit_code.kind == JX_JIT_LATIN1) {
+        if (js_jit_latin1(ctx, b, arg_buf, &ret_val))
+            goto done;
+        goto restart;
+    }
+#endif
     if (b->jit_code.kind == JX_JIT_METHOD) {
         if (js_jit_call_method(ctx, b, arg_buf, var_refs, &ret_val))
             goto done;
