@@ -8,7 +8,9 @@ The fork adds embedded build profiles, compact international formatting, a lazy 
 
 ## ECMAScript and Test262
 
-The all-enabled macOS desktop build passed **53,121 of 53,125 files** and **102,033 of 102,037 executions** in the pinned Test262 suite, with zero skips or exclusions. One Annex B file expects an implicit `arguments` binding to retain its original value after a block function declaration. Three files explicitly test the `nonextensible-applies-to-private` proposal. The raw totals include all four failures. [Whole-suite results and build settings](compatibility/reports/test262-desktop-overview.md) · [Suggested revisions for Test262 maintainers](docs/test262-suggested-revisions.md)
+Against Test262 main on December 4, 2026, the all-enabled macOS desktop build passed **53,575 of 53,828 files (99.530%)**, with 253 failing and zero skipped. [December results and comparison with March](compatibility/reports/test262-2026-12-04.md)
+
+On the March 17, 2026 revision, the same build passed **53,121 of 53,125 files** and **102,033 of 102,037 executions** in the pinned Test262 suite, with zero skips or exclusions. One Annex B file expects an implicit `arguments` binding to retain its original value after a block function declaration. Three files explicitly test the `nonextensible-applies-to-private` proposal. The raw totals include all four failures. [Whole-suite results and build settings](compatibility/reports/test262-desktop-overview.md) · [Suggested revisions for Test262 maintainers](docs/test262-suggested-revisions.md)
 
 On the optional-Atomics branch, the default portable profile includes Atomics, `waitAsync`, the six Uint8Array Base64 and hex methods, and explicit resource management. This profile passes 82,146 Test262 executions. Set `-DJAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT=OFF` to omit `using`, `await using` and the disposal builtins on smaller targets. [Atomics configuration](docs/optional-atomics.md) · [Uint8Array codecs](docs/uint8array-codecs.md) · [Explicit resource management measurements and reproduction](docs/explicit-resource-management.md)
 
