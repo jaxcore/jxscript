@@ -8,7 +8,7 @@ The fork adds embedded build profiles, compact international formatting, a lazy 
 
 ## ECMAScript and Test262
 
-JXScript follows ECMAScript when pinned tests disagree. One Annex B test and two staging tests expect different values for `arguments` after the same kind of block declaration. The whole-suite report counts the older Annex B expectation as a failure. [Example, specification rule, and conflicting tests](docs/annex-b-arguments.md)
+The all-enabled macOS desktop build passed **53,121 of 53,125 files** and **102,033 of 102,037 executions** in the pinned Test262 suite, with zero skips or exclusions. One Annex B file expects an implicit `arguments` binding to retain its original value after a block function declaration. Three files explicitly test the `nonextensible-applies-to-private` proposal. The raw totals include all four failures. [Whole-suite results and build settings](compatibility/reports/test262-desktop-overview.md) · [Suggested revisions for Test262 maintainers](docs/test262-suggested-revisions.md)
 
 On the optional-Atomics branch, the default portable profile includes Atomics, `waitAsync`, the six Uint8Array Base64 and hex methods, and explicit resource management. This profile passes 82,146 Test262 executions. Set `-DJAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT=OFF` to omit `using`, `await using` and the disposal builtins on smaller targets. [Atomics configuration](docs/optional-atomics.md) · [Uint8Array codecs](docs/uint8array-codecs.md) · [Explicit resource management measurements and reproduction](docs/explicit-resource-management.md)
 
