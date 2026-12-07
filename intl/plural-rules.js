@@ -25,8 +25,9 @@ function initializePluralRules(instance, locales, options) {
     choice(opts, "localeMatcher", "best fit", ["lookup", "best fit"]);
     const type = choice(opts, "type", "cardinal", ["cardinal", "ordinal"]);
     const notation = choice(opts, "notation", "standard", ["standard", "compact", "engineering", "scientific"]);
+    const compactDisplay = choice(opts, "compactDisplay", "short", ["short", "long"]);
     match ??= pluralMatch(lookup()) || pluralMatch("en");
-    const numberOptions = {__proto__: null, notation};
+    const numberOptions = {__proto__: null, notation, compactDisplay};
     // NumberFormat reads and coerces each digit option in specification order.
     for (const key of [...pluralDigitKeys, ...pluralRoundingKeys])
         Object.defineProperty(numberOptions, key, {get() { return opts[key]; }});
@@ -74,6 +75,7 @@ const pluralMethods = {
     resolvedOptions() {
         const {locale, type, notation, number, rule} = pluralState(this);
         const result = {locale, type, notation};
+        if (notation === "compact") result.compactDisplay = number.options.compactDisplay;
         for (const key of pluralDigitKeys)
             if (number.options[key] !== undefined) result[key] = number.options[key];
         result.pluralCategories = pluralCategories.filter((_, index) => rule[0] & (1 << index));
