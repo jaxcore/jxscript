@@ -1,0 +1,1146 @@
+{
+  "version": "31.0.1",
+  "revision": "a9029cfca4672f5d8e910b5b33938839a4b326ed",
+  "node": "v24.19.0",
+  "runnerSHA256": "ae31b820c692c0794fe288415616280984d107c197b61c08892e91bef0970ea7",
+  "profile": "DOM Level 1 HTML",
+  "heapLimitMiB": 8,
+  "files": [
+    {
+      "file": "level1/html.js",
+      "tests": [
+        {
+          "name": "documentgetdoctypenodtd",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 1,
+          "error": "Error: documentGetDocTypeNoDTDAssert: expected null, got undefined"
+        },
+        {
+          "name": "hc_attrcreatedocumentfragment",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 0,
+          "error": "TypeError: Unsupported element name"
+        },
+        {
+          "name": "hc_attrcreatetextnode",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_attrcreatetextnode2",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_attreffectivevalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_attrgetvalue1",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_attrname",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_attrspecifiedvalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_attrspecifiedvaluechanged",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdataappenddata",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdataappenddatagetdata",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatadeletedatabegining",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatadeletedataend",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatadeletedataexceedslength",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatadeletedatagetlengthanddata",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_characterdatadeletedatamiddle",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatagetdata",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatagetlength",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdataindexsizeerrdeletedatacountnegative",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdataindexsizeerrdeletedataoffsetgreater",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdataindexsizeerrdeletedataoffsetnegative",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdataindexsizeerrinsertdataoffsetgreater",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdataindexsizeerrinsertdataoffsetnegative",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdataindexsizeerrreplacedatacountnegative",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdataindexsizeerrreplacedataoffsetgreater",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdataindexsizeerrreplacedataoffsetnegative",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_characterdataindexsizeerrsubstringnegativeoffset",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdataindexsizeerrsubstringoffsetgreater",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatainsertdatabeginning",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatainsertdataend",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatainsertdatamiddle",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatareplacedatabegining",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatareplacedataend",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatareplacedataexceedslengthofarg",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatareplacedataexceedslengthofdata",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatareplacedatamiddle",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatasetnodevalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_characterdatasubstringexceedsvalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_characterdatasubstringvalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_commentgetcomment",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_documentcreateattribute",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_documentcreatecomment",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 3
+        },
+        {
+          "name": "hc_documentcreatedocumentfragment",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 4
+        },
+        {
+          "name": "hc_documentcreateelement",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 3
+        },
+        {
+          "name": "hc_documentcreateelementcasesensitive",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 4
+        },
+        {
+          "name": "hc_documentcreatetextnode",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 3
+        },
+        {
+          "name": "hc_documentgetdoctype",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 0,
+          "error": "TypeError: cannot read property 'name' of undefined"
+        },
+        {
+          "name": "hc_documentgetelementsbytagnamelength",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_documentgetelementsbytagnametotallength",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_documentgetelementsbytagnamevalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_documentgetimplementation",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 0,
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "hc_documentgetrootnode",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_documentinvalidcharacterexceptioncreateattribute1",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_documentinvalidcharacterexceptioncreateelement1",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 1,
+          "error": "Error: throw_INVALID_CHARACTER_ERR"
+        },
+        {
+          "name": "hc_domimplementationfeaturenoversion",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 0,
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "hc_domimplementationfeaturenull",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 0,
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "hc_domimplementationfeaturexml",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 0,
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "hc_elementaddnewattribute",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementassociatedattribute",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementchangeattributevalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementcreatenewattribute",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 3
+        },
+        {
+          "name": "hc_elementgetattributenode",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementgetattributenodenull",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementgetelementempty",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementgetelementsbytagname",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementgetelementsbytagnameaccessnodelist",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_elementgetelementsbytagnamenomatch",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementgetelementsbytagnamespecialvalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementgettagname",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementinuseattributeerr",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementinvalidcharacterexception1",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementnormalize",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 0,
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "hc_elementnotfounderr",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementremoveattribute",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementremoveattributeaftercreate",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementremoveattributenode",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_elementreplaceattributewithself",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementreplaceexistingattribute",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementreplaceexistingattributegevalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_elementretrieveallattributes",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementretrieveattrvalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_elementretrievetagname",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_elementsetattributenodenull",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_entitiesremovenameditem1",
+          "reference": "pass",
+          "status": "skipped",
+          "error": "Empty upstream test body"
+        },
+        {
+          "name": "hc_entitiessetnameditem1",
+          "reference": "pass",
+          "status": "skipped",
+          "error": "Empty upstream test body"
+        },
+        {
+          "name": "hc_namednodemapchildnoderange",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 4
+        },
+        {
+          "name": "hc_namednodemapgetnameditem",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_namednodemapinuseattributeerr",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_namednodemapnotfounderr",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_namednodemapnumberofnodes",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_namednodemapremovenameditem",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_namednodemapreturnattrnode",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_namednodemapreturnfirstitem",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 1,
+          "error": "Error: deepEqual: expected title,class, got class,title"
+        },
+        {
+          "name": "hc_namednodemapreturnlastitem",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 1,
+          "error": "Error: deepEqual: expected title,class, got class,title"
+        },
+        {
+          "name": "hc_namednodemapreturnnull",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_namednodemapsetnameditem",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_namednodemapsetnameditemreturnvalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_namednodemapsetnameditemthatexists",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_namednodemapsetnameditemwithnewvalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeappendchild",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeappendchildchildexists",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_nodeappendchilddocfragment",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeappendchildgetnodename",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeappendchildnodeancestor",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeattributenodeattribute",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeattributenodename",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeattributenodevalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodechildnodes",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 8
+        },
+        {
+          "name": "hc_nodechildnodesappendchild",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 8
+        },
+        {
+          "name": "hc_nodechildnodesempty",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodecloneattributescopied",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 1,
+          "error": "Error: deepEqual: expected title,class, got class,title"
+        },
+        {
+          "name": "hc_nodeclonefalsenocopytext",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeclonegetparentnull",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeclonenodefalse",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_nodeclonenodetrue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeclonetruecopytext",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodecommentnodeattributes",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodecommentnodename",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodecommentnodetype",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodecommentnodevalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodedocumentfragmentnodename",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodedocumentfragmentnodetype",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodedocumentfragmentnodevalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_nodedocumentnodeattribute",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodedocumentnodename",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodedocumentnodetype",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodedocumentnodevalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeelementnodeattributes",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 1,
+          "error": "Error: deepEqual: expected title,class, got class,title"
+        },
+        {
+          "name": "hc_nodeelementnodename",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeelementnodetype",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeelementnodevalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodegetfirstchild",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodegetfirstchildnull",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodegetlastchild",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodegetlastchildnull",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodegetnextsibling",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodegetnextsiblingnull",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodegetownerdocument",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodegetownerdocumentnull",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodegetprevioussibling",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodegetprevioussiblingnull",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodehaschildnodes",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodehaschildnodesfalse",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeinsertbefore",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeinsertbeforedocfragment",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_nodeinsertbeforenewchildexists",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeinsertbeforenodeancestor",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeinsertbeforenodename",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeinsertbeforerefchildnonexistent",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeinsertbeforerefchildnull",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodelistindexequalzero",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodelistindexgetlength",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodelistindexgetlengthofemptylist",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodelistindexnotzero",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodelistreturnfirstitem",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodelistreturnlastitem",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodelisttraverselist",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 15
+        },
+        {
+          "name": "hc_nodeparentnode",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodeparentnodenull",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_noderemovechild",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_noderemovechildgetnodename",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_noderemovechildnode",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 16
+        },
+        {
+          "name": "hc_noderemovechildoldchildnonexistent",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodereplacechild",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodereplacechildnewchildexists",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_nodereplacechildnodeancestor",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodereplacechildnodename",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodereplacechildoldchildnonexistent",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodetextnodeattribute",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodetextnodename",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodetextnodetype",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodetextnodevalue",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_nodevalue01",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_nodevalue02",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_nodevalue04",
+          "reference": "pass",
+          "status": "fail",
+          "assertions": 2,
+          "error": "TypeError: cannot read property 'nodeValue' of undefined"
+        },
+        {
+          "name": "hc_nodevalue05",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_nodevalue06",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 2
+        },
+        {
+          "name": "hc_textindexsizeerrnegativeoffset",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_textindexsizeerroffsetoutofbounds",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_textparseintolistofelements",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_textsplittextfour",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_textsplittextone",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_textsplittextthree",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_textsplittexttwo",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        },
+        {
+          "name": "hc_textwithnomarkup",
+          "reference": "pass",
+          "status": "pass",
+          "assertions": 1
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "pass": 169,
+    "fail": 14,
+    "skipped": 2,
+    "blocked": 0,
+    "referenceFail": 0
+  }
+}

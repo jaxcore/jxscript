@@ -886,13 +886,25 @@ static JSValue js_new_agent(JSContext *ctx)
     return agent;
 }
 
+/* Load the same optional locale packs a desktop or firmware host can supply. */
+static JSContext *new_test_context(JSRuntime *rt)
+{
+    JSContext *ctx = JS_NewContext(rt);
+    const char *locale_directory = getenv("JAXCORE_TEST_LOCALE_DIR");
+    if (ctx && locale_directory && JS_SetFormatLocaleDirectory(ctx, locale_directory) < 0) {
+        JS_FreeContext(ctx);
+        return NULL;
+    }
+    return ctx;
+}
+
 static JSValue js_createRealm(JSContext *ctx, JSValueConst this_val,
                               int argc, JSValueConst *argv)
 {
     JSContext *ctx1;
     JSValue ret;
 
-    ctx1 = JS_NewContext(JS_GetRuntime(ctx));
+    ctx1 = new_test_context(JS_GetRuntime(ctx));
     if (!ctx1)
         return JS_ThrowOutOfMemory(ctx);
     ret = add_helpers1(ctx1);
@@ -923,15 +935,15 @@ static JSValue add_helpers1(JSContext *ctx)
 
     JS_SetPropertyStr(ctx, global_obj, "print",
                       JS_NewCFunction(ctx, js_print_262, "print", 1));
-    JS_SetPropertyStr(ctx, global_obj, "gc",
-                      JS_NewCFunction(ctx, js_gc, "gc", 0));
+    JSValue gc = JS_NewCFunction(ctx, js_gc, "gc", 0);
+    JS_SetPropertyStr(ctx, global_obj, "gc", JS_DupValue(ctx, gc));
 
     is_html_dda = JS_NewCFunction(ctx, js_IsHTMLDDA, "IsHTMLDDA", 0);
     JS_SetIsHTMLDDA(ctx, is_html_dda);
-#define N 7
+#define N 8
     static const char *props[N] = {
         "detachArrayBuffer", "evalScript", "codePointRange",
-        "agent", "global", "createRealm", "IsHTMLDDA",
+        "agent", "global", "createRealm", "IsHTMLDDA", "gc",
     };
     JSValue values[N] = {
         JS_NewCFunction(ctx, js_detachArrayBuffer, "detachArrayBuffer", 1),
@@ -941,6 +953,7 @@ static JSValue add_helpers1(JSContext *ctx)
         JS_DupValue(ctx, global_obj),
         JS_NewCFunction(ctx, js_createRealm, "createRealm", 0),
         is_html_dda,
+        gc,
     };
     /* $262 special object used by the tests */
     obj262 = JS_NewObjectFromStr(ctx, N, props, values);
@@ -1207,6 +1220,9 @@ void load_config(const char *filename, const char *ignore)
             namelist_add(&exclude_list, base_name, p);
             break;
         case SECTION_FEATURES:
+#ifndef JAXCORE_JS_LEGACY_REGEXP
+            if (str_equal(p, "legacy-regexp")) q = "skip";
+#endif
             if (!q || str_equal(q, "yes") || (!CC_IS_TCC && str_equal(q, "!tcc")))
                 str_append(&harness_features, " ", p);
             else
@@ -1724,7 +1740,7 @@ JSContext *JS_NewCustomContext(JSRuntime *rt)
     JSContext *ctx;
     JSValue obj;
 
-    ctx = JS_NewContext(rt);
+    ctx = new_test_context(rt);
     if (ctx && local) {
         js_init_module_std(ctx, "qjs:std");
         js_init_module_os(ctx, "qjs:os");
@@ -2005,7 +2021,7 @@ int run_test262_harness_test(ThreadLocalStorage *tls, const char *filename,
     }
     JS_SetDumpFlags(rt, JS_DUMP_LEAKS);
     JS_SetRuntimeOpaque(rt, tls);
-    ctx = JS_NewContext(rt);
+    ctx = new_test_context(rt);
     if (ctx == NULL) {
         JS_FreeRuntime(rt);
         fatal(1, "JS_NewContext failure");

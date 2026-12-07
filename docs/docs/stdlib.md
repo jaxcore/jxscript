@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Standard library
 
-The standard libary is provided as part of the `qjs` executable and the `quickjs-libc.c` source file
+The standard libary is provided as part of the `jxscript` executable and the `quickjs-libc.c` source file
 and it's not part of the core engine.
 
 ## Globals

@@ -1,0 +1,24 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "desktop",
+      "displayName": "Desktop",
+      "binaryDir": "${sourceDir}/build/desktop",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "desktop",
+      "displayName": "Desktop",
+      "configurePreset": "desktop",
+      "targets": [
+        "qjs_exe"
+      ],
+      "configuration": "Release"
+    }
+  ]
+}

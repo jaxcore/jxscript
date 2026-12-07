@@ -1,0 +1,89 @@
+{
+  "profile": "static-range",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 14,
+    "fail": 0,
+    "unsupported": 3,
+    "blocked": 0,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "ranges/StaticRange-constructor.html",
+      "tests": [
+        {
+          "name": "Construct static range with Element container",
+          "status": "pass"
+        },
+        {
+          "name": "Construct static range with Text container",
+          "status": "pass"
+        },
+        {
+          "name": "Construct static range with Element startContainer and Text endContainer",
+          "status": "pass"
+        },
+        {
+          "name": "Construct static range with Text startContainer and Element endContainer",
+          "status": "pass"
+        },
+        {
+          "name": "Construct static range with ProcessingInstruction container",
+          "status": "unsupported",
+          "reason": "XML processing instructions are deferred."
+        },
+        {
+          "name": "Construct static range with Comment container",
+          "status": "pass"
+        },
+        {
+          "name": "Construct static range with CDATASection container",
+          "status": "unsupported",
+          "reason": "XML document parsing is deferred."
+        },
+        {
+          "name": "Construct static range with Document container",
+          "status": "pass"
+        },
+        {
+          "name": "Construct static range with DocumentFragment container",
+          "status": "pass"
+        },
+        {
+          "name": "Construct collapsed static range",
+          "status": "pass"
+        },
+        {
+          "name": "Construct inverted static range",
+          "status": "pass"
+        },
+        {
+          "name": "Construct static range with offset greater than length",
+          "status": "pass"
+        },
+        {
+          "name": "Construct static range with standalone Node container",
+          "status": "pass"
+        },
+        {
+          "name": "Construct static range with endpoints in disconnected trees",
+          "status": "pass"
+        },
+        {
+          "name": "Construct static range with endpoints in disconnected documents",
+          "status": "unsupported",
+          "reason": "Fixture builds an XML document."
+        },
+        {
+          "name": "Throw on DocumentType or Attr container",
+          "status": "pass"
+        },
+        {
+          "name": "Throw on missing or invalid arguments",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

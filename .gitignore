@@ -12,3 +12,15 @@ CMakeUserPresets.json
 fuzz
 .vscode/
 microbench*.txt
+
+# Optional upstream compatibility checkouts, each retaining its own Git history.
+/compatibility/react/
+/compatibility/vue/
+/compatibility/preact/
+/compatibility/nextjs/
+/compatibility/jsdom/
+/compatibility/wpt/
+
+/compatibility/angular/
+
+/compatibility/mantine/

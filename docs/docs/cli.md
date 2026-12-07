@@ -2,16 +2,16 @@
 sidebar_position: 4
 ---
 
-# The qjs and qjsc CLI tools
+# The jxscript and qjsc CLI tools
 
-## `qjs` - The QuickJS JavaScript interpreter
+## `jxscript` - The JXScript shell
 
-The `qjs` executable runs the JavaScript interpreter. It includes a simple standard
+The `jxscript` executable runs the JavaScript interpreter. It includes a simple standard
 library and REPL.
 
 ```
-$ qjs
-usage: qjs [options] [file [args]]
+$ jxscript --help
+usage: jxscript [options] [file [args]]
 -h  --help         list options
 -e  --eval EXPR    evaluate EXPR
 -i  --interactive  go to interactive mode
@@ -57,16 +57,16 @@ DUMP_SHAPES        0x80000  /* dump shapes in JS_FreeRuntime */
 
 ### Creating standalone executables
 
-With the `qjs` CLI it's possible to create standalone executables that will bundle the given JavaScript file
+With the `jxscript` CLI it's possible to create standalone executables that will bundle the given JavaScript file
 alongside the binary.
 
 ```
-$ qjs -c app.js -o app --exe qjs
+$ jxscript -c app.js -o app --exe jxscript
 ```
 
-The resulting `app` binary will have the same runtime dependencies as the `qjs` binary. This is acomplished
+The resulting `app` binary will have the same runtime dependencies as the `jxscript` binary. This is acomplished
 by compiling the target JavaScript file to bytecode and adding it a copy of the executable, with a little
-trailer to help locate it. `--exe` expects the absolute path to `qjs`, e.g., `~/bin/qjs` or `$HOME/bin/qjs`.
+trailer to help locate it. `--exe` expects the absolute path to `jxscript`, e.g., `~/bin/jxscript` or `$HOME/bin/jxscript`.
 
 Rather than using the current executable, it's possible to use the `--exe` switch to create standalone
 executables for other platforms.

@@ -1,0 +1,223 @@
+{
+  "profile": "table-structure",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 34,
+    "fail": 9,
+    "blocked": 1,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/tFoot.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/tHead.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/caption-methods.html",
+      "tests": [
+        {
+          "name": "createCaption method creates new caption if existing caption is not in html namespace",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "createCaption method returns the first caption element child of the table",
+          "status": "pass"
+        },
+        {
+          "name": "createCaption method creates a new caption and inserts it as the first node of the table element",
+          "status": "pass"
+        },
+        {
+          "name": "createCaption will not create new caption if one exists",
+          "status": "pass"
+        },
+        {
+          "name": "createCaption will not copy table's prefix",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        },
+        {
+          "name": "deleteCaption method removes the first caption element child of the table element",
+          "status": "pass"
+        },
+        {
+          "name": "deleteCaption method not remove caption that is not in html namespace",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "Setting caption rethrows exception",
+          "status": "pass"
+        },
+        {
+          "name": "Assigning a caption to table.caption",
+          "status": "pass"
+        },
+        {
+          "name": "Assigning null to table.caption",
+          "status": "pass"
+        },
+        {
+          "name": "Assigning a non-caption to table.caption",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        },
+        {
+          "name": "Assigning a foreign caption to table.caption",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "Set table.caption when the table doesn't already have a caption",
+          "status": "pass"
+        },
+        {
+          "name": "Set table.caption when the table has a caption child but with other siblings before it",
+          "status": "pass"
+        },
+        {
+          "name": "Set table.caption when the table has a caption descendant",
+          "status": "pass"
+        },
+        {
+          "name": "Set table.caption when the table has two caption children",
+          "status": "pass"
+        },
+        {
+          "name": "Assigning a caption has a different owner document to table.caption",
+          "status": "blocked",
+          "error": "Synchronous adapter cannot run promise tests"
+        },
+        {
+          "name": "Assigning the caption already in the table to table.caption",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/delete-caption.html",
+      "tests": [
+        {
+          "name": "deleteCaption() delete only caption on table",
+          "status": "pass"
+        },
+        {
+          "name": "deleteCaption() returns undefined",
+          "status": "pass"
+        },
+        {
+          "name": "deleteCaption()",
+          "status": "pass"
+        },
+        {
+          "name": "deleteCaption() does not throw any exceptions when called on a table without a caption",
+          "status": "pass"
+        },
+        {
+          "name": "deleteCaption() does not delete captions in descendent tables",
+          "status": "pass"
+        },
+        {
+          "name": "deleteCaption() handles captions from different namespaces",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/createTBody.html",
+      "tests": [
+        {
+          "name": "No child nodes",
+          "status": "pass"
+        },
+        {
+          "name": "One tbody child node",
+          "status": "pass"
+        },
+        {
+          "name": "Two tbody child nodes",
+          "status": "pass"
+        },
+        {
+          "name": "A thead and a tbody child node",
+          "status": "pass"
+        },
+        {
+          "name": "A tfoot and a tbody child node",
+          "status": "pass"
+        },
+        {
+          "name": "A tbody and a thead child node",
+          "status": "pass"
+        },
+        {
+          "name": "A tbody and a tfoot child node",
+          "status": "pass"
+        },
+        {
+          "name": "Two tbody child nodes and a div",
+          "status": "pass"
+        },
+        {
+          "name": "One HTML and one namespaced tbody child node",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "Two nested tbody child nodes",
+          "status": "pass"
+        },
+        {
+          "name": "A tbody node inside a thead child node",
+          "status": "pass"
+        },
+        {
+          "name": "A tbody node inside a tfoot child node",
+          "status": "pass"
+        },
+        {
+          "name": "A tbody node inside a thead child node after a tbody child node",
+          "status": "pass"
+        },
+        {
+          "name": "A tbody node inside a tfoot child node after a tbody child node",
+          "status": "pass"
+        },
+        {
+          "name": "A prefixed table creates tbody without prefix",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        }
+      ]
+    }
+  ]
+}

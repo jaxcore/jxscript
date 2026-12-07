@@ -1,0 +1,89 @@
+{
+  "startedAt": "2026-11-26T16:08:00.419024+00:00",
+  "host": "macOS-26.1-arm64-arm-64bit",
+  "node": "v24.19.0",
+  "heapLimitMiB": 64,
+  "hardwareTested": false,
+  "engineHead": "80e0f1cdd56069cd64e8e9547f585c646b20c865",
+  "engineWorkingTree": " M .gitignore\n M JAXCORE.md\n M cutils.h\n M quickjs.c\n M quickjs.h\n?? .DS_Store\n?? compatibility/\n?? nrf54/\n?? s31/\n",
+  "files": {
+    "jaxcore-webview/build/browse-test": "1540095e2de991b5416eb3aeb39cadb7f4b4cb92109e6d04ac125d71aa1800d9",
+    "jaxcore-js/quickjs.c": "3433ec3bbc40c8feb004230cf3f08914f901164f3c33afcc1d483701fd1d0a63",
+    "jaxcore-js/quickjs.h": "832c6eead51838cf96f4f25811849f8495578e165c8c6e487d88b869b6c4d6a8",
+    "jaxcore-browse/native/browse.cpp": "7b22625ee11681f37517001881649415c690cc408ca652871909052608c52a4f",
+    "jaxcore-browse/native/browse-script.cpp": "ebac7c6bed0f6856a799e423fed09836afc91130497a49df4f00dd9a575e0c30",
+    "jaxcore-browse/tests/vitest/upstream/register.mjs": "df9095e1c83f41c02f6624fe3f4f9b8a09a18f39dcb13f805270a03ca6a4cef1",
+    "jaxcore-build-cli/src/desktop.mjs": "fa498f588044af8bb1edb9695cb41a6f59932a1ceedd0a733cf63a66fb782936",
+    "jaxcore-build-cli/src/project.mjs": "cd18e3631301f52e64dbb799fc4def19c98386c2ece4a78ab6a43bd4c0914d6c",
+    "jaxcore-build-cli/src/react-clock.mjs": "362d02d118f1f5df1a40ed98e77f6e6830e40fee3459d36783804b50d03d0bef",
+    "jaxcore-build-cli/src/react-jest.mjs": "b920bb5319e9a9e67b4aa2c40c2fbb58bc483db620ee038a32a516554a470493",
+    "jaxcore-build-cli/src/react-module-loader.mjs": "8a4efc10809c90c2e95d6a8c8ea81b311fc35aa321d501fc6522dede1c12c96e",
+    "jaxcore-build-cli/src/react-registry.mjs": "5572a89a8a9385686670cab75b0c5a96b3d8fd0e84837518458b9271c17bddb8",
+    "jaxcore-build-cli/src/react-renderer-errors.mjs": "2e5c5aa061c6561df0f752f595a4717ffbe0c97096da65cac4d0ed4cae67e375",
+    "jaxcore-build-cli/src/react-suite-setup.mjs": "e0aebb88f7bec044abe28b6eb8ef4558c22f1317466fbcf05544435853c87381",
+    "jaxcore-build-cli/src/run-quickjs.mjs": "e0de1041465035195a8183ff631a244a03dd40711c05f23ce0021c06aafa509d",
+    "jaxcore-build-cli/src/test-preact.mjs": "f07cbaba49001982644c25a242b71bb58fc4019ca5be266517b0cc7ae1a07414",
+    "jaxcore-build-cli/src/test-react.mjs": "aac64fcef14f247ee21a2faa2f2c8b346b7e1fac39bacfdaf95409282e3bbf99",
+    "jaxcore-build-cli/src/test-vue.mjs": "76485e40d3938c3afdca027c5f250cf7cae50d6e5639c65fdce5bff16a6fd9c0",
+    "jaxcore-build-cli/src/test.mjs": "7c58c4e0f07375e3a0cb2ceb47b40b1819a4a2b2b605feb188f4d34291c8db88",
+    "jaxcore-build-cli/src/upstream.mjs": "b5474cd68081e0177bb8586019dfd278c2d50402d48adc0ed1cb236ebe91432d",
+    "jaxcore-build-cli/src/vue.mjs": "7d05a46502248776d202e5d0291d28f927b342d40bc9712f1e6c248bbce6e07f",
+    "jaxcore-build-cli/bin/jaxcore-build.mjs": "f63f81fd8e7995bfc2cfc9faab577df47fc7c0831238412f26df4dc298867896",
+    "jaxcore-build-cli/package-lock.json": "18a5a0565782b73a1fd3ea5add67ec544cd1e3754de9946e22b09b9fb8077798"
+  },
+  "frameworks": {
+    "react": {
+      "head": "1d34f91dfde6bba84d08b683aaba164c7194dacb",
+      "workingTree": " M fixtures/attribute-behavior/package.json\n M fixtures/expiration/package.json\n M fixtures/flight/src/cjs/package.json\n M packages/react-cache/package.json\n M packages/react-client/package.json\n M packages/react-debug-tools/package.json\n M packages/react-devtools-fusebox/package.json\n M packages/react-flight-server-fb/package.json\n M packages/react-noop-renderer/package.json\n M packages/react-server-dom-esm/package.json\n M packages/react-server/package.json\n M packages/react-suspense-test-utils/package.json\n"
+    },
+    "vue": {
+      "head": "7de9e41b61b2d890fd4be408068da75cbeb05709",
+      "workingTree": ""
+    },
+    "preact": {
+      "head": "cad3d26f92c266f22d8d8877f53c7350d9718eee",
+      "workingTree": " M .gitignore\n M test/browser/createContext.test.jsx\n?? jaxcore/\n"
+    }
+  },
+  "finishedAt": "2026-11-26T16:13:34.751324+00:00",
+  "sourceOrBinaryChangesDuringRun": [],
+  "executionNotes": "Initial concurrent sweeps retained as react-concurrent.json and preact-concurrent.json. Final React and Preact full sweeps rerun alone; Vue completed in initial sweep. No compatibility fixes or limit changes during runs.",
+  "runs": {
+    "react": {
+      "command": "JAXCORE_WEBVIEW_RUNNER=jaxcore-webview/build/browse-test JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-react jaxcore-js/compatibility/react jaxcore-js/compatibility/reports/2026-11-26/react.json",
+      "reportWrittenAt": "2026-11-26T16:13:29.655939+00:00",
+      "exitCode": 1,
+      "sha256": "05652388e01b5d29585034bd0cb5819ef9c31b41d07f02b52ecc035d1aa0d733",
+      "counts": {
+        "pass": 2210,
+        "fail": 655,
+        "skip": 882,
+        "blockedFiles": 83
+      }
+    },
+    "vue": {
+      "command": "JAXCORE_WEBVIEW_RUNNER=jaxcore-webview/build/browse-test JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-vue jaxcore-js/compatibility/vue jaxcore-js/compatibility/reports/2026-11-26/vue.json",
+      "reportWrittenAt": "2026-11-26T16:08:37.560257+00:00",
+      "exitCode": 1,
+      "sha256": "13849075ce5440742746574018fe13e06c7867a2a6919c071f027284abc645cb",
+      "counts": {
+        "pass": 1645,
+        "fail": 412,
+        "skip": 0,
+        "blockedFiles": 68
+      }
+    },
+    "preact": {
+      "command": "JAXCORE_WEBVIEW_RUNNER=jaxcore-webview/build/browse-test JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-preact jaxcore-js/compatibility/preact jaxcore-js/compatibility/reports/2026-11-26/preact.json",
+      "reportWrittenAt": "2026-11-26T16:10:52.610359+00:00",
+      "exitCode": 1,
+      "sha256": "f10110babcb695dc48579d1670ad452bd240ae0dac66f7266c78e11160103997",
+      "counts": {
+        "pass": 1233,
+        "fail": 42,
+        "skip": 10,
+        "blockedFiles": 2
+      }
+    }
+  }
+}

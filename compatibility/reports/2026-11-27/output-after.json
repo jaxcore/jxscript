@@ -1,0 +1,54 @@
+{
+  "profile": "output",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 8,
+    "fail": 0,
+    "blocked": 0,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "../html/semantics/forms/the-output-element/output.html",
+      "tests": [
+        {
+          "name": "output value and defaultValue",
+          "status": "pass"
+        },
+        {
+          "name": "output htmlFor reflects the for attribute",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-output-element/mutations.window.js",
+      "tests": [
+        {
+          "name": "Descendant mutations and output.value and .defaultValue",
+          "status": "pass"
+        },
+        {
+          "name": "output and output.form.reset()",
+          "status": "pass"
+        },
+        {
+          "name": "output.value setter replaces children with a text node",
+          "status": "pass"
+        },
+        {
+          "name": "Child list mutations in default mode update output.value and .defaultValue",
+          "status": "pass"
+        },
+        {
+          "name": "Child list mutations in value mode update output.value but not .defaultValue",
+          "status": "pass"
+        },
+        {
+          "name": "Live collections are updated after removing a child of output",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

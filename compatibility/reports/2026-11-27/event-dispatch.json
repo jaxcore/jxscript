@@ -1,0 +1,134 @@
+{
+  "profile": "event-dispatch",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 14,
+    "fail": 0,
+    "unsupported": 4,
+    "blocked": 0,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "events/Event-dispatch-order-at-target.html",
+      "tests": [
+        {
+          "name": "Listeners are invoked in correct order (AT_TARGET phase)",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "events/Event-dispatch-handlers-changed.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "events/Event-dispatch-target-moved.html",
+      "tests": [
+        {
+          "name": "Event propagation path when an element in it is moved within the DOM",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "events/Event-dispatch-target-removed.html",
+      "tests": [
+        {
+          "name": "Event propagation path when an element in it is removed from the DOM",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "events/Event-dispatch-reenter.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "events/Event-dispatch-bubbles-false.html",
+      "tests": [
+        {
+          "name": "In window.document with click event",
+          "status": "pass"
+        },
+        {
+          "name": "In window.document with load event",
+          "status": "pass"
+        },
+        {
+          "name": "In window.document.cloneNode(true)",
+          "status": "unsupported",
+          "reason": "Fixture requires deep cloning the live page document."
+        },
+        {
+          "name": "In new Document()",
+          "status": "unsupported",
+          "reason": "Fixture requires the XML document constructor new Document()."
+        },
+        {
+          "name": "In DOMImplementation.createHTMLDocument()",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "events/Event-dispatch-bubbles-true.html",
+      "tests": [
+        {
+          "name": "In window.document with click event",
+          "status": "pass"
+        },
+        {
+          "name": "In window.document with load event",
+          "status": "pass"
+        },
+        {
+          "name": "In window.document.cloneNode(true)",
+          "status": "unsupported",
+          "reason": "Fixture requires deep cloning the live page document."
+        },
+        {
+          "name": "In new Document()",
+          "status": "unsupported",
+          "reason": "Fixture requires the XML document constructor new Document()."
+        },
+        {
+          "name": "In DOMImplementation.createHTMLDocument()",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "events/Event-dispatch-multiple-stopPropagation.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "events/EventTarget-dispatchEvent-returnvalue.html",
+      "tests": [
+        {
+          "name": "Return value of EventTarget.dispatchEvent() affected by preventDefault().",
+          "status": "pass"
+        },
+        {
+          "name": "Return value of EventTarget.dispatchEvent() affected by returnValue.",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

@@ -48,10 +48,10 @@ all: $(QJS)
 amalgam: TEMP := $(shell mktemp -d)
 amalgam: $(QJS)
 	$(QJS) amalgam.js $(TEMP)/quickjs-amalgam.c
-	cp quickjs.h quickjs-libc.h $(TEMP)
-	cd $(TEMP) && zip -9 quickjs-amalgam.zip quickjs-amalgam.c quickjs.h quickjs-libc.h
+	cp quickjs.h quickjs-libc.h LICENSE.unicode $(TEMP)
+	cd $(TEMP) && zip -9 quickjs-amalgam.zip quickjs-amalgam.c quickjs.h quickjs-libc.h LICENSE.unicode
 	cp $(TEMP)/quickjs-amalgam.zip $(BUILD_DIR)
-	cd $(TEMP) && $(RM) quickjs-amalgam.zip quickjs-amalgam.c quickjs.h quickjs-libc.h
+	cd $(TEMP) && $(RM) quickjs-amalgam.zip quickjs-amalgam.c quickjs.h quickjs-libc.h LICENSE.unicode
 	$(RM) -d $(TEMP)
 
 fuzz:
@@ -73,7 +73,13 @@ install: $(QJS) $(QJSC)
 clean:
 	cmake --build $(BUILD_DIR) --target clean
 
-codegen: $(QJSC)
+date-codegen: $(QJSC)
+	$(CC) -E -P -x assembler-with-cpp intl/date-format.js -o $(BUILD_DIR)/date-format.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format.h $(BUILD_DIR)/date-format.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-mac.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-mac.h $(BUILD_DIR)/date-format-mac.js
+
+codegen: $(QJSC) date-codegen
 	$(QJSC) -ss -o gen/repl.c -m repl.js
 	$(QJSC) -ss -o gen/standalone.c -m standalone.js
 	$(QJSC) -e -o gen/function_source.c tests/function_source.js
@@ -81,6 +87,10 @@ codegen: $(QJSC)
 	$(QJSC) -e -o gen/hello_module.c -m examples/hello_module.js
 	$(QJSC) -e -o gen/test_fib.c -m examples/test_fib.js
 	$(QJSC) -C -ss -o builtin-array-fromasync.h builtin-array-fromasync.js
+	$(QJSC) -C -ss -N qjsc_collator -o intl/collator.h intl/collator.js
+	$(QJSC) -C -ss -N qjsc_number_format -o intl/number-format.h intl/number-format.js
+	$(QJSC) -C -ss -o builtin-text-encoder.h builtin-text-encoder.js
+	$(QJSC) -C -ss -o builtin-structured-clone.h builtin-structured-clone.js
 	$(QJSC) -C -ss -o builtin-jaxcore-buffer.h builtin-jaxcore-buffer.js
 	$(QJSC) -C -ss -o builtin-iterator-zip.h builtin-iterator-zip.js
 	$(QJSC) -C -ss -o builtin-iterator-zip-keyed.h builtin-iterator-zip-keyed.js
@@ -125,9 +135,21 @@ cxxtest: cxxtest.cc quickjs.h
 
 test: $(QJS)
 	$(RUN262) -c tests.conf
+ifeq ($(shell uname -s),Darwin)
+	@for cycle in h11 h12 h23 h24; do \
+		$(QJS) tests/mac-hour-cycle.js -AppleLocale "en_US@hours=$$cycle" || exit 1; \
+	done
+endif
 
 test262: $(QJS)
 	$(RUN262) -m -c test262.conf -a
+
+# Bilingual Jaxcore Intl survey on the desktop host.
+test262-intl:
+	@test -f test262/harness/testIntl.js || { echo "Initialize the pinned test262 submodule first"; exit 1; }
+	cmake -S . -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE)
+	cmake --build $(BUILD_DIR) --target run-test262 -j $(JOBS)
+	TZ=UTC $(RUN262) -c test262-intl.conf
 
 test262-fast: $(QJS)
 	$(RUN262) -m -c test262.conf -c test262-fast.conf -a
@@ -147,4 +169,4 @@ unicode_gen: $(BUILD_DIR)
 libunicode-table.h: unicode_gen
 	$(BUILD_DIR)/unicode_gen unicode $@
 
-.PHONY: all amalgam ctest cxxtest debug fuzz jscheck install clean codegen distclean stats test test262 test262-update test262-check microbench unicode_gen $(QJS) $(QJSC)
+.PHONY: all amalgam ctest cxxtest debug fuzz jscheck install clean codegen distclean stats test test262 test262-intl test262-update test262-check microbench unicode_gen $(QJS) $(QJSC)

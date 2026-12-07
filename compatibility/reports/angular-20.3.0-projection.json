@@ -1,0 +1,4011 @@
+{
+  "version": "20.3.0",
+  "revision": "9096d453779a584f9427efbc94138291679bc5f5",
+  "heapLimitMiB": 64,
+  "files": [
+    {
+      "file": "counter.ts",
+      "chrome": [
+        {
+          "name": "updates a counter on click and destroys its view",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "updates a counter on click and destroys its view",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/attributes_spec.ts",
+      "chrome": [
+        {
+          "name": "attribute creation > should create an element",
+          "status": "pass"
+        },
+        {
+          "name": "attribute creation > should allow for setting xlink namespaced attributes",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should set attribute values",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind multiple attribute values per element",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind multiple attributes in the presence of other bindings",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind attributes with interpolations",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind attributes both to parent and child nodes",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should sanitize attribute values",
+          "status": "pass"
+        },
+        {
+          "name": "attribute interpolation > should handle all varieties of interpolation",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "attribute creation > should create an element",
+          "status": "pass"
+        },
+        {
+          "name": "attribute creation > should allow for setting xlink namespaced attributes",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should set attribute values",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind multiple attribute values per element",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind multiple attributes in the presence of other bindings",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind attributes with interpolations",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should be able to bind attributes both to parent and child nodes",
+          "status": "pass"
+        },
+        {
+          "name": "attribute binding > should sanitize attribute values",
+          "status": "pass"
+        },
+        {
+          "name": "attribute interpolation > should handle all varieties of interpolation",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/property_binding_spec.ts",
+      "chrome": [
+        {
+          "name": "property bindings > should support bindings to properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should update bindings when value changes",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not update bindings when value does not change",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind to properties whose names do not correspond to their attribute names",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not map properties whose names do not correspond to their attribute names, if they correspond to inputs",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind ARIA properties to their corresponding attributes",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind interpolated ARIA attributes",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind to ARIA attribute names > on HTML elements",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind to ARIA attribute names > on component elements",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should no bind to ARIA properties if they correspond to inputs",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not bind to ARIA properties by their corresponding attribute names, if they correspond to inputs",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should use the sanitizer in bound properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not stringify non-string values",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should support interpolation for properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should check input properties before setting (directives)",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should support mixed element properties and input properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should check that property is not an input property before setting (component)",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should support two input properties with the same name",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should set input property if there is an output first",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should support unrelated element properties at same index in if-else block",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should set input property based on attribute if existing",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should set input property and attribute if both defined",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should set two directive input properties based on same attribute",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process two attributes on same directive",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process attributes and outputs properly together",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process attributes properly for directives with later indices",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should support attributes at same index inside an if-else block",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process attributes properly inside a for loop",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not throw on synthetic property bindings when a directive on the same element injects ViewContainerRef",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should allow quoted binding syntax inside property binding",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should allow quoted binding syntax with escaped quotes inside property binding",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "property bindings > should support bindings to properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should update bindings when value changes",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not update bindings when value does not change",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind to properties whose names do not correspond to their attribute names",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not map properties whose names do not correspond to their attribute names, if they correspond to inputs",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind ARIA properties to their corresponding attributes",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind interpolated ARIA attributes",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind to ARIA attribute names > on HTML elements",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should bind to ARIA attribute names > on component elements",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should no bind to ARIA properties if they correspond to inputs",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not bind to ARIA properties by their corresponding attribute names, if they correspond to inputs",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should use the sanitizer in bound properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not stringify non-string values",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should support interpolation for properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should check input properties before setting (directives)",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should support mixed element properties and input properties",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should check that property is not an input property before setting (component)",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should support two input properties with the same name",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should set input property if there is an output first",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > input properties > should support unrelated element properties at same index in if-else block",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should set input property based on attribute if existing",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should set input property and attribute if both defined",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should set two directive input properties based on same attribute",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process two attributes on same directive",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process attributes and outputs properly together",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process attributes properly for directives with later indices",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should support attributes at same index inside an if-else block",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > attributes and input properties > should process attributes properly inside a for loop",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should not throw on synthetic property bindings when a directive on the same element injects ViewContainerRef",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should allow quoted binding syntax inside property binding",
+          "status": "pass"
+        },
+        {
+          "name": "property bindings > should allow quoted binding syntax with escaped quotes inside property binding",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/listener_spec.ts",
+      "chrome": [
+        {
+          "name": "event listeners > even handling statements > should call function on event emit",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should call function chain on event emit",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should evaluate expression on event emit",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should support listeners with specified set of args",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should be able to access a property called $event using `this`",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should be able to use a keyed write on `this` from a listener inside an ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should reference the correct context object if it is swapped out",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should support local refs in listeners",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > prevent default > should call prevent default when a handler returns false",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should coalesce multiple event listeners for the same event on the same element",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should coalesce multiple event listeners in presence of queries",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should try to execute remaining coalesced listeners if one of the listeners throws",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should prevent default if any of the listeners returns false",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should not subscribe twice to the output when there are 2 coalesced listeners",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should maintain the order in which listeners are registered",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > destroy > should destroy listeners when view is removed",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > destroy > should destroy listeners when views generated using *ngFor are removed",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > destroy > should destroy listeners when nested view is removed",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support host listeners on components",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support global host listeners on components",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support host listeners on directives",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support global host listeners on directives",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > global host listeners on special element as directive hosts > should bind global event listeners on an ng-container directive host",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > global host listeners on special element as directive hosts > should bind global event listeners on an ng-template directive host",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > global host listeners on special element as directive hosts > should bind global event listeners on a structural directive host",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "event listeners > even handling statements > should call function on event emit",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should call function chain on event emit",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should evaluate expression on event emit",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should support listeners with specified set of args",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should be able to access a property called $event using `this`",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should be able to use a keyed write on `this` from a listener inside an ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should reference the correct context object if it is swapped out",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > even handling statements > should support local refs in listeners",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > prevent default > should call prevent default when a handler returns false",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should coalesce multiple event listeners for the same event on the same element",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should coalesce multiple event listeners in presence of queries",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should try to execute remaining coalesced listeners if one of the listeners throws",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should prevent default if any of the listeners returns false",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should not subscribe twice to the output when there are 2 coalesced listeners",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > coalescing > should maintain the order in which listeners are registered",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > destroy > should destroy listeners when view is removed",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > destroy > should destroy listeners when views generated using *ngFor are removed",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > destroy > should destroy listeners when nested view is removed",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support host listeners on components",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support global host listeners on components",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support host listeners on directives",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > host listeners > should support global host listeners on directives",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > global host listeners on special element as directive hosts > should bind global event listeners on an ng-container directive host",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > global host listeners on special element as directive hosts > should bind global event listeners on an ng-template directive host",
+          "status": "pass"
+        },
+        {
+          "name": "event listeners > global host listeners on special element as directive hosts > should bind global event listeners on a structural directive host",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/control_flow_for_spec.ts",
+      "chrome": [
+        {
+          "name": "control flow - for > should create, remove and move views corresponding to items in a collection",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should loop over iterators that can be iterated over only once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should work correctly with trackBy index",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should support empty blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should be able to use pipes injecting ChangeDetectorRef in for loop blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should be able to access a directive property that is reassigned in a lifecycle hook",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should expose variables both under their real names and aliases",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should have access to the host context in the track function",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should be able to access component properties in the tracking function from a loop at the root of the template",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should be able to access component properties in the tracking function from a nested template",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should invoke method tracking function with the correct context",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about duplicated keys when using arrays",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about duplicated keys when using iterables",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about duplicate keys when keys are expressed as symbols",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should not warn about duplicate keys iterating over the new collection only",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about collection re-creation due to identity tracking",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should NOT warn about collection re-creation when a view is not considered expensive",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should NOT warn about collection re-creation when a trackBy function is not identity",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should delete views in the middle",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should insert views in the middle",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should replace different items",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should move and delete items",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should correctly attach and detach views with duplicated keys",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @empty block with a single root node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should allow @for and @empty blocks to be projected into different slots",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with multiple root nodes into the catch-all slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root node with a data binding",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with an ng-container root node",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with single root node and comments into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project the root node when preserveWhitespaces is enabled and there are no whitespace nodes",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should not project the root node when preserveWhitespaces is enabled and there are whitespace nodes",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should not project the root node across multiple layers of @for",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root template node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should invoke a projected attribute directive at the root of an @for once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should invoke a projected template directive at the root of an @for once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should invoke a directive on a projected ng-template at the root of an @for once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should not project an @for that has text followed by one element node at the root",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root node and @let declarations into the root node slot",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "control flow - for > should create, remove and move views corresponding to items in a collection",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should loop over iterators that can be iterated over only once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should work correctly with trackBy index",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should support empty blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should be able to use pipes injecting ChangeDetectorRef in for loop blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should be able to access a directive property that is reassigned in a lifecycle hook",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > should expose variables both under their real names and aliases",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should have access to the host context in the track function",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should be able to access component properties in the tracking function from a loop at the root of the template",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should be able to access component properties in the tracking function from a nested template",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should invoke method tracking function with the correct context",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about duplicated keys when using arrays",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about duplicated keys when using iterables",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about duplicate keys when keys are expressed as symbols",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should not warn about duplicate keys iterating over the new collection only",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should warn about collection re-creation due to identity tracking",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should NOT warn about collection re-creation when a view is not considered expensive",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > trackBy > should NOT warn about collection re-creation when a trackBy function is not identity",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should delete views in the middle",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should insert views in the middle",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should replace different items",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should move and delete items",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > list diffing and view operations > should correctly attach and detach views with duplicated keys",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @empty block with a single root node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should allow @for and @empty blocks to be projected into different slots",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with multiple root nodes into the catch-all slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root node with a data binding",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with an ng-container root node",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with single root node and comments into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project the root node when preserveWhitespaces is enabled and there are no whitespace nodes",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should not project the root node when preserveWhitespaces is enabled and there are whitespace nodes",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should not project the root node across multiple layers of @for",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root template node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should invoke a projected attribute directive at the root of an @for once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should invoke a projected template directive at the root of an @for once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should invoke a directive on a projected ng-template at the root of an @for once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should not project an @for that has text followed by one element node at the root",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - for > content projection > should project an @for with a single root node and @let declarations into the root node slot",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/control_flow_if_spec.ts",
+      "chrome": [
+        {
+          "name": "control flow - if > should add and remove views based on conditions change",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should expose expression value in context",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should not expose the aliased expression to `if` and `else if` blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should expose the context to nested conditional blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should expose the context to listeners inside nested conditional blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should expose expression value passed through a pipe in context",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should destroy all views if there is nothing to display",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should be able to use pipes in conditional expressions",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should be able to use pipes injecting ChangeDetectorRef in if blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should support a condition with the a typeof expression",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should support a condition with the a binary expression with the in keyword",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should expose expression value through alias on @else if",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with a single root node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with a single root node with a data binding",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with multiple root nodes into the catch-all slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with an ng-container root node",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with a single root node and comments into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project @if an @else content into separate slots",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project @if an @else content into separate slots when if has default content",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project @if an @else content into separate slots when else has default content",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project the root node when preserveWhitespaces is enabled and there are no whitespace nodes",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should not project the root node when preserveWhitespaces is enabled and there are whitespace nodes",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should not project the root node across multiple layers of @if",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with a single root template node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should invoke a projected attribute directive at the root of an @if once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should invoke a projected template directive at the root of an @if once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should invoke a directive on a projected ng-template at the root of an @if once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should not match a directive with a class-based selector only meant for content projection",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should not project an @if that has text followed by one element node at the root",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with a single root node and @let declarations into the root node slot",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "control flow - if > should add and remove views based on conditions change",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should expose expression value in context",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should not expose the aliased expression to `if` and `else if` blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should expose the context to nested conditional blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should expose the context to listeners inside nested conditional blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should expose expression value passed through a pipe in context",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should destroy all views if there is nothing to display",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should be able to use pipes in conditional expressions",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should be able to use pipes injecting ChangeDetectorRef in if blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should support a condition with the a typeof expression",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should support a condition with the a binary expression with the in keyword",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > should expose expression value through alias on @else if",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with a single root node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with a single root node with a data binding",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with multiple root nodes into the catch-all slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with an ng-container root node",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with a single root node and comments into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project @if an @else content into separate slots",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project @if an @else content into separate slots when if has default content",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project @if an @else content into separate slots when else has default content",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project the root node when preserveWhitespaces is enabled and there are no whitespace nodes",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should not project the root node when preserveWhitespaces is enabled and there are whitespace nodes",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should not project the root node across multiple layers of @if",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with a single root template node into the root node slot",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should invoke a projected attribute directive at the root of an @if once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should invoke a projected template directive at the root of an @if once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should invoke a directive on a projected ng-template at the root of an @if once",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should not match a directive with a class-based selector only meant for content projection",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should not project an @if that has text followed by one element node at the root",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - if > content projection > should project an @if with a single root node and @let declarations into the root node slot",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/control_flow_switch_spec.ts",
+      "chrome": [
+        {
+          "name": "control flow - switch > should show a template based on a matching case",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - switch > should be able to use a pipe in the switch expression",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - switch > should be able to use a pipe in the case expression",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - switch > should be able to use pipes injecting ChangeDetectorRef in switch blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - switch > should project @switch cases into appropriate slots when selectors are used for all cases",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - switch > should project @switch cases into appropriate slots when selectors are used for some cases",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "control flow - switch > should show a template based on a matching case",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - switch > should be able to use a pipe in the switch expression",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - switch > should be able to use a pipe in the case expression",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - switch > should be able to use pipes injecting ChangeDetectorRef in switch blocks",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - switch > should project @switch cases into appropriate slots when selectors are used for all cases",
+          "status": "pass"
+        },
+        {
+          "name": "control flow - switch > should project @switch cases into appropriate slots when selectors are used for some cases",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/text_spec.ts",
+      "chrome": [
+        {
+          "name": "text instructions > should handle all flavors of interpolated text",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should handle piped values in interpolated text",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should not sanitize urls in interpolated text",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should not allow writing HTML in interpolated text",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should stringify functions used in bindings",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should stringify an object using its toString method",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should stringify a symbol",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should handle binding syntax used inside quoted text",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "text instructions > should handle all flavors of interpolated text",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should handle piped values in interpolated text",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should not sanitize urls in interpolated text",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should not allow writing HTML in interpolated text",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should stringify functions used in bindings",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should stringify an object using its toString method",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should stringify a symbol",
+          "status": "pass"
+        },
+        {
+          "name": "text instructions > should handle binding syntax used inside quoted text",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/property_interpolation_spec.ts",
+      "chrome": [
+        {
+          "name": "property interpolation > should handle all flavors of interpolated properties",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should handle pipes in interpolated properties",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should handle multiple elvis operators",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should not allow unsanitary urls in interpolated properties",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should not allow unsanitary urls in interpolated properties, even if you are tricky",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should handle interpolations with 10+ values",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should support the chained use cases of property interpolations",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "property interpolation > should handle all flavors of interpolated properties",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should handle pipes in interpolated properties",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should handle multiple elvis operators",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should not allow unsanitary urls in interpolated properties",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should not allow unsanitary urls in interpolated properties, even if you are tricky",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should handle interpolations with 10+ values",
+          "status": "pass"
+        },
+        {
+          "name": "property interpolation > should support the chained use cases of property interpolations",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/template_ref_spec.ts",
+      "chrome": [
+        {
+          "name": "TemplateRef > rootNodes > should return root render nodes for an embedded view instance",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should return an empty array for embedded view with no nodes",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should include projected nodes and their children",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should descend into view containers on ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should descend into view containers on an element",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should descend into view containers on ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should descend into element containers",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should descend into ICU containers",
+          "status": "skip"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should return an empty array for an embedded view with projection and no projectable nodes",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should return an empty array for an embedded view with multiple projections and no projectable nodes",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > projectable nodes provided to a dynamically created component > should return projectable nodes when provided",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > projectable nodes provided to a dynamically created component > should return an empty collection when no projectable nodes were provided",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > projectable nodes provided to a dynamically created component > should return an empty collection when projectable nodes were provided but there are no slots",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > context > should update if the context of a view ref is mutated",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > context > should update if the context of a view ref is replaced",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > context > should use the latest context information inside template listeners",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > context > should warn if the context of an embedded view ref is replaced",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "TemplateRef > rootNodes > should return root render nodes for an embedded view instance",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should return an empty array for embedded view with no nodes",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should include projected nodes and their children",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should descend into view containers on ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should descend into view containers on an element",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should descend into view containers on ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should descend into element containers",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should descend into ICU containers",
+          "status": "skip"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should return an empty array for an embedded view with projection and no projectable nodes",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > should return an empty array for an embedded view with multiple projections and no projectable nodes",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > projectable nodes provided to a dynamically created component > should return projectable nodes when provided",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > projectable nodes provided to a dynamically created component > should return an empty collection when no projectable nodes were provided",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > rootNodes > projectable nodes provided to a dynamically created component > should return an empty collection when projectable nodes were provided but there are no slots",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > context > should update if the context of a view ref is mutated",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > context > should update if the context of a view ref is replaced",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > context > should use the latest context information inside template listeners",
+          "status": "pass"
+        },
+        {
+          "name": "TemplateRef > context > should warn if the context of an embedded view ref is replaced",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/embedded_views_spec.ts",
+      "chrome": [
+        {
+          "name": "embedded views > should correctly resolve the implicit receiver in expressions",
+          "status": "pass"
+        },
+        {
+          "name": "embedded views > should resolve template input variables through the implicit receiver",
+          "status": "pass"
+        },
+        {
+          "name": "embedded views > should component instance variables through the implicit receiver",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "embedded views > should correctly resolve the implicit receiver in expressions",
+          "status": "pass"
+        },
+        {
+          "name": "embedded views > should resolve template input variables through the implicit receiver",
+          "status": "pass"
+        },
+        {
+          "name": "embedded views > should component instance variables through the implicit receiver",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/view_insertion_spec.ts",
+      "chrome": [
+        {
+          "name": "view insertion > of a simple template > should insert into an empty container, at the front, in the middle, and at the end",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > of an empty template > should insert into an empty container, at the front, in the middle, and at the end",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > of an ng-content projection > should insert into an empty container, at the front, in the middle, and at the end",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > of another container like ngIf > should insert into an empty container, at the front, in the middle, and at the end",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with the text node as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with the element as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with the ng-container as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with the empty ng-container as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with ICU container inside a ng-container as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with a container as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with an empty container as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with a ng-container where ViewContainerRef is injected",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with an element where ViewContainerRef is injected",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with an empty projection as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with complex node structure",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a ng-container with a ViewContainerRef on it",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view with projection > should insert before a view with projected text nodes",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view with projection > should insert before a view with projected container",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before component view > should insert in front a dynamic component view",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > non-regression > should insert component views into ViewContainerRef injected by querying <ng-container>",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > non-regression > should insert embedded views into ViewContainerRef injected by querying <ng-container>",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > non-regression > should properly insert before views in a ViewContainerRef injected on ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should consistently report errors raised a directive constructor",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should render even if a directive constructor throws in the first create pass",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should consistently report errors raised a directive input setter",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should consistently report errors raised a static query setter",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should match a static query, even if its setter throws in the first create pass",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should render a recursive component if it throws during the first creation pass",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should continue detecting changes if a directive throws in its constructor",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should consistently report errors raised by createEmbeddedView",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "view insertion > of a simple template > should insert into an empty container, at the front, in the middle, and at the end",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > of an empty template > should insert into an empty container, at the front, in the middle, and at the end",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > of an ng-content projection > should insert into an empty container, at the front, in the middle, and at the end",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > of another container like ngIf > should insert into an empty container, at the front, in the middle, and at the end",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with the text node as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with the element as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with the ng-container as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with the empty ng-container as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with ICU container inside a ng-container as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with a container as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with an empty container as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with a ng-container where ViewContainerRef is injected",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with an element where ViewContainerRef is injected",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with an empty projection as the first root node",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a view with complex node structure",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view > should insert before a ng-container with a ViewContainerRef on it",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view with projection > should insert before a view with projected text nodes",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before embedded view with projection > should insert before a view with projected container",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > before another view > before component view > should insert in front a dynamic component view",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > non-regression > should insert component views into ViewContainerRef injected by querying <ng-container>",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > non-regression > should insert embedded views into ViewContainerRef injected by querying <ng-container>",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > non-regression > should properly insert before views in a ViewContainerRef injected on ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should consistently report errors raised a directive constructor",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should render even if a directive constructor throws in the first create pass",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should consistently report errors raised a directive input setter",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should consistently report errors raised a static query setter",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should match a static query, even if its setter throws in the first create pass",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should render a recursive component if it throws during the first creation pass",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should continue detecting changes if a directive throws in its constructor",
+          "status": "pass"
+        },
+        {
+          "name": "view insertion > create mode error handling > should consistently report errors raised by createEmbeddedView",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/outputs_spec.ts",
+      "chrome": [
+        {
+          "name": "outputs > should call component output function when event is emitted",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should support more than 1 output function on the same node",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should eval component output expression when event is emitted",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should unsubscribe from output when view is destroyed",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should unsubscribe from output in nested view",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should work properly when view also has listeners and destroys",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should fire event listeners along with outputs if they match",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should work with two outputs of the same name",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should work with an input and output of the same name",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "outputs > should call component output function when event is emitted",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should support more than 1 output function on the same node",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should eval component output expression when event is emitted",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should unsubscribe from output when view is destroyed",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should unsubscribe from output in nested view",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should work properly when view also has listeners and destroys",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should fire event listeners along with outputs if they match",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should work with two outputs of the same name",
+          "status": "pass"
+        },
+        {
+          "name": "outputs > should work with an input and output of the same name",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/destroy_ref_spec.ts",
+      "chrome": [
+        {
+          "name": "DestroyRef > for environnement injector > should inject cleanup context in services",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for environnement injector > should allow removal of destroy callbacks",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for environnement injector > should removal single destroy callback if many identical ones are registered",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for environnement injector > should throw when trying to register destroy callback on destroyed injector",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for node injector > should inject cleanup context in components",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for node injector > should allow using cleanup context with views that store cleanup internally",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for node injector > should scope destroy context to a view level",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for node injector > can inject into a child component",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > should allow removal of view-scoped destroy callbacks",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > should removal single destroy callback if many identical ones are registered",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > should throw when trying to register destroy callback on destroyed LView",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > should allow unregistration while destroying",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "DestroyRef > for environnement injector > should inject cleanup context in services",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for environnement injector > should allow removal of destroy callbacks",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for environnement injector > should removal single destroy callback if many identical ones are registered",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for environnement injector > should throw when trying to register destroy callback on destroyed injector",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for node injector > should inject cleanup context in components",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for node injector > should allow using cleanup context with views that store cleanup internally",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for node injector > should scope destroy context to a view level",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > for node injector > can inject into a child component",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > should allow removal of view-scoped destroy callbacks",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > should removal single destroy callback if many identical ones are registered",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > should throw when trying to register destroy callback on destroyed LView",
+          "status": "pass"
+        },
+        {
+          "name": "DestroyRef > should allow unregistration while destroying",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/let_spec.ts",
+      "chrome": [
+        {
+          "name": "@let declarations > should update the value of a @let declaration over time",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to use @let declarations inside event listeners",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to access @let declarations through multiple levels of views",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to access @let declarations from parent view before they are declared",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should throw if a @let declaration is accessed before it is initialized",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to use pipes injecting ChangeDetectorRef in a let declaration",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to use local references inside @let declarations",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to proxy a local reference through @let declarations",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should evaluate unused let declarations",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should resolve a @let declaration correctly within an embedded view that uses a value from parent view and cannot be optimized",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should not be able to access @let declarations using a query",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to access @let declaration from inside ng-content",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should not project let declarations",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should give precedence to @let declarations over component properties",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should give precedence to local @let definition over one from a parent view",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to use @for loop variables in @let declarations",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@let declarations > should update the value of a @let declaration over time",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to use @let declarations inside event listeners",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to access @let declarations through multiple levels of views",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to access @let declarations from parent view before they are declared",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should throw if a @let declaration is accessed before it is initialized",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to use pipes injecting ChangeDetectorRef in a let declaration",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to use local references inside @let declarations",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to proxy a local reference through @let declarations",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should evaluate unused let declarations",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should resolve a @let declaration correctly within an embedded view that uses a value from parent view and cannot be optimized",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should not be able to access @let declarations using a query",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to access @let declaration from inside ng-content",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should not project let declarations",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should give precedence to @let declarations over component properties",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should give precedence to local @let definition over one from a parent view",
+          "status": "pass"
+        },
+        {
+          "name": "@let declarations > should be able to use @for loop variables in @let declarations",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/directive_spec.ts",
+      "chrome": [
+        {
+          "name": "directives > matching > should match directives with attribute selectors on bindings",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should not accidentally set inputs from attributes extracted from bindings / outputs",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on ng-template created by * syntax",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on <ng-container>",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on i18n-annotated attributes",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match a mix of bound directives and classes",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match classes to directive selectors without case sensitivity",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match class selectors on ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should NOT match class selectors on ng-template created by * syntax",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should NOT match classes to directive selectors",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match attributes to directive selectors without case sensitivity",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives with attribute selectors on outputs",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should not match directives based on attribute bindings",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on elements with namespace",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on descendant elements with namespace",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives when the node has \"class\", \"style\" and a binding",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should allow directive inputs (as a prop binding) on <ng-template>",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should allow directive inputs (as an interpolated prop) on <ng-template>",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should allow directive inputs (as an interpolated prop) on <ng-template> with structural directives",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should not set structural directive inputs from static element attrs",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should not set structural directive inputs from element bindings",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should allow directive inputs specified using the object literal syntax in @Input",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should allow directive inputs specified using the object literal syntax in the `inputs` array",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform incoming input values",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform incoming input values when declared through the `inputs` array",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform incoming static input values",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform incoming values for aliased inputs",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform incoming inherited input values",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform aliased inputs coming from host directives",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should use the transformed input values in ngOnChanges",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should invoke the transform function with the directive instance as the context",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform value assigned using setInput",
+          "status": "pass"
+        },
+        {
+          "name": "directives > outputs > should allow outputs of directive on ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "directives > outputs > should allow outputs of directive on ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should set both the div attribute and the directive input for `title=\"value\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should set the directive input only, shadowing the title property of the div, for `[title]=\"value\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `[title]=\"value\"` and a \"attr.title\" attribute with `attr.title=\"test\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `[title]=\"value1\"` and attribute with `[attr.title]=\"value2\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `[title]=\"value1\"` and attribute with `attr.title=\"{{value2}}\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `title=\"{{value}}\"` and a \"attr.title\" attribute with `attr.title=\"test\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `title=\"{{value1}}\"` and attribute with `[attr.title]=\"value2\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `title=\"{{value1}}\"` and attribute with `attr.title=\"{{value2}}\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should set the directive input only, shadowing the title property on the div, for `title=\"{{value}}\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should set the title attribute only, not directive input, for `attr.title=\"{{value}}\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should set the title attribute only, not directive input, for `[attr.title]=\"value\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > directives with the same selector > should process Directives from `declarations` list after imported ones",
+          "status": "pass"
+        },
+        {
+          "name": "directives > directives with the same selector > should respect imported module order",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "directives > matching > should match directives with attribute selectors on bindings",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should not accidentally set inputs from attributes extracted from bindings / outputs",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on ng-template created by * syntax",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on <ng-container>",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on i18n-annotated attributes",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match a mix of bound directives and classes",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match classes to directive selectors without case sensitivity",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match class selectors on ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should NOT match class selectors on ng-template created by * syntax",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should NOT match classes to directive selectors",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match attributes to directive selectors without case sensitivity",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives with attribute selectors on outputs",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should not match directives based on attribute bindings",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on elements with namespace",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives on descendant elements with namespace",
+          "status": "pass"
+        },
+        {
+          "name": "directives > matching > should match directives when the node has \"class\", \"style\" and a binding",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should allow directive inputs (as a prop binding) on <ng-template>",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should allow directive inputs (as an interpolated prop) on <ng-template>",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should allow directive inputs (as an interpolated prop) on <ng-template> with structural directives",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should not set structural directive inputs from static element attrs",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should not set structural directive inputs from element bindings",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should allow directive inputs specified using the object literal syntax in @Input",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should allow directive inputs specified using the object literal syntax in the `inputs` array",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform incoming input values",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform incoming input values when declared through the `inputs` array",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform incoming static input values",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform incoming values for aliased inputs",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform incoming inherited input values",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform aliased inputs coming from host directives",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should use the transformed input values in ngOnChanges",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should invoke the transform function with the directive instance as the context",
+          "status": "pass"
+        },
+        {
+          "name": "directives > inputs > should transform value assigned using setInput",
+          "status": "pass"
+        },
+        {
+          "name": "directives > outputs > should allow outputs of directive on ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "directives > outputs > should allow outputs of directive on ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should set both the div attribute and the directive input for `title=\"value\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should set the directive input only, shadowing the title property of the div, for `[title]=\"value\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `[title]=\"value\"` and a \"attr.title\" attribute with `attr.title=\"test\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `[title]=\"value1\"` and attribute with `[attr.title]=\"value2\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `[title]=\"value1\"` and attribute with `attr.title=\"{{value2}}\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `title=\"{{value}}\"` and a \"attr.title\" attribute with `attr.title=\"test\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `title=\"{{value1}}\"` and attribute with `[attr.title]=\"value2\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should allow setting directive `title` input with `title=\"{{value1}}\"` and attribute with `attr.title=\"{{value2}}\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should set the directive input only, shadowing the title property on the div, for `title=\"{{value}}\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should set the title attribute only, not directive input, for `attr.title=\"{{value}}\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > attribute shadowing behaviors > should set the title attribute only, not directive input, for `[attr.title]=\"value\"`",
+          "status": "pass"
+        },
+        {
+          "name": "directives > directives with the same selector > should process Directives from `declarations` list after imported ones",
+          "status": "pass"
+        },
+        {
+          "name": "directives > directives with the same selector > should respect imported module order",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/host_binding_spec.ts",
+      "chrome": [
+        {
+          "name": "host bindings > should render host bindings on the root component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > defined in @Component > should combine the inherited static classes of a parent and child component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > defined in @Component > should render host class and style on the root component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > defined in @Component > should not cause problems if detectChanges is called when a property updates",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when directive contains synthetic props",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when directive contains synthetic props and directive is applied to a component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when component contains synthetic props",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when child component contains synthetic props",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when component extends a directive that contains synthetic props",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when directive contains synthetic listeners",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when component contains synthetic listeners",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when child component contains synthetic listeners",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when component extends a directive that contains synthetic listeners",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > via @HostBinding > should render styling for parent and sub-classed components in order",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > via @HostBinding > should prioritize styling present in the order of directive hostBinding evaluation, but consider sub-classed directive styling to be the most important",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > via @HostBinding > should allow class-bindings to be placed on ng-container elements",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings in directives",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings on root component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings on nodes with providers",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings on multiple nodes",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support consecutive components with host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support dirs with host bindings on the same node as dirs without host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings that rely on values from init hooks",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings with the same name as inputs",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings on second template pass",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings in for loop",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support component with host bindings and array literals",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings that contain array literals",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support directives with and without allocHostVars on the same component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings with literals from multiple directives",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support ternary expressions in host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should merge attributes on host and template",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should work correctly with inherited directives with hostBindings",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host attributes",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support content children in host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings dependent on content hooks",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > styles > should bind to host styles",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > styles > should bind to host styles on containers",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > styles > should apply static host classes",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <a href> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <a href> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <a href> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <blockquote cite> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <blockquote cite> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <blockquote cite> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <b innerHTML> attributes",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > host binding on containers > should fail with expected error with ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > host binding on containers > should fail with expected error with ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > host bindings on edge case properties > should handle host bindings with the same name as a primitive value",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > host bindings on edge case properties > should handle host bindings with quoted names",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "host bindings > should render host bindings on the root component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > defined in @Component > should combine the inherited static classes of a parent and child component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > defined in @Component > should render host class and style on the root component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > defined in @Component > should not cause problems if detectChanges is called when a property updates",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when directive contains synthetic props",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when directive contains synthetic props and directive is applied to a component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when component contains synthetic props",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when child component contains synthetic props",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when component extends a directive that contains synthetic props",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when directive contains synthetic listeners",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when component contains synthetic listeners",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when child component contains synthetic listeners",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > with synthetic (animations) props > should work when component extends a directive that contains synthetic listeners",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > via @HostBinding > should render styling for parent and sub-classed components in order",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > via @HostBinding > should prioritize styling present in the order of directive hostBinding evaluation, but consider sub-classed directive styling to be the most important",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > via @HostBinding > should allow class-bindings to be placed on ng-container elements",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings in directives",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings on root component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings on nodes with providers",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings on multiple nodes",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support consecutive components with host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support dirs with host bindings on the same node as dirs without host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings that rely on values from init hooks",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings with the same name as inputs",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings on second template pass",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings in for loop",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support component with host bindings and array literals",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings that contain array literals",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support directives with and without allocHostVars on the same component",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings with literals from multiple directives",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support ternary expressions in host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should merge attributes on host and template",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should work correctly with inherited directives with hostBindings",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host attributes",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support content children in host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > should support host bindings dependent on content hooks",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > styles > should bind to host styles",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > styles > should bind to host styles on containers",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > styles > should apply static host classes",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <a href> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <a href> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <a href> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <blockquote cite> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <blockquote cite> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <blockquote cite> properties",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > sanitization > should sanitize <b innerHTML> attributes",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > host binding on containers > should fail with expected error with ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > host binding on containers > should fail with expected error with ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > host bindings on edge case properties > should handle host bindings with the same name as a primitive value",
+          "status": "pass"
+        },
+        {
+          "name": "host bindings > host bindings on edge case properties > should handle host bindings with quoted names",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/view_container_ref_spec.ts",
+      "chrome": [
+        {
+          "name": "ViewContainerRef > create > should support view queries inside embedded views created in dir constructors",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should ensure results in views created in constructors do not appear before template node results",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should construct proper TNode / DOM tree when embedded views are created in a directive constructor",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should use comment node of host ng-container as insertion marker",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should support attribute selectors in dynamically created components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should view queries in dynamically created components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > element namespaces > should be set correctly for host elements of dynamically created components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > element namespaces > should be set correctly for host elements of dynamically created components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should apply attributes and classes to host element based on selector",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insert > should not blow up on destroy when inserting a view that is already attached",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insert > should move views if they are already attached",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insert > should do nothing when a view is re-inserted / moved at the same index",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insert > should insert a view already inserted into another container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insert > should add embedded views at the right position in the DOM tree (ng-template next to other ng-template)",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > move > should insert detached views in move()",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > should not throw when calling remove() on an empty container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > should not throw when calling detach() on an empty container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when nested ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on a ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on an element",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on a ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on an element inside a ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on an element inside a ng-container with i18n",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on an element, and i18n is on the parent ViewContainerRef",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > length > should return the number of embedded views",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > get and indexOf > should retrieve a ViewRef from its index, and vice versa",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > get and indexOf > should handle out of bounds cases",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > get and indexOf > should return -1 as indexOf when no views were inserted",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > move > should move embedded views and associated DOM nodes without recreating them",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > getters for the anchor node > should work on templates",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > getters for the anchor node > should work on elements",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > getters for the anchor node > should work on components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > detach > should detach the right embedded view when an index is specified",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > detach > should detach the last embedded view when no index is specified",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > detach > should not throw when destroying a detached component view",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > remove > should remove the right embedded view when an index is specified",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > remove > should remove the last embedded view when no index is specified",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > remove > should throw when trying to insert a removed or destroyed view",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > dependant views > should not throw when view removes another view upon removal",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createEmbeddedView (incl. insert) > should work on elements",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createEmbeddedView (incl. insert) > should work on components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createEmbeddedView (incl. insert) > should work with multiple instances of view container refs",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createEmbeddedView (incl. insert) > should work on templates",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createEmbeddedView (incl. insert) > should apply directives and pipes of the host view to the TemplateRef",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should work without Injector and NgModuleRef",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should work with NgModuleRef and Injector",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should support projectable nodes",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should support reprojection of projectable nodes",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should support many projectable nodes with many slots",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should not throw when calling destroy() multiple times for a ComponentRef",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should create the root node in the correct namespace when previous node is SVG",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should be compatible with componentRef generated via TestBed.createComponent in component factory",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should return ComponentRef with ChangeDetectorRef attached to root view",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > should be able to create a component when Type is provided",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > should maintain connection with module injector when custom injector is provided",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > should throw if class without @Component decorator is used as Component type",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > should support attaching directives when creating the component",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > should support binding to inputs of a component",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > `options` argument handling > should work correctly when an empty object is provided",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > `options` argument handling > should take provided `options` arguments into account",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should work with a template declared in a different component view from insertion",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should work with nested for loops with different declaration / insertion points",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should insert elements in the proper order when template root is an ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should insert elements in the proper order when template root is an ng-container and is wrapped by an ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should insert elements in the proper order when template root is an ng-container and first node is a ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should insert elements in the proper order when template root is an ng-container, wrapped in an ng-container with the root node as an ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should insert elements in the proper order when the first child node is an ICU expression",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > lifecycle hooks > should call all hooks in correct order when creating with createEmbeddedView",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > lifecycle hooks > should call all hooks in correct order when creating with createComponent",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > host bindings > should support host bindings on dynamically created components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > should project the ViewContainerRef content along its host, in an element",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > should project the ViewContainerRef content along its host, in a view",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > should handle empty re-projection into the root of a view",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > with select > should project the ViewContainerRef content along its host, when the host matches a selector",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > with select > should create embedded view when ViewContainerRef is inside projection",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > with select > should not project the ViewContainerRef content, when the host does not match a selector",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > root view container ref > should check bindings for components dynamically created by root component",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > root view container ref > should create deep DOM tree immediately for dynamically created components",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "ViewContainerRef > create > should support view queries inside embedded views created in dir constructors",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should ensure results in views created in constructors do not appear before template node results",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should construct proper TNode / DOM tree when embedded views are created in a directive constructor",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should use comment node of host ng-container as insertion marker",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should support attribute selectors in dynamically created components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should view queries in dynamically created components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > element namespaces > should be set correctly for host elements of dynamically created components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > element namespaces > should be set correctly for host elements of dynamically created components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > create > should apply attributes and classes to host element based on selector",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insert > should not blow up on destroy when inserting a view that is already attached",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insert > should move views if they are already attached",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insert > should do nothing when a view is re-inserted / moved at the same index",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insert > should insert a view already inserted into another container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insert > should add embedded views at the right position in the DOM tree (ng-template next to other ng-template)",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > move > should insert detached views in move()",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > should not throw when calling remove() on an empty container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > should not throw when calling detach() on an empty container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when nested ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on a ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on an element",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on a ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on an element inside a ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on an element inside a ng-container with i18n",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > destroy should clean the DOM in all cases: > when ViewContainerRef is on an element, and i18n is on the parent ViewContainerRef",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > length > should return the number of embedded views",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > get and indexOf > should retrieve a ViewRef from its index, and vice versa",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > get and indexOf > should handle out of bounds cases",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > get and indexOf > should return -1 as indexOf when no views were inserted",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > move > should move embedded views and associated DOM nodes without recreating them",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > getters for the anchor node > should work on templates",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > getters for the anchor node > should work on elements",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > getters for the anchor node > should work on components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > detach > should detach the right embedded view when an index is specified",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > detach > should detach the last embedded view when no index is specified",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > detach > should not throw when destroying a detached component view",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > remove > should remove the right embedded view when an index is specified",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > remove > should remove the last embedded view when no index is specified",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > remove > should throw when trying to insert a removed or destroyed view",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > dependant views > should not throw when view removes another view upon removal",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createEmbeddedView (incl. insert) > should work on elements",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createEmbeddedView (incl. insert) > should work on components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createEmbeddedView (incl. insert) > should work with multiple instances of view container refs",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createEmbeddedView (incl. insert) > should work on templates",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createEmbeddedView (incl. insert) > should apply directives and pipes of the host view to the TemplateRef",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should work without Injector and NgModuleRef",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should work with NgModuleRef and Injector",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should support projectable nodes",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should support reprojection of projectable nodes",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should support many projectable nodes with many slots",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should not throw when calling destroy() multiple times for a ComponentRef",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should create the root node in the correct namespace when previous node is SVG",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should be compatible with componentRef generated via TestBed.createComponent in component factory",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > should return ComponentRef with ChangeDetectorRef attached to root view",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > should be able to create a component when Type is provided",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > should maintain connection with module injector when custom injector is provided",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > should throw if class without @Component decorator is used as Component type",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > should support attaching directives when creating the component",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > should support binding to inputs of a component",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > `options` argument handling > should work correctly when an empty object is provided",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > createComponent > createComponent using Type > `options` argument handling > should take provided `options` arguments into account",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should work with a template declared in a different component view from insertion",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should work with nested for loops with different declaration / insertion points",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should insert elements in the proper order when template root is an ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should insert elements in the proper order when template root is an ng-container and is wrapped by an ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should insert elements in the proper order when template root is an ng-container and first node is a ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should insert elements in the proper order when template root is an ng-container, wrapped in an ng-container with the root node as an ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > insertion points and declaration points > should insert elements in the proper order when the first child node is an ICU expression",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > lifecycle hooks > should call all hooks in correct order when creating with createEmbeddedView",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > lifecycle hooks > should call all hooks in correct order when creating with createComponent",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > host bindings > should support host bindings on dynamically created components",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > should project the ViewContainerRef content along its host, in an element",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > should project the ViewContainerRef content along its host, in a view",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > should handle empty re-projection into the root of a view",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > with select > should project the ViewContainerRef content along its host, when the host matches a selector",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > with select > should create embedded view when ViewContainerRef is inside projection",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > projection > with select > should not project the ViewContainerRef content, when the host does not match a selector",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > root view container ref > should check bindings for components dynamically created by root component",
+          "status": "pass"
+        },
+        {
+          "name": "ViewContainerRef > root view container ref > should create deep DOM tree immediately for dynamically created components",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/content_spec.ts",
+      "chrome": [
+        {
+          "name": "projection > should project content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project content when <ng-content> is at a template root",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project content with siblings",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should be able to re-project content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project components",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project components that have their own projection",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project with multiple instances of a component with projection",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should re-project with multiple instances of a component with projection",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project into dynamic views (with createEmbeddedView)",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project into dynamic views with specific selectors",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project if <ng-content> is in a template that has different declaration/insertion points",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project nodes into the last ng-content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project nodes into the last ng-content unrolled by ngFor",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should handle projected containers inside other containers",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should handle projection into element containers at the view root",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should handle projection of views with element containers at the root",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project ng-container at the content root",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should re-project ng-container at the content root",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should handle re-projection at the root of an embedded view",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should project nodes using attribute selectors",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should project nodes using class selectors",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should project nodes using class selectors when element has multiple classes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should project nodes into the first matching selector",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should allow mixing ng-content with and without selectors",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should allow mixing ng-content with and without selectors - ng-content first",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should not descend into re-projected content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should not descend into re-projected content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should not match selectors against node having ngProjectAs attribute",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should project nodes where attribute selector matches a binding",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should match selectors against projected containers",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should handle projected containers inside other containers",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project content if the change detector has been detached",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should support ngProjectAs with a various number of other bindings and attributes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should support ngProjectAs on elements (including <ng-content>)",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should not match multiple selectors in ngProjectAs",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should preserve ngProjectAs and other attributes on projected element",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > should work when matching the element name",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > should work when matching attributes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > should work when matching classes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > should ignore synthesized attributes (e.g. ngTrackBy)",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > should project template content with `ngProjectAs` defined",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > on containers > should work when matching attributes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > on containers > should work when matching classes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > on containers > should work without exception when subelement has both ngIf and class as interpolation",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > selection of child element should properly work even with confusing attribute names",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the fallback content if nothing is projected into a slot",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the catch-all slots fallback content if the element only contains comments",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should account for ngProjectAs when rendering fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should not render the fallback content if there is a control flow expression",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should not render the fallback content if there is an ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should be able to use data bindings in the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should be able to use event listeners in the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should create and destroy directives in the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should be able to query inside the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should be able to inject the host component from inside the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the fallback content if content is not provided through projectableNodes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the content through projectableNodes along with fallback",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render fallback content when ng-content is inside an ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the fallback content when ng-content is re-projected",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should not instantiate directives inside the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the fallback content when an instance of a component that uses fallback content is declared after one that does not",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the fallback content when an instance of a component that uses fallback content is declared before one that does not",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should translate elements inside fallback content",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "projection > should project content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project content when <ng-content> is at a template root",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project content with siblings",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should be able to re-project content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project components",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project components that have their own projection",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project with multiple instances of a component with projection",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should re-project with multiple instances of a component with projection",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project into dynamic views (with createEmbeddedView)",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project into dynamic views with specific selectors",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project if <ng-content> is in a template that has different declaration/insertion points",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project nodes into the last ng-content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project nodes into the last ng-content unrolled by ngFor",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should handle projected containers inside other containers",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should handle projection into element containers at the view root",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should handle projection of views with element containers at the root",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project ng-container at the content root",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should re-project ng-container at the content root",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should handle re-projection at the root of an embedded view",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should project nodes using attribute selectors",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should project nodes using class selectors",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should project nodes using class selectors when element has multiple classes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should project nodes into the first matching selector",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should allow mixing ng-content with and without selectors",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should allow mixing ng-content with and without selectors - ng-content first",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should not descend into re-projected content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should not descend into re-projected content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should not match selectors against node having ngProjectAs attribute",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should project nodes where attribute selector matches a binding",
+          "status": "pass"
+        },
+        {
+          "name": "projection > with selectors > should match selectors against projected containers",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should handle projected containers inside other containers",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should project content if the change detector has been detached",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should support ngProjectAs with a various number of other bindings and attributes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should support ngProjectAs on elements (including <ng-content>)",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should not match multiple selectors in ngProjectAs",
+          "status": "pass"
+        },
+        {
+          "name": "projection > should preserve ngProjectAs and other attributes on projected element",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > should work when matching the element name",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > should work when matching attributes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > should work when matching classes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > should ignore synthesized attributes (e.g. ngTrackBy)",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > should project template content with `ngProjectAs` defined",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > on containers > should work when matching attributes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > on containers > should work when matching classes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > on containers > should work without exception when subelement has both ngIf and class as interpolation",
+          "status": "pass"
+        },
+        {
+          "name": "projection > on inline templates (e.g.  *ngIf) > selection of child element should properly work even with confusing attribute names",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the fallback content if nothing is projected into a slot",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the catch-all slots fallback content if the element only contains comments",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should account for ngProjectAs when rendering fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should not render the fallback content if there is a control flow expression",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should not render the fallback content if there is an ng-container",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should be able to use data bindings in the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should be able to use event listeners in the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should create and destroy directives in the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should be able to query inside the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should be able to inject the host component from inside the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the fallback content if content is not provided through projectableNodes",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the content through projectableNodes along with fallback",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render fallback content when ng-content is inside an ng-template",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the fallback content when ng-content is re-projected",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should not instantiate directives inside the fallback content",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the fallback content when an instance of a component that uses fallback content is declared after one that does not",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should render the fallback content when an instance of a component that uses fallback content is declared before one that does not",
+          "status": "pass"
+        },
+        {
+          "name": "projection > fallback content > should translate elements inside fallback content",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "chromeVersion": "156.0.8078.81",
+  "counts": {
+    "quickdraw": {
+      "pass": 480,
+      "fail": 0,
+      "skip": 1,
+      "blockedFiles": 0
+    },
+    "chrome": {
+      "pass": 480,
+      "fail": 0,
+      "skip": 1,
+      "blockedFiles": 0
+    }
+  }
+}

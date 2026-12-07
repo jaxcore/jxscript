@@ -275,6 +275,11 @@ if(QJS_BUILD_LIBC)
     # The definition must be added to the entire project.
     add_compile_definitions(QJS_BUILD_LIBC)
 endif()
+option(JAXCORE_JS_LEGACY_REGEXP "Enable legacy RegExp match accessors and compile receiver checks" OFF)
+if(JAXCORE_JS_LEGACY_REGEXP)
+    list(APPEND qjs_defines JAXCORE_JS_LEGACY_REGEXP)
+endif()
+
 list(APPEND qjs_defines _GNU_SOURCE)
 if(WIN32)
     # NB: Windows 7 is EOL and we are only supporting in so far as it doesn't interfere with progress.
@@ -298,12 +303,25 @@ if(M_LIBRARIES OR CMAKE_C_COMPILER_ID STREQUAL "TinyCC")
     list(APPEND qjs_libs m)
 endif()
 
+option(JXSCRIPT_ENABLE_JIT "Enable the experimental macOS ARM64 constant-return JIT" OFF)
 add_library(qjs ${qjs_sources})
+if(JXSCRIPT_ENABLE_JIT)
+    if(NOT CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+        message(FATAL_ERROR "JXSCRIPT_ENABLE_JIT requires macOS on ARM64")
+    endif()
+    target_compile_definitions(qjs PRIVATE JXSCRIPT_ENABLE_JIT)
+endif()
 target_compile_definitions(qjs PRIVATE ${qjs_defines})
 target_include_directories(qjs PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
+if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    enable_language(OBJC)
+    target_sources(qjs PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/intl/mac-time-zone.c" "${CMAKE_CURRENT_SOURCE_DIR}/intl/mac-hour-cycle.m")
+    target_compile_definitions(qjs PRIVATE JX_INTL_MAC_ZONES=1)
+    target_link_libraries(qjs PUBLIC "-framework CoreFoundation" "-framework Foundation")
+endif()
 target_link_libraries(qjs PUBLIC ${qjs_libs})
 
 # Pass a compiler definition so that Windows gets its declspec's right.
@@ -379,9 +397,15 @@ add_executable(qjs_exe
 )
 add_qjs_libc_if_needed(qjs_exe)
 add_static_if_needed(qjs_exe)
-set_target_properties(qjs_exe PROPERTIES
-    OUTPUT_NAME "qjs"
-)
+if(CMAKE_CROSSCOMPILING)
+    set_target_properties(qjs_exe PROPERTIES OUTPUT_NAME "qjs")
+else()
+    set_target_properties(qjs_exe PROPERTIES OUTPUT_NAME "jxscript")
+    add_custom_command(TARGET qjs_exe POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:qjs_exe>"
+                "$<TARGET_FILE_DIR:qjs_exe>/qjs${CMAKE_EXECUTABLE_SUFFIX}"
+        VERBATIM)
+endif()
 target_compile_definitions(qjs_exe PRIVATE ${qjs_defines})
 target_link_libraries(qjs_exe PRIVATE qjs)
 if (NOT WIN32)
@@ -447,6 +471,9 @@ add_executable(api-test
 )
 target_compile_definitions(api-test PRIVATE ${qjs_defines})
 target_link_libraries(api-test PRIVATE qjs)
+
+add_executable(format-locale-test EXCLUDE_FROM_ALL tests/format-locale.c)
+target_link_libraries(format-locale-test PRIVATE qjs)
 
 add_executable(lre-test
     lre-test.c
@@ -551,6 +578,10 @@ if (QJS_ENABLE_INSTALL)
     endif()
     if(NOT IOS AND NOT TVOS AND NOT WATCHOS)
         install(TARGETS qjs_exe RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+        if(NOT CMAKE_CROSSCOMPILING)
+            install(PROGRAMS "$<TARGET_FILE_DIR:qjs_exe>/qjs${CMAKE_EXECUTABLE_SUFFIX}"
+                    DESTINATION ${CMAKE_INSTALL_BINDIR})
+        endif()
         install(TARGETS qjsc RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     endif()
     install(TARGETS qjs EXPORT qjsConfig
@@ -558,6 +589,6 @@ if (QJS_ENABLE_INSTALL)
             LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
             ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
     install(EXPORT qjsConfig DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/quickjs)
-    install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DOCDIR})
+    install(FILES LICENSE LICENSE.unicode DESTINATION ${CMAKE_INSTALL_DOCDIR})
     install(DIRECTORY examples DESTINATION ${CMAKE_INSTALL_DOCDIR})
 endif()

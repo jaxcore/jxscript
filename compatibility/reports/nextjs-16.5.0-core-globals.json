@@ -1,0 +1,3577 @@
+{
+  "revision": "62f94d4a9a8fc30e79a6295413cfeba462ab75ac",
+  "profile": [
+    "packages/next/src/shared/lib",
+    "packages/next/src/client",
+    "packages/next/src/server/normalizers",
+    "packages/next/src/lib/metadata"
+  ],
+  "files": 41,
+  "upstreamTestFilenameCount": 2422,
+  "platform": "darwin",
+  "arch": "arm64",
+  "nodeVersion": "v24.19.0",
+  "jxnodeVersion": "v22.23.4",
+  "results": {
+    "node": {
+      "counts": {
+        "passed": 381,
+        "failed": 0,
+        "skipped": 0,
+        "blockedFiles": 4
+      },
+      "suites": [
+        {
+          "file": "packages/next/src/client/components/is-next-router-error.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "isNextRouterError returns true for a navigation error",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/components/navigation.test.ts",
+          "status": "blocked",
+          "cases": [],
+          "error": "Importing with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported"
+        },
+        {
+          "file": "packages/next/src/client/components/promise-queue.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "PromiseQueue should limit the number of concurrent promises",
+              "status": "passed"
+            },
+            {
+              "name": "PromiseQueue should allow bumping a promise to be next in the queue",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/components/redirect.test.ts",
+          "status": "blocked",
+          "cases": [],
+          "error": "Importing with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported"
+        },
+        {
+          "file": "packages/next/src/client/components/router-reducer/compute-changed-path.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"d\",null] as [slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"c\",null] as [...slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"oc\",null] as [[...slug]]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"di(.)\",null] as (.)[slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"di(..)\",null] as (..)[slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"di(..)(..)\",null] as (..)(..)[slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"di(...)\",null] as (...)[slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"ci(.)\",null] as (.)[...slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"ci(..)\",null] as (..)[...slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"ci(..)(..)\",null] as (..)(..)[...slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"ci(...)\",null] as (...)[...slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath should return the correct path",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/components/router-reducer/create-href-from-url.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "createHrefFromUrl returns a string",
+              "status": "passed"
+            },
+            {
+              "name": "createHrefFromUrl adds hash",
+              "status": "passed"
+            },
+            {
+              "name": "createHrefFromUrl adds searchParams",
+              "status": "passed"
+            },
+            {
+              "name": "createHrefFromUrl adds pathname",
+              "status": "passed"
+            },
+            {
+              "name": "createHrefFromUrl adds pathname, searchParams, and hash",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/components/router-reducer/create-router-cache-key.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "createRouterCacheKey should support string segment",
+              "status": "passed"
+            },
+            {
+              "name": "createRouterCacheKey should support dynamic segment",
+              "status": "passed"
+            },
+            {
+              "name": "createRouterCacheKey should support catch all segment",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/components/router-reducer/set-cache-busting-search-param.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "setCacheBustingSearchParam falls back to the legacy hash when Web Crypto is unavailable",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/flight-data-helpers.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "prepareFlightRouterStateForRequest HMR refresh handling should preserve complete state for HMR refresh requests",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest page search handling should strip the page search (index 5)",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest __PAGE__ segment handling should preserve non-page segments",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest __PAGE__ segment handling should preserve dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest URL stripping should always set URL (index 2) to null",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest refresh marker handling should preserve \"refetch\" marker",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest refresh marker handling should preserve \"inside-shared-layout\" marker",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest refresh marker handling should strip \"refresh\" state (client-only)",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest refresh marker handling should strip null refresh marker",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest optional fields preservation should preserve prefetchHints with IsRootLayoutOrAbove",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest optional fields preservation should preserve prefetchHints with SegmentHasLoadingBoundary",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest optional fields preservation should handle minimal FlightRouterState (only segment and parallelRoutes)",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest recursive processing of parallel routes should recursively process nested parallel routes",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest recursive processing of parallel routes should handle deeply nested parallel routes",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest real-world scenarios should handle complex FlightRouterState with all features",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/lib/metadata/get-metadata-route.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "fillStaticMetadataSegment should preserve a statically known root favicon path",
+              "status": "passed"
+            },
+            {
+              "name": "fillStaticMetadataSegment should replace dynamic segments with placeholder segments",
+              "status": "passed"
+            },
+            {
+              "name": "fillStaticMetadataSegment should preserve grouped metadata suffixes",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should return null for non-metadata routes",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should normalize static metadata under dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should preserve static metadata routes without dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should collapse catchall segments to a single placeholder",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should collapse optional catchall segments to a single placeholder",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should replace each dynamic segment independently",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should preserve literal segments between dynamic ones",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should normalize mixed dynamic and catchall segments",
+              "status": "passed"
+            },
+            {
+              "name": "fillMetadataSegment should continue to interpolate dynamic metadata routes from params",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/lib/metadata/is-metadata-route.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "getExtensionRegexString with dynamic extensions should return the correct regex",
+              "status": "passed"
+            },
+            {
+              "name": "getExtensionRegexString with dynamic extensions should not handle js extensions with empty dynamic extensions",
+              "status": "passed"
+            },
+            {
+              "name": "getExtensionRegexString with dynamic extensions should not handle js extensions with passing null for dynamic extensions",
+              "status": "passed"
+            },
+            {
+              "name": "getExtensionRegexString without dynamic extensions should return the correct regex",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRouteFile match route - without extension should match metadata route page paths",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRouteFile match file - with extension should match static metadata route files",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRouteFile match file - with extension should match dynamic metadata routes",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRoute should require suffix for metadata routes",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRoute should match metadata routes",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRoute should match grouped metadata routes",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRoute should support metadata variant numeric suffix",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataPage should match metadata page path",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataPage should not match app router page path or error boundary path",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/lib/metadata/resolve-metadata.test.ts",
+          "status": "blocked",
+          "cases": [],
+          "error": "Could not resolve \"server-only\"\nCould not resolve \"server-only\"\nImporting with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported\nCould not resolve \"@opentelemetry/api\""
+        },
+        {
+          "file": "packages/next/src/lib/metadata/resolvers/resolve-opengraph.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "resolveImages should resolve images",
+              "status": "passed"
+            },
+            {
+              "name": "resolveImages should not mutate passed images",
+              "status": "passed"
+            },
+            {
+              "name": "resolveImages should filter out invalid images",
+              "status": "passed"
+            },
+            {
+              "name": "resolveOpenGraph should normalize scalar and array songs for music.album",
+              "status": "passed"
+            },
+            {
+              "name": "resolveOpenGraph should normalize scalar and array songs for music.playlist",
+              "status": "passed"
+            },
+            {
+              "name": "resolveOpenGraph should normalize scalar and array playlist creators",
+              "status": "passed"
+            },
+            {
+              "name": "resolveOpenGraph should return null if the value is an empty string",
+              "status": "passed"
+            },
+            {
+              "name": "resolveOpenGraph should return null if the value is null",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/lib/metadata/resolvers/resolve-title.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "resolveTitle should resolve nullable template as empty string title",
+              "status": "passed"
+            },
+            {
+              "name": "resolveTitle should resolve title with template",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/lib/metadata/resolvers/resolve-url.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "metadata: resolveUrl should return null when url is falsy",
+              "status": "passed"
+            },
+            {
+              "name": "metadata: resolveUrl should return url itself when metadataBase is null or url is valid URL",
+              "status": "passed"
+            },
+            {
+              "name": "metadata: resolveUrl should compose with metadataBase when url is relative or absolute",
+              "status": "passed"
+            },
+            {
+              "name": "metadata: resolveUrl should ignore metadataBase when url is valid URL",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is false should resolve absolute internal url",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is false should resolve absolute internal url with query",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should add trailing slash to relative url",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should add trailing slash to absolute internal url",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should not add trailing slash to external url",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should not add trailing slash to absolute internal url with query",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should not add trailing slash to relative url with query",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should not add trailing slash to relative url that matches file pattern",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return localhost url in local dev mode",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return local url in local build mode",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return localhost url in local dev mode with experimental https",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return localhost url in local build mode with experimental https",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should prefer branch url in preview deployment if presents",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return vercel url in preview deployment if only it presents",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return project production url in production deployment",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/absolute-filename-normalizer.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "AbsoluteFilenameNormalizer normalizes '<root>/app/basic/(grouped)/endpoint/nested/route.ts' to '/basic/(grouped)/endpoint/nested/route'",
+              "status": "passed"
+            },
+            {
+              "name": "AbsoluteFilenameNormalizer normalizes '<root>/pages/basic/endpoint/nested.ts' to '/basic/endpoint/nested'",
+              "status": "passed"
+            },
+            {
+              "name": "AbsoluteFilenameNormalizer normalizes '<root>/pages/basic/endpoint/index.ts' to '/basic/endpoint'",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/request/base-path.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "BasePathPathnameNormalizer should throw when provided with a blank basePath",
+              "status": "passed"
+            },
+            {
+              "name": "BasePathPathnameNormalizer should throw when provided with a basePath of \"/\"",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/request/next-data.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "NextDataPathnameNormalizer constructor should error when no buildID is provided",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer match should return false if the pathname does not start with the prefix",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer match should return false if the pathname only ends with `.json`",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer match should return true if it matches",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer normalize should return the same pathname if we are not matched and the pathname does not start with the prefix",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer normalize should strip the prefix and the `.json` extension from the pathname when it matches",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer normalize should normalize `/index` to `/`",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/request/prefix.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "PrefixPathnameNormalizer match should return false if the pathname does not start with the prefix",
+              "status": "passed"
+            },
+            {
+              "name": "PrefixPathnameNormalizer match should return true if the pathname starts with the prefix",
+              "status": "passed"
+            },
+            {
+              "name": "PrefixPathnameNormalizer should throw if the prefix ends with a slash",
+              "status": "passed"
+            },
+            {
+              "name": "PrefixPathnameNormalizer normalize should return the same pathname if we are not matched and the pathname does not start with the prefix",
+              "status": "passed"
+            },
+            {
+              "name": "PrefixPathnameNormalizer normalize should strip the prefix from the pathname when it matches",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/request/segment-prefix-rsc.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "SegmentPrefixRSCPathnameNormalizer should match and extract the original pathname and segment path",
+              "status": "passed"
+            },
+            {
+              "name": "SegmentPrefixRSCPathnameNormalizer should extract segment prefetch paths for catch-all params named segments",
+              "status": "passed"
+            },
+            {
+              "name": "SegmentPrefixRSCPathnameNormalizer should still extract segment prefetch paths for other catch-all param names",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/request/suffix.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "SuffixPathnameNormalizer match should return false if the pathname does not end with `.rsc`",
+              "status": "passed"
+            },
+            {
+              "name": "SuffixPathnameNormalizer match should return true if it matches",
+              "status": "passed"
+            },
+            {
+              "name": "SuffixPathnameNormalizer normalize should return the same pathname if we are not matched and the pathname does not end with `.rsc`",
+              "status": "passed"
+            },
+            {
+              "name": "SuffixPathnameNormalizer normalize should strip the `.rsc` extension from the pathname when it matches",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/deep-freeze.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "freeze should freeze an object",
+              "status": "passed"
+            },
+            {
+              "name": "freeze should freeze an array",
+              "status": "passed"
+            },
+            {
+              "name": "freeze should freeze nested objects",
+              "status": "passed"
+            },
+            {
+              "name": "freeze should freeze nested arrays",
+              "status": "passed"
+            },
+            {
+              "name": "freeze should freeze nested objects and arrays",
+              "status": "passed"
+            },
+            {
+              "name": "deepFreezePlainValues should freeze nested plain objects and arrays",
+              "status": "passed"
+            },
+            {
+              "name": "deepFreezePlainValues should leave class instances and their contents unfrozen",
+              "status": "passed"
+            },
+            {
+              "name": "deepFreezePlainValues should type plain values as readonly and keep functions callable",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/errors/canary-only-config-error.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "isStableBuild returns true for version 16.3.0",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns true for version 16.3.0-preview.10",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns false for version 16.4.0-preview-84cee7e6-20260917",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns false for version 16.4.0-canary.5",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns true when no version is set",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns false in test mode even with a stable version",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns false for local dev even with a stable version",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/format-duration.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "request insights duration formatting formats undefined milliseconds as -",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 0 milliseconds as 0 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 0.01 milliseconds as <0.1 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 0.2 milliseconds as 0.2 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 1.4 milliseconds as 1.4 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 2 milliseconds as 2 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 999.6 milliseconds as 1000 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 1000 milliseconds as 1.00 s",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/get-hostname.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "getHostname from URL should return example.com for http://example.com",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return example.com for http://example.com/",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return example.com for http://example.com:3000",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return example.com for https://example.com",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return example.com for https://example.com/",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return example.com for https://example.com:3000",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return localhost for http://localhost",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return localhost for http://localhost/",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return localhost for http://localhost:3000",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 127.0.0.1 for http://127.0.0.1",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 127.0.0.1 for http://127.0.0.1/",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 127.0.0.1 for http://127.0.0.1:3000",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 8.8.8.8 for http://8.8.8.8",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 8.8.8.8 for http://8.8.8.8/",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 8.8.8.8 for http://8.8.8.8:3000",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname should return undefined for empty input",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/magic-identifier.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "decodeMagicIdentifier decodes module evaluation",
+              "status": "passed"
+            },
+            {
+              "name": "decodeMagicIdentifier decodes path with slashes",
+              "status": "passed"
+            },
+            {
+              "name": "decodeMagicIdentifier decodes emoji",
+              "status": "passed"
+            },
+            {
+              "name": "decodeMagicIdentifier returns unchanged if not a magic identifier",
+              "status": "passed"
+            },
+            {
+              "name": "MAGIC_IDENTIFIER_REGEX matches magic identifiers globally",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId replaces [project] with .",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId removes content in square brackets",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId removes content in parentheses",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId removes content in angle brackets",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId handles combined cleanup",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId handles parenthesis in path",
+              "status": "passed"
+            },
+            {
+              "name": "removeFreeCallWrapper removes (0, ) wrapper",
+              "status": "passed"
+            },
+            {
+              "name": "removeFreeCallWrapper removes (0 , ) wrapper with spaces",
+              "status": "passed"
+            },
+            {
+              "name": "removeFreeCallWrapper leaves non-free-call expressions unchanged",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateText deobfuscates complete error message with imported module",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateText handles multiple magic identifiers",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateText leaves regular text unchanged",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateTextParts returns discriminated parts with raw and deobfuscated text",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateTextParts handles multiple magic identifiers with interleaved raw text",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateTextParts returns single raw part for text without magic identifiers",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateTextParts handles imported module with free call wrapper",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateTextParts produces same result as deobfuscateText when joined",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/normalized-asset-prefix.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "normalizedAssetPrefix should return an empty string when assetPrefix is nullish",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should return an empty string when assetPrefix is an empty string",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should return an empty string when assetPrefix is a single slash",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should remove leading slash(es) when assetPrefix has more than one",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should not remove the leading slash when assetPrefix has only one",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should add a leading slash when assetPrefix is missing one",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should remove all trailing slash(es) when assetPrefix has one",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should return the URL when assetPrefix is a URL",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should not leave a trailing slash when assetPrefix is a URL with no pathname",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/page-path/normalize-page-path.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "normalizePagePath should normalize the page path",
+              "status": "passed"
+            },
+            {
+              "name": "normalizePagePath should normalize the page path with a dynamic route",
+              "status": "passed"
+            },
+            {
+              "name": "normalizePagePath should normalize the page path with a dynamic route and a trailing slash",
+              "status": "passed"
+            },
+            {
+              "name": "normalizePagePath should normalize the page with a leading index",
+              "status": "passed"
+            },
+            {
+              "name": "normalizePagePath should normalize the page with a leading index and suffix",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/adapters.test.tsx",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `back()`",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `forward()`",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `reload()`",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `push()`",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `push()` with options",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `replace()`",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `replace()` with options",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `prefetch()`",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/app-paths.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "selectAppPageEntry prefers the direct children page over an expanded catch-all slot",
+              "status": "passed"
+            },
+            {
+              "name": "selectAppPageEntry prefers the direct children page over a direct parallel slot",
+              "status": "passed"
+            },
+            {
+              "name": "selectAppPageEntry prefers the direct children page regardless of input order",
+              "status": "passed"
+            },
+            {
+              "name": "selectAppPageEntry deterministically selects an entry for a slot-only route",
+              "status": "passed"
+            },
+            {
+              "name": "selectAppPageEntry matches escaped underscore entries to decoded pathnames",
+              "status": "passed"
+            },
+            {
+              "name": "selectAppPageEntry rejects a route with no direct app path",
+              "status": "passed"
+            },
+            {
+              "name": "compareAppPaths sorts parallel slots before the children page",
+              "status": "passed"
+            },
+            {
+              "name": "normalizeRscPath should normalize url with .rsc",
+              "status": "passed"
+            },
+            {
+              "name": "normalizeRscPath should normalize url with .rsc and searchparams",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/get-dynamic-param.test.ts",
+          "status": "blocked",
+          "cases": [],
+          "error": "Importing with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported\nCould not resolve \"@opentelemetry/api\""
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/interception-routes.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "Interception Route helper isInterceptionRouteAppPath should validate correct paths",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper isInterceptionRouteAppPath should not validate incorrect paths",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper extractInterceptionRouteInformation should extract correct information",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper extractInterceptionRouteInformation should not extract incorrect information",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper extractInterceptionRouteInformation should check the segment length",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes accepts coverage from an equivalent dynamic matcher",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes accepts coverage from a broader root catchall",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes accepts coverage from a fixed matcher followed by a deeper catchall",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes accepts coverage from a fixed matcher and required catchall for an optional catchall",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes rejects incomplete coverage from no ordinary matcher",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes rejects incomplete coverage from a single dynamic segment for a required catchall",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes rejects incomplete coverage from a required catchall for an optional catchall",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes rejects incomplete coverage from a finite set of static values for a dynamic segment",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/is-dynamic.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "isDynamicRoute strict should return true for dynamic routes",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute strict should return false for static routes",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute strict should return true for dynamic routes with a suffix",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute strict should return false for dynamic routes with a prefix",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute strict should return false for dynamic routes with a suffix and prefix",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute non-strict should return true for dynamic routes",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute non-strict should return false for static routes",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute non-strict should return true for dynamic routes with a suffix",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute non-strict should return true for dynamic routes with a prefix",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute non-strict should return true for dynamic routes with a suffix and prefix",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/parse-relative-url.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "relative urls should return valid pathname",
+              "status": "passed"
+            },
+            {
+              "name": "relative urls should throw for invalid pathname",
+              "status": "passed"
+            },
+            {
+              "name": "query parsing should parse query string",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/prepare-destination.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "parseDestination should parse the destination",
+              "status": "passed"
+            },
+            {
+              "name": "parseDestination should parse the destination with a hash",
+              "status": "passed"
+            },
+            {
+              "name": "parseDestination should parse the destination with a host",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/route-match-utils.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "safeCompile interception route patterns should strip _NEXTSEP_ from compiled output for (.) interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile interception route patterns should strip _NEXTSEP_ from compiled output for (..) interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile interception route patterns should strip _NEXTSEP_ from compiled output for (...) interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile interception route patterns should strip _NEXTSEP_ from compiled output for (..)(..) interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile interception route patterns should handle multiple interception markers in one pattern",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile interception route patterns should work with the actual failing case from interception routes",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile patterns without normalization needs should work normally for patterns without adjacent parameters",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile patterns without normalization needs should work with optional parameters",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile patterns without normalization needs should work with catchall parameters",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile edge cases should handle patterns with path separators between parameters",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile edge cases should not strip _NEXTSEP_ from user content outside interception markers",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should strip _NEXTSEP_ after single dot interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should strip _NEXTSEP_ after double dot interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should strip _NEXTSEP_ after triple dot interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should strip _NEXTSEP_ for adjacent interception markers with parameters",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should handle multiple interception markers in one path",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should NOT strip _NEXTSEP_ from user content",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should only strip after closing paren, not before",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/route-regex.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "getNamedRouteRegex should handle interception markers adjacent to dynamic path segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should match named routes correctly when interception markers are adjacent to dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should handle multi-level interception markers",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should not remove extra parts beside the param segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should not remove extra parts in front of the param segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should handle interception markers not adjacent to dynamic path segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should handle optional dynamic path segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should handle optional catch-all dynamic path segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Parameter Sanitization should sanitize parameter names with hyphens",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Parameter Sanitization should sanitize parameter names with underscores",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Parameter Sanitization should handle parameters with multiple special characters",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Parameter Sanitization should generate safe keys for invalid parameter names",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Reference Mapping should use provided reference for parameter mapping",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Reference Mapping should maintain reference consistency across multiple paths",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Reference Mapping should generate inverse pattern with correct parameter references",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Duplicate Keys should handle duplicate parameters with backreferences",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Duplicate Keys should handle duplicate parameters without backreferences",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Complex Paths should handle paths with multiple dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Complex Paths should mark optional segments correctly",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Complex Paths should handle all interception markers",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Trailing Slash Behavior should include optional trailing slash by default",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Trailing Slash Behavior should exclude optional trailing slash when specified",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle root route",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle route with only interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle interception marker followed by catchall segment",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle dynamic segment with interception marker prefix",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle prefix and suffix options together",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should generate correct inverse pattern for complex routes",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle path with multiple separate segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Named Capture Groups should extract values using named capture groups",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Named Capture Groups should extract values with interception markers",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Named Capture Groups should extract catchall values correctly",
+              "status": "passed"
+            },
+            {
+              "name": "parseParameter should parse a optional catchall parameter",
+              "status": "passed"
+            },
+            {
+              "name": "parseParameter should parse a catchall parameter",
+              "status": "passed"
+            },
+            {
+              "name": "parseParameter should parse a optional parameter",
+              "status": "passed"
+            },
+            {
+              "name": "parseParameter should parse a dynamic parameter",
+              "status": "passed"
+            },
+            {
+              "name": "parseParameter should parse non-dynamic parameter",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Basic Patterns should generate a pattern that matches single dynamic segment routes",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Basic Patterns should generate a pattern that matches multiple dynamic segment routes",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Catch-all Segments should generate a pattern for required catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Catch-all Segments should generate a pattern for optional catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Catch-all Segments should generate a pattern for catch-all after static segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Optional Segments should generate a pattern for optional single segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Optional Segments should generate a pattern for multiple optional segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Complex Patterns should generate a pattern for routes with prefixes and suffixes",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Complex Patterns should generate a pattern for routes with catch-all and static segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Complex Patterns should generate a pattern for deeply nested dynamic routes",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/sortable-routes.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "sortSortableRoutes should sort routes by page",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should sort routes by specificity with different parameter types",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should prioritize source over page in sorting",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should handle mixed route lengths correctly",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should sort lexicographically when specificity is equal",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should handle empty routes array",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should handle single route",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should handle identical routes",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should handle complex nested routes with different parameter types",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should sort objects by sourcePage and page while preserving object references",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle objects with different source and page paths",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should sort by sourcePage first, then page as tiebreaker",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle complex route specificity ordering",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should not mutate the input array",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle empty array",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle single object",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle duplicate route patterns with different objects",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should work with getter function that creates new objects each time",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle mixed route depths correctly",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should sort lexicographically when all other factors are equal",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should handle duplicate pages correctly (bug fix)",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should sort pages by specificity",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should maintain original order for identical routes (stable sort)",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should handle mixed route depths",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should sort lexicographically when specificity is equal",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should handle empty array",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should handle single object",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should not mutate the input array",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should handle many duplicate routes efficiently",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should sort pages by specificity",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should handle mixed route depths",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should sort lexicographically when specificity is equal",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should handle empty array",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should handle single page",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should not mutate the input array",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should handle duplicate pages",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should handle complex nested routes",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should return 0 for static segments",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should return 1 for dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should return 2 for catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should return 3 for optional catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should handle edge cases",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should handle segments with brackets but not dynamic routes",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should prioritize shorter routes",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should prioritize static over dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should prioritize dynamic over catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should prioritize catch-all over optional catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle complete specificity hierarchy",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should sort lexicographically when specificity is equal",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle identical routes",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle empty paths",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle root path",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle paths with leading/trailing slashes consistently",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle complex nested comparisons",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle mixed depths with different specificities",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/segment.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "getSegmentValue should support string segment",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentValue should support dynamic segment",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentValue should support catch all segment",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/server-reference-info.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "mightBeServerReferenceId should identify IDs with the expected length",
+              "status": "passed"
+            },
+            {
+              "name": "extractInfoFromServerReferenceId should parse id with typeBit 0, no args used, no restArgs",
+              "status": "passed"
+            },
+            {
+              "name": "extractInfoFromServerReferenceId should parse id with typeBit 1, all args used, restArgs true",
+              "status": "passed"
+            },
+            {
+              "name": "extractInfoFromServerReferenceId should parse id with typeBit 0, argMask 0b101010, restArgs false",
+              "status": "passed"
+            },
+            {
+              "name": "extractInfoFromServerReferenceId should parse id with typeBit 1, argMask 0b000101, restArgs true",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should return empty array when no args are used and no restArgs",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should return all args when all args are used and has restArgs",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should filter args when some args are used and no restArgs",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should include restArgs when hasRestArgs is true",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should not include extra args when hasRestArgs is false",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should handle args array shorter than 6 elements",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should handle empty args array",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/turbopack/utils.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "formatIssue formats a single import trace",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue formats multiple import traces with distinct layers",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue formats multiple import traces with identical layers",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue includes pre-rendered code frame from Rust",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue source location header uses 1-based line and column of the source",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue source location header uses the source-mapped file path instead of the issue file path",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue source location header uses the source file path when the source has no range",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue handles missing layers in traces",
+              "status": "passed"
+            }
+          ]
+        }
+      ]
+    },
+    "jxnode": {
+      "counts": {
+        "passed": 381,
+        "failed": 0,
+        "skipped": 0,
+        "blockedFiles": 4
+      },
+      "suites": [
+        {
+          "file": "packages/next/src/client/components/is-next-router-error.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "isNextRouterError returns true for a navigation error",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/components/navigation.test.ts",
+          "status": "blocked",
+          "cases": [],
+          "error": "Importing with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported"
+        },
+        {
+          "file": "packages/next/src/client/components/promise-queue.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "PromiseQueue should limit the number of concurrent promises",
+              "status": "passed"
+            },
+            {
+              "name": "PromiseQueue should allow bumping a promise to be next in the queue",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/components/redirect.test.ts",
+          "status": "blocked",
+          "cases": [],
+          "error": "Importing with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported"
+        },
+        {
+          "file": "packages/next/src/client/components/router-reducer/compute-changed-path.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"d\",null] as [slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"c\",null] as [...slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"oc\",null] as [[...slug]]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"di(.)\",null] as (.)[slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"di(..)\",null] as (..)[slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"di(..)(..)\",null] as (..)(..)[slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"di(...)\",null] as (...)[slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"ci(.)\",null] as (.)[...slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"ci(..)\",null] as (..)[...slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"ci(..)(..)\",null] as (..)(..)[...slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath formats source route segment [\"slug\",\"hello\",\"ci(...)\",null] as (...)[...slug]",
+              "status": "passed"
+            },
+            {
+              "name": "computeChangedPath should return the correct path",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/components/router-reducer/create-href-from-url.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "createHrefFromUrl returns a string",
+              "status": "passed"
+            },
+            {
+              "name": "createHrefFromUrl adds hash",
+              "status": "passed"
+            },
+            {
+              "name": "createHrefFromUrl adds searchParams",
+              "status": "passed"
+            },
+            {
+              "name": "createHrefFromUrl adds pathname",
+              "status": "passed"
+            },
+            {
+              "name": "createHrefFromUrl adds pathname, searchParams, and hash",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/components/router-reducer/create-router-cache-key.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "createRouterCacheKey should support string segment",
+              "status": "passed"
+            },
+            {
+              "name": "createRouterCacheKey should support dynamic segment",
+              "status": "passed"
+            },
+            {
+              "name": "createRouterCacheKey should support catch all segment",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/components/router-reducer/set-cache-busting-search-param.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "setCacheBustingSearchParam falls back to the legacy hash when Web Crypto is unavailable",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/client/flight-data-helpers.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "prepareFlightRouterStateForRequest HMR refresh handling should preserve complete state for HMR refresh requests",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest page search handling should strip the page search (index 5)",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest __PAGE__ segment handling should preserve non-page segments",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest __PAGE__ segment handling should preserve dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest URL stripping should always set URL (index 2) to null",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest refresh marker handling should preserve \"refetch\" marker",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest refresh marker handling should preserve \"inside-shared-layout\" marker",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest refresh marker handling should strip \"refresh\" state (client-only)",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest refresh marker handling should strip null refresh marker",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest optional fields preservation should preserve prefetchHints with IsRootLayoutOrAbove",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest optional fields preservation should preserve prefetchHints with SegmentHasLoadingBoundary",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest optional fields preservation should handle minimal FlightRouterState (only segment and parallelRoutes)",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest recursive processing of parallel routes should recursively process nested parallel routes",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest recursive processing of parallel routes should handle deeply nested parallel routes",
+              "status": "passed"
+            },
+            {
+              "name": "prepareFlightRouterStateForRequest real-world scenarios should handle complex FlightRouterState with all features",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/lib/metadata/get-metadata-route.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "fillStaticMetadataSegment should preserve a statically known root favicon path",
+              "status": "passed"
+            },
+            {
+              "name": "fillStaticMetadataSegment should replace dynamic segments with placeholder segments",
+              "status": "passed"
+            },
+            {
+              "name": "fillStaticMetadataSegment should preserve grouped metadata suffixes",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should return null for non-metadata routes",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should normalize static metadata under dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should preserve static metadata routes without dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should collapse catchall segments to a single placeholder",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should collapse optional catchall segments to a single placeholder",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should replace each dynamic segment independently",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should preserve literal segments between dynamic ones",
+              "status": "passed"
+            },
+            {
+              "name": "getStaticMetadataPrerenderPathname should normalize mixed dynamic and catchall segments",
+              "status": "passed"
+            },
+            {
+              "name": "fillMetadataSegment should continue to interpolate dynamic metadata routes from params",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/lib/metadata/is-metadata-route.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "getExtensionRegexString with dynamic extensions should return the correct regex",
+              "status": "passed"
+            },
+            {
+              "name": "getExtensionRegexString with dynamic extensions should not handle js extensions with empty dynamic extensions",
+              "status": "passed"
+            },
+            {
+              "name": "getExtensionRegexString with dynamic extensions should not handle js extensions with passing null for dynamic extensions",
+              "status": "passed"
+            },
+            {
+              "name": "getExtensionRegexString without dynamic extensions should return the correct regex",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRouteFile match route - without extension should match metadata route page paths",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRouteFile match file - with extension should match static metadata route files",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRouteFile match file - with extension should match dynamic metadata routes",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRoute should require suffix for metadata routes",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRoute should match metadata routes",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRoute should match grouped metadata routes",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataRoute should support metadata variant numeric suffix",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataPage should match metadata page path",
+              "status": "passed"
+            },
+            {
+              "name": "isMetadataPage should not match app router page path or error boundary path",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/lib/metadata/resolve-metadata.test.ts",
+          "status": "blocked",
+          "cases": [],
+          "error": "Could not resolve \"server-only\"\nCould not resolve \"server-only\"\nImporting with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported\nCould not resolve \"@opentelemetry/api\""
+        },
+        {
+          "file": "packages/next/src/lib/metadata/resolvers/resolve-opengraph.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "resolveImages should resolve images",
+              "status": "passed"
+            },
+            {
+              "name": "resolveImages should not mutate passed images",
+              "status": "passed"
+            },
+            {
+              "name": "resolveImages should filter out invalid images",
+              "status": "passed"
+            },
+            {
+              "name": "resolveOpenGraph should normalize scalar and array songs for music.album",
+              "status": "passed"
+            },
+            {
+              "name": "resolveOpenGraph should normalize scalar and array songs for music.playlist",
+              "status": "passed"
+            },
+            {
+              "name": "resolveOpenGraph should normalize scalar and array playlist creators",
+              "status": "passed"
+            },
+            {
+              "name": "resolveOpenGraph should return null if the value is an empty string",
+              "status": "passed"
+            },
+            {
+              "name": "resolveOpenGraph should return null if the value is null",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/lib/metadata/resolvers/resolve-title.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "resolveTitle should resolve nullable template as empty string title",
+              "status": "passed"
+            },
+            {
+              "name": "resolveTitle should resolve title with template",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/lib/metadata/resolvers/resolve-url.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "metadata: resolveUrl should return null when url is falsy",
+              "status": "passed"
+            },
+            {
+              "name": "metadata: resolveUrl should return url itself when metadataBase is null or url is valid URL",
+              "status": "passed"
+            },
+            {
+              "name": "metadata: resolveUrl should compose with metadataBase when url is relative or absolute",
+              "status": "passed"
+            },
+            {
+              "name": "metadata: resolveUrl should ignore metadataBase when url is valid URL",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is false should resolve absolute internal url",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is false should resolve absolute internal url with query",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should add trailing slash to relative url",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should add trailing slash to absolute internal url",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should not add trailing slash to external url",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should not add trailing slash to absolute internal url with query",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should not add trailing slash to relative url with query",
+              "status": "passed"
+            },
+            {
+              "name": "resolveAbsoluteUrlWithPathname trailingSlash is true should not add trailing slash to relative url that matches file pattern",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return localhost url in local dev mode",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return local url in local build mode",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return localhost url in local dev mode with experimental https",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return localhost url in local build mode with experimental https",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should prefer branch url in preview deployment if presents",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return vercel url in preview deployment if only it presents",
+              "status": "passed"
+            },
+            {
+              "name": "getSocialImageFallbackMetadataBase fallbackMetadataBase when metadataBase is not present should return project production url in production deployment",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/absolute-filename-normalizer.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "AbsoluteFilenameNormalizer normalizes '<root>/app/basic/(grouped)/endpoint/nested/route.ts' to '/basic/(grouped)/endpoint/nested/route'",
+              "status": "passed"
+            },
+            {
+              "name": "AbsoluteFilenameNormalizer normalizes '<root>/pages/basic/endpoint/nested.ts' to '/basic/endpoint/nested'",
+              "status": "passed"
+            },
+            {
+              "name": "AbsoluteFilenameNormalizer normalizes '<root>/pages/basic/endpoint/index.ts' to '/basic/endpoint'",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/request/base-path.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "BasePathPathnameNormalizer should throw when provided with a blank basePath",
+              "status": "passed"
+            },
+            {
+              "name": "BasePathPathnameNormalizer should throw when provided with a basePath of \"/\"",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/request/next-data.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "NextDataPathnameNormalizer constructor should error when no buildID is provided",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer match should return false if the pathname does not start with the prefix",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer match should return false if the pathname only ends with `.json`",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer match should return true if it matches",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer normalize should return the same pathname if we are not matched and the pathname does not start with the prefix",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer normalize should strip the prefix and the `.json` extension from the pathname when it matches",
+              "status": "passed"
+            },
+            {
+              "name": "NextDataPathnameNormalizer normalize should normalize `/index` to `/`",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/request/prefix.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "PrefixPathnameNormalizer match should return false if the pathname does not start with the prefix",
+              "status": "passed"
+            },
+            {
+              "name": "PrefixPathnameNormalizer match should return true if the pathname starts with the prefix",
+              "status": "passed"
+            },
+            {
+              "name": "PrefixPathnameNormalizer should throw if the prefix ends with a slash",
+              "status": "passed"
+            },
+            {
+              "name": "PrefixPathnameNormalizer normalize should return the same pathname if we are not matched and the pathname does not start with the prefix",
+              "status": "passed"
+            },
+            {
+              "name": "PrefixPathnameNormalizer normalize should strip the prefix from the pathname when it matches",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/request/segment-prefix-rsc.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "SegmentPrefixRSCPathnameNormalizer should match and extract the original pathname and segment path",
+              "status": "passed"
+            },
+            {
+              "name": "SegmentPrefixRSCPathnameNormalizer should extract segment prefetch paths for catch-all params named segments",
+              "status": "passed"
+            },
+            {
+              "name": "SegmentPrefixRSCPathnameNormalizer should still extract segment prefetch paths for other catch-all param names",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/server/normalizers/request/suffix.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "SuffixPathnameNormalizer match should return false if the pathname does not end with `.rsc`",
+              "status": "passed"
+            },
+            {
+              "name": "SuffixPathnameNormalizer match should return true if it matches",
+              "status": "passed"
+            },
+            {
+              "name": "SuffixPathnameNormalizer normalize should return the same pathname if we are not matched and the pathname does not end with `.rsc`",
+              "status": "passed"
+            },
+            {
+              "name": "SuffixPathnameNormalizer normalize should strip the `.rsc` extension from the pathname when it matches",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/deep-freeze.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "freeze should freeze an object",
+              "status": "passed"
+            },
+            {
+              "name": "freeze should freeze an array",
+              "status": "passed"
+            },
+            {
+              "name": "freeze should freeze nested objects",
+              "status": "passed"
+            },
+            {
+              "name": "freeze should freeze nested arrays",
+              "status": "passed"
+            },
+            {
+              "name": "freeze should freeze nested objects and arrays",
+              "status": "passed"
+            },
+            {
+              "name": "deepFreezePlainValues should freeze nested plain objects and arrays",
+              "status": "passed"
+            },
+            {
+              "name": "deepFreezePlainValues should leave class instances and their contents unfrozen",
+              "status": "passed"
+            },
+            {
+              "name": "deepFreezePlainValues should type plain values as readonly and keep functions callable",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/errors/canary-only-config-error.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "isStableBuild returns true for version 16.3.0",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns true for version 16.3.0-preview.10",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns false for version 16.4.0-preview-84cee7e6-20260917",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns false for version 16.4.0-canary.5",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns true when no version is set",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns false in test mode even with a stable version",
+              "status": "passed"
+            },
+            {
+              "name": "isStableBuild returns false for local dev even with a stable version",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/format-duration.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "request insights duration formatting formats undefined milliseconds as -",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 0 milliseconds as 0 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 0.01 milliseconds as <0.1 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 0.2 milliseconds as 0.2 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 1.4 milliseconds as 1.4 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 2 milliseconds as 2 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 999.6 milliseconds as 1000 ms",
+              "status": "passed"
+            },
+            {
+              "name": "request insights duration formatting formats 1000 milliseconds as 1.00 s",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/get-hostname.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "getHostname from URL should return example.com for http://example.com",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return example.com for http://example.com/",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return example.com for http://example.com:3000",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return example.com for https://example.com",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return example.com for https://example.com/",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return example.com for https://example.com:3000",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return localhost for http://localhost",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return localhost for http://localhost/",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return localhost for http://localhost:3000",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 127.0.0.1 for http://127.0.0.1",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 127.0.0.1 for http://127.0.0.1/",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 127.0.0.1 for http://127.0.0.1:3000",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 8.8.8.8 for http://8.8.8.8",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 8.8.8.8 for http://8.8.8.8/",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname from URL should return 8.8.8.8 for http://8.8.8.8:3000",
+              "status": "passed"
+            },
+            {
+              "name": "getHostname should return undefined for empty input",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/magic-identifier.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "decodeMagicIdentifier decodes module evaluation",
+              "status": "passed"
+            },
+            {
+              "name": "decodeMagicIdentifier decodes path with slashes",
+              "status": "passed"
+            },
+            {
+              "name": "decodeMagicIdentifier decodes emoji",
+              "status": "passed"
+            },
+            {
+              "name": "decodeMagicIdentifier returns unchanged if not a magic identifier",
+              "status": "passed"
+            },
+            {
+              "name": "MAGIC_IDENTIFIER_REGEX matches magic identifiers globally",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId replaces [project] with .",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId removes content in square brackets",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId removes content in parentheses",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId removes content in angle brackets",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId handles combined cleanup",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateModuleId handles parenthesis in path",
+              "status": "passed"
+            },
+            {
+              "name": "removeFreeCallWrapper removes (0, ) wrapper",
+              "status": "passed"
+            },
+            {
+              "name": "removeFreeCallWrapper removes (0 , ) wrapper with spaces",
+              "status": "passed"
+            },
+            {
+              "name": "removeFreeCallWrapper leaves non-free-call expressions unchanged",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateText deobfuscates complete error message with imported module",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateText handles multiple magic identifiers",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateText leaves regular text unchanged",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateTextParts returns discriminated parts with raw and deobfuscated text",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateTextParts handles multiple magic identifiers with interleaved raw text",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateTextParts returns single raw part for text without magic identifiers",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateTextParts handles imported module with free call wrapper",
+              "status": "passed"
+            },
+            {
+              "name": "deobfuscateTextParts produces same result as deobfuscateText when joined",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/normalized-asset-prefix.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "normalizedAssetPrefix should return an empty string when assetPrefix is nullish",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should return an empty string when assetPrefix is an empty string",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should return an empty string when assetPrefix is a single slash",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should remove leading slash(es) when assetPrefix has more than one",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should not remove the leading slash when assetPrefix has only one",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should add a leading slash when assetPrefix is missing one",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should remove all trailing slash(es) when assetPrefix has one",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should return the URL when assetPrefix is a URL",
+              "status": "passed"
+            },
+            {
+              "name": "normalizedAssetPrefix should not leave a trailing slash when assetPrefix is a URL with no pathname",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/page-path/normalize-page-path.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "normalizePagePath should normalize the page path",
+              "status": "passed"
+            },
+            {
+              "name": "normalizePagePath should normalize the page path with a dynamic route",
+              "status": "passed"
+            },
+            {
+              "name": "normalizePagePath should normalize the page path with a dynamic route and a trailing slash",
+              "status": "passed"
+            },
+            {
+              "name": "normalizePagePath should normalize the page with a leading index",
+              "status": "passed"
+            },
+            {
+              "name": "normalizePagePath should normalize the page with a leading index and suffix",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/adapters.test.tsx",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `back()`",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `forward()`",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `reload()`",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `push()`",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `push()` with options",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `replace()`",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `replace()` with options",
+              "status": "passed"
+            },
+            {
+              "name": "adaptForAppRouterInstance should forward a call to `prefetch()`",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/app-paths.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "selectAppPageEntry prefers the direct children page over an expanded catch-all slot",
+              "status": "passed"
+            },
+            {
+              "name": "selectAppPageEntry prefers the direct children page over a direct parallel slot",
+              "status": "passed"
+            },
+            {
+              "name": "selectAppPageEntry prefers the direct children page regardless of input order",
+              "status": "passed"
+            },
+            {
+              "name": "selectAppPageEntry deterministically selects an entry for a slot-only route",
+              "status": "passed"
+            },
+            {
+              "name": "selectAppPageEntry matches escaped underscore entries to decoded pathnames",
+              "status": "passed"
+            },
+            {
+              "name": "selectAppPageEntry rejects a route with no direct app path",
+              "status": "passed"
+            },
+            {
+              "name": "compareAppPaths sorts parallel slots before the children page",
+              "status": "passed"
+            },
+            {
+              "name": "normalizeRscPath should normalize url with .rsc",
+              "status": "passed"
+            },
+            {
+              "name": "normalizeRscPath should normalize url with .rsc and searchparams",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/get-dynamic-param.test.ts",
+          "status": "blocked",
+          "cases": [],
+          "error": "Importing with the \"turbopack-transition\" attribute is not supported\nImporting with the \"turbopack-transition\" attribute is not supported\nCould not resolve \"@opentelemetry/api\""
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/interception-routes.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "Interception Route helper isInterceptionRouteAppPath should validate correct paths",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper isInterceptionRouteAppPath should not validate incorrect paths",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper extractInterceptionRouteInformation should extract correct information",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper extractInterceptionRouteInformation should not extract incorrect information",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper extractInterceptionRouteInformation should check the segment length",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes accepts coverage from an equivalent dynamic matcher",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes accepts coverage from a broader root catchall",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes accepts coverage from a fixed matcher followed by a deeper catchall",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes accepts coverage from a fixed matcher and required catchall for an optional catchall",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes rejects incomplete coverage from no ordinary matcher",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes rejects incomplete coverage from a single dynamic segment for a required catchall",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes rejects incomplete coverage from a required catchall for an optional catchall",
+              "status": "passed"
+            },
+            {
+              "name": "Interception Route helper findMissingCanonicalInterceptionRoutes rejects incomplete coverage from a finite set of static values for a dynamic segment",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/is-dynamic.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "isDynamicRoute strict should return true for dynamic routes",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute strict should return false for static routes",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute strict should return true for dynamic routes with a suffix",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute strict should return false for dynamic routes with a prefix",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute strict should return false for dynamic routes with a suffix and prefix",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute non-strict should return true for dynamic routes",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute non-strict should return false for static routes",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute non-strict should return true for dynamic routes with a suffix",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute non-strict should return true for dynamic routes with a prefix",
+              "status": "passed"
+            },
+            {
+              "name": "isDynamicRoute non-strict should return true for dynamic routes with a suffix and prefix",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/parse-relative-url.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "relative urls should return valid pathname",
+              "status": "passed"
+            },
+            {
+              "name": "relative urls should throw for invalid pathname",
+              "status": "passed"
+            },
+            {
+              "name": "query parsing should parse query string",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/prepare-destination.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "parseDestination should parse the destination",
+              "status": "passed"
+            },
+            {
+              "name": "parseDestination should parse the destination with a hash",
+              "status": "passed"
+            },
+            {
+              "name": "parseDestination should parse the destination with a host",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/route-match-utils.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "safeCompile interception route patterns should strip _NEXTSEP_ from compiled output for (.) interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile interception route patterns should strip _NEXTSEP_ from compiled output for (..) interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile interception route patterns should strip _NEXTSEP_ from compiled output for (...) interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile interception route patterns should strip _NEXTSEP_ from compiled output for (..)(..) interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile interception route patterns should handle multiple interception markers in one pattern",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile interception route patterns should work with the actual failing case from interception routes",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile patterns without normalization needs should work normally for patterns without adjacent parameters",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile patterns without normalization needs should work with optional parameters",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile patterns without normalization needs should work with catchall parameters",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile edge cases should handle patterns with path separators between parameters",
+              "status": "passed"
+            },
+            {
+              "name": "safeCompile edge cases should not strip _NEXTSEP_ from user content outside interception markers",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should strip _NEXTSEP_ after single dot interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should strip _NEXTSEP_ after double dot interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should strip _NEXTSEP_ after triple dot interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should strip _NEXTSEP_ for adjacent interception markers with parameters",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should handle multiple interception markers in one path",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should NOT strip _NEXTSEP_ from user content",
+              "status": "passed"
+            },
+            {
+              "name": "stripNormalizedSeparators should only strip after closing paren, not before",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/route-regex.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "getNamedRouteRegex should handle interception markers adjacent to dynamic path segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should match named routes correctly when interception markers are adjacent to dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should handle multi-level interception markers",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should not remove extra parts beside the param segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should not remove extra parts in front of the param segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should handle interception markers not adjacent to dynamic path segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should handle optional dynamic path segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex should handle optional catch-all dynamic path segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Parameter Sanitization should sanitize parameter names with hyphens",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Parameter Sanitization should sanitize parameter names with underscores",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Parameter Sanitization should handle parameters with multiple special characters",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Parameter Sanitization should generate safe keys for invalid parameter names",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Reference Mapping should use provided reference for parameter mapping",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Reference Mapping should maintain reference consistency across multiple paths",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Reference Mapping should generate inverse pattern with correct parameter references",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Duplicate Keys should handle duplicate parameters with backreferences",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Duplicate Keys should handle duplicate parameters without backreferences",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Complex Paths should handle paths with multiple dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Complex Paths should mark optional segments correctly",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Complex Paths should handle all interception markers",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Trailing Slash Behavior should include optional trailing slash by default",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Trailing Slash Behavior should exclude optional trailing slash when specified",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle root route",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle route with only interception marker",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle interception marker followed by catchall segment",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle dynamic segment with interception marker prefix",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle prefix and suffix options together",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should generate correct inverse pattern for complex routes",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Edge Cases should handle path with multiple separate segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Named Capture Groups should extract values using named capture groups",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Named Capture Groups should extract values with interception markers",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - Named Capture Groups should extract catchall values correctly",
+              "status": "passed"
+            },
+            {
+              "name": "parseParameter should parse a optional catchall parameter",
+              "status": "passed"
+            },
+            {
+              "name": "parseParameter should parse a catchall parameter",
+              "status": "passed"
+            },
+            {
+              "name": "parseParameter should parse a optional parameter",
+              "status": "passed"
+            },
+            {
+              "name": "parseParameter should parse a dynamic parameter",
+              "status": "passed"
+            },
+            {
+              "name": "parseParameter should parse non-dynamic parameter",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Basic Patterns should generate a pattern that matches single dynamic segment routes",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Basic Patterns should generate a pattern that matches multiple dynamic segment routes",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Catch-all Segments should generate a pattern for required catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Catch-all Segments should generate a pattern for optional catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Catch-all Segments should generate a pattern for catch-all after static segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Optional Segments should generate a pattern for optional single segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Optional Segments should generate a pattern for multiple optional segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Complex Patterns should generate a pattern for routes with prefixes and suffixes",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Complex Patterns should generate a pattern for routes with catch-all and static segments",
+              "status": "passed"
+            },
+            {
+              "name": "getNamedRouteRegex - pathToRegexpPattern Conformance Complex Patterns should generate a pattern for deeply nested dynamic routes",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/router/utils/sortable-routes.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "sortSortableRoutes should sort routes by page",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should sort routes by specificity with different parameter types",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should prioritize source over page in sorting",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should handle mixed route lengths correctly",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should sort lexicographically when specificity is equal",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should handle empty routes array",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should handle single route",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should handle identical routes",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRoutes should handle complex nested routes with different parameter types",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should sort objects by sourcePage and page while preserving object references",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle objects with different source and page paths",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should sort by sourcePage first, then page as tiebreaker",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle complex route specificity ordering",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should not mutate the input array",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle empty array",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle single object",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle duplicate route patterns with different objects",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should work with getter function that creates new objects each time",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should handle mixed route depths correctly",
+              "status": "passed"
+            },
+            {
+              "name": "sortSortableRouteObjects should sort lexicographically when all other factors are equal",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should handle duplicate pages correctly (bug fix)",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should sort pages by specificity",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should maintain original order for identical routes (stable sort)",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should handle mixed route depths",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should sort lexicographically when specificity is equal",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should handle empty array",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should handle single object",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should not mutate the input array",
+              "status": "passed"
+            },
+            {
+              "name": "sortPageObjects should handle many duplicate routes efficiently",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should sort pages by specificity",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should handle mixed route depths",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should sort lexicographically when specificity is equal",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should handle empty array",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should handle single page",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should not mutate the input array",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should handle duplicate pages",
+              "status": "passed"
+            },
+            {
+              "name": "sortPages should handle complex nested routes",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should return 0 for static segments",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should return 1 for dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should return 2 for catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should return 3 for optional catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should handle edge cases",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentSpecificity should handle segments with brackets but not dynamic routes",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should prioritize shorter routes",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should prioritize static over dynamic segments",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should prioritize dynamic over catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should prioritize catch-all over optional catch-all segments",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle complete specificity hierarchy",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should sort lexicographically when specificity is equal",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle identical routes",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle empty paths",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle root path",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle paths with leading/trailing slashes consistently",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle complex nested comparisons",
+              "status": "passed"
+            },
+            {
+              "name": "compareRouteSegments should handle mixed depths with different specificities",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/segment.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "getSegmentValue should support string segment",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentValue should support dynamic segment",
+              "status": "passed"
+            },
+            {
+              "name": "getSegmentValue should support catch all segment",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/server-reference-info.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "mightBeServerReferenceId should identify IDs with the expected length",
+              "status": "passed"
+            },
+            {
+              "name": "extractInfoFromServerReferenceId should parse id with typeBit 0, no args used, no restArgs",
+              "status": "passed"
+            },
+            {
+              "name": "extractInfoFromServerReferenceId should parse id with typeBit 1, all args used, restArgs true",
+              "status": "passed"
+            },
+            {
+              "name": "extractInfoFromServerReferenceId should parse id with typeBit 0, argMask 0b101010, restArgs false",
+              "status": "passed"
+            },
+            {
+              "name": "extractInfoFromServerReferenceId should parse id with typeBit 1, argMask 0b000101, restArgs true",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should return empty array when no args are used and no restArgs",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should return all args when all args are used and has restArgs",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should filter args when some args are used and no restArgs",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should include restArgs when hasRestArgs is true",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should not include extra args when hasRestArgs is false",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should handle args array shorter than 6 elements",
+              "status": "passed"
+            },
+            {
+              "name": "omitUnusedArgs should handle empty args array",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "packages/next/src/shared/lib/turbopack/utils.test.ts",
+          "status": "passed",
+          "cases": [
+            {
+              "name": "formatIssue formats a single import trace",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue formats multiple import traces with distinct layers",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue formats multiple import traces with identical layers",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue includes pre-rendered code frame from Rust",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue source location header uses 1-based line and column of the source",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue source location header uses the source-mapped file path instead of the issue file path",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue source location header uses the source file path when the source has no range",
+              "status": "passed"
+            },
+            {
+              "name": "formatIssue handles missing layers in traces",
+              "status": "passed"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,571 @@
+{
+  "profile": "text-selection",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 137,
+    "fail": 0,
+    "unsupported": 0,
+    "blocked": 0,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "../html/semantics/forms/textfieldselection/textfieldselection-setRangeText.html",
+      "tests": [
+        {
+          "name": "text setRangeText with only one argument replaces the value between selectionStart and selectionEnd, otherwise replaces the value between 2nd and 3rd arguments",
+          "status": "pass"
+        },
+        {
+          "name": "text selectionMode missing",
+          "status": "pass"
+        },
+        {
+          "name": "text selectionMode 'select'",
+          "status": "pass"
+        },
+        {
+          "name": "text selectionMode 'start'",
+          "status": "pass"
+        },
+        {
+          "name": "text selectionMode 'end'",
+          "status": "pass"
+        },
+        {
+          "name": "text selectionMode 'preserve'",
+          "status": "pass"
+        },
+        {
+          "name": "text setRangeText with 3rd argument greater than 2nd argument throws an IndexSizeError exception",
+          "status": "pass"
+        },
+        {
+          "name": "text setRangeText without argument throws a type error",
+          "status": "pass"
+        },
+        {
+          "name": "text setRangeText fires a select event",
+          "status": "pass"
+        },
+        {
+          "name": "text setRangeText fires a select event when fully selected",
+          "status": "pass"
+        },
+        {
+          "name": "text setRangeText fires a select event after select()",
+          "status": "pass"
+        },
+        {
+          "name": "search setRangeText with only one argument replaces the value between selectionStart and selectionEnd, otherwise replaces the value between 2nd and 3rd arguments",
+          "status": "pass"
+        },
+        {
+          "name": "search selectionMode missing",
+          "status": "pass"
+        },
+        {
+          "name": "search selectionMode 'select'",
+          "status": "pass"
+        },
+        {
+          "name": "search selectionMode 'start'",
+          "status": "pass"
+        },
+        {
+          "name": "search selectionMode 'end'",
+          "status": "pass"
+        },
+        {
+          "name": "search selectionMode 'preserve'",
+          "status": "pass"
+        },
+        {
+          "name": "search setRangeText with 3rd argument greater than 2nd argument throws an IndexSizeError exception",
+          "status": "pass"
+        },
+        {
+          "name": "search setRangeText without argument throws a type error",
+          "status": "pass"
+        },
+        {
+          "name": "search setRangeText fires a select event",
+          "status": "pass"
+        },
+        {
+          "name": "search setRangeText fires a select event when fully selected",
+          "status": "pass"
+        },
+        {
+          "name": "search setRangeText fires a select event after select()",
+          "status": "pass"
+        },
+        {
+          "name": "tel setRangeText with only one argument replaces the value between selectionStart and selectionEnd, otherwise replaces the value between 2nd and 3rd arguments",
+          "status": "pass"
+        },
+        {
+          "name": "tel selectionMode missing",
+          "status": "pass"
+        },
+        {
+          "name": "tel selectionMode 'select'",
+          "status": "pass"
+        },
+        {
+          "name": "tel selectionMode 'start'",
+          "status": "pass"
+        },
+        {
+          "name": "tel selectionMode 'end'",
+          "status": "pass"
+        },
+        {
+          "name": "tel selectionMode 'preserve'",
+          "status": "pass"
+        },
+        {
+          "name": "tel setRangeText with 3rd argument greater than 2nd argument throws an IndexSizeError exception",
+          "status": "pass"
+        },
+        {
+          "name": "tel setRangeText without argument throws a type error",
+          "status": "pass"
+        },
+        {
+          "name": "tel setRangeText fires a select event",
+          "status": "pass"
+        },
+        {
+          "name": "tel setRangeText fires a select event when fully selected",
+          "status": "pass"
+        },
+        {
+          "name": "tel setRangeText fires a select event after select()",
+          "status": "pass"
+        },
+        {
+          "name": "url setRangeText with only one argument replaces the value between selectionStart and selectionEnd, otherwise replaces the value between 2nd and 3rd arguments",
+          "status": "pass"
+        },
+        {
+          "name": "url selectionMode missing",
+          "status": "pass"
+        },
+        {
+          "name": "url selectionMode 'select'",
+          "status": "pass"
+        },
+        {
+          "name": "url selectionMode 'start'",
+          "status": "pass"
+        },
+        {
+          "name": "url selectionMode 'end'",
+          "status": "pass"
+        },
+        {
+          "name": "url selectionMode 'preserve'",
+          "status": "pass"
+        },
+        {
+          "name": "url setRangeText with 3rd argument greater than 2nd argument throws an IndexSizeError exception",
+          "status": "pass"
+        },
+        {
+          "name": "url setRangeText without argument throws a type error",
+          "status": "pass"
+        },
+        {
+          "name": "url setRangeText fires a select event",
+          "status": "pass"
+        },
+        {
+          "name": "url setRangeText fires a select event when fully selected",
+          "status": "pass"
+        },
+        {
+          "name": "url setRangeText fires a select event after select()",
+          "status": "pass"
+        },
+        {
+          "name": "password setRangeText with only one argument replaces the value between selectionStart and selectionEnd, otherwise replaces the value between 2nd and 3rd arguments",
+          "status": "pass"
+        },
+        {
+          "name": "password selectionMode missing",
+          "status": "pass"
+        },
+        {
+          "name": "password selectionMode 'select'",
+          "status": "pass"
+        },
+        {
+          "name": "password selectionMode 'start'",
+          "status": "pass"
+        },
+        {
+          "name": "password selectionMode 'end'",
+          "status": "pass"
+        },
+        {
+          "name": "password selectionMode 'preserve'",
+          "status": "pass"
+        },
+        {
+          "name": "password setRangeText with 3rd argument greater than 2nd argument throws an IndexSizeError exception",
+          "status": "pass"
+        },
+        {
+          "name": "password setRangeText without argument throws a type error",
+          "status": "pass"
+        },
+        {
+          "name": "password setRangeText fires a select event",
+          "status": "pass"
+        },
+        {
+          "name": "password setRangeText fires a select event when fully selected",
+          "status": "pass"
+        },
+        {
+          "name": "password setRangeText fires a select event after select()",
+          "status": "pass"
+        },
+        {
+          "name": "display_none setRangeText with only one argument replaces the value between selectionStart and selectionEnd, otherwise replaces the value between 2nd and 3rd arguments",
+          "status": "pass"
+        },
+        {
+          "name": "display_none selectionMode missing",
+          "status": "pass"
+        },
+        {
+          "name": "display_none selectionMode 'select'",
+          "status": "pass"
+        },
+        {
+          "name": "display_none selectionMode 'start'",
+          "status": "pass"
+        },
+        {
+          "name": "display_none selectionMode 'end'",
+          "status": "pass"
+        },
+        {
+          "name": "display_none selectionMode 'preserve'",
+          "status": "pass"
+        },
+        {
+          "name": "display_none setRangeText with 3rd argument greater than 2nd argument throws an IndexSizeError exception",
+          "status": "pass"
+        },
+        {
+          "name": "display_none setRangeText without argument throws a type error",
+          "status": "pass"
+        },
+        {
+          "name": "display_none setRangeText fires a select event",
+          "status": "pass"
+        },
+        {
+          "name": "display_none setRangeText fires a select event when fully selected",
+          "status": "pass"
+        },
+        {
+          "name": "display_none setRangeText fires a select event after select()",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setRangeText with only one argument replaces the value between selectionStart and selectionEnd, otherwise replaces the value between 2nd and 3rd arguments",
+          "status": "pass"
+        },
+        {
+          "name": "textarea selectionMode missing",
+          "status": "pass"
+        },
+        {
+          "name": "textarea selectionMode 'select'",
+          "status": "pass"
+        },
+        {
+          "name": "textarea selectionMode 'start'",
+          "status": "pass"
+        },
+        {
+          "name": "textarea selectionMode 'end'",
+          "status": "pass"
+        },
+        {
+          "name": "textarea selectionMode 'preserve'",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setRangeText with 3rd argument greater than 2nd argument throws an IndexSizeError exception",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setRangeText without argument throws a type error",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setRangeText fires a select event",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setRangeText fires a select event when fully selected",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setRangeText fires a select event after select()",
+          "status": "pass"
+        },
+        {
+          "name": "input_not_in_doc setRangeText with only one argument replaces the value between selectionStart and selectionEnd, otherwise replaces the value between 2nd and 3rd arguments",
+          "status": "pass"
+        },
+        {
+          "name": "input_not_in_doc selectionMode missing",
+          "status": "pass"
+        },
+        {
+          "name": "input_not_in_doc selectionMode 'select'",
+          "status": "pass"
+        },
+        {
+          "name": "input_not_in_doc selectionMode 'start'",
+          "status": "pass"
+        },
+        {
+          "name": "input_not_in_doc selectionMode 'end'",
+          "status": "pass"
+        },
+        {
+          "name": "input_not_in_doc selectionMode 'preserve'",
+          "status": "pass"
+        },
+        {
+          "name": "input_not_in_doc setRangeText with 3rd argument greater than 2nd argument throws an IndexSizeError exception",
+          "status": "pass"
+        },
+        {
+          "name": "input_not_in_doc setRangeText without argument throws a type error",
+          "status": "pass"
+        },
+        {
+          "name": "input_not_in_doc setRangeText fires a select event",
+          "status": "pass"
+        },
+        {
+          "name": "input_not_in_doc setRangeText fires a select event when fully selected",
+          "status": "pass"
+        },
+        {
+          "name": "input_not_in_doc setRangeText fires a select event after select()",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/textfieldselection/textfieldselection-setSelectionRange.html",
+      "tests": [
+        {
+          "name": "test of input.setSelectionRange",
+          "status": "pass"
+        },
+        {
+          "name": "input typeof(input.setSelectionRange)'",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange return void",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(0,1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(0,input.value.length+1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(input.value.length+1,input.value.length+1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(input.value.length+1,1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(2,2)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(2,1)",
+          "status": "pass"
+        },
+        {
+          "name": "input direction of setSelectionRange(0,1,\"backward\")",
+          "status": "pass"
+        },
+        {
+          "name": "input direction of setSelectionRange(0,1,\"forward\")",
+          "status": "pass"
+        },
+        {
+          "name": "input direction of setSelectionRange(0,1,\"none\")",
+          "status": "pass"
+        },
+        {
+          "name": "input direction of setSelectionRange(0,1,\"hoge\")",
+          "status": "pass"
+        },
+        {
+          "name": "input direction of setSelectionRange(0,1,\"BACKWARD\")",
+          "status": "pass"
+        },
+        {
+          "name": "input direction of setSelectionRange(0,1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(1,-1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(-1,1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(\"string\",1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(true,1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange([],1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange({},1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(NaN,1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(null,1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(undefined,1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(Math.pow(2,32) - 2, Math.pow(2,32) - 1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange(Math.pow(2,31), Math.pow(2,32) - 1)",
+          "status": "pass"
+        },
+        {
+          "name": "input setSelectionRange fires a select event",
+          "status": "pass"
+        },
+        {
+          "name": "test of textarea.setSelectionRange",
+          "status": "pass"
+        },
+        {
+          "name": "textarea typeof(input.setSelectionRange)'",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange return void",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange(0,1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange(0,textarea.value.length+1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange(2,2)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange(2,1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea direction of setSelectionRange(0,1,\"backward\")",
+          "status": "pass"
+        },
+        {
+          "name": "textarea direction of setSelectionRange(0,1,\"forward\")",
+          "status": "pass"
+        },
+        {
+          "name": "textarea direction of setSelectionRange(0,1,\"none\")",
+          "status": "pass"
+        },
+        {
+          "name": "textarea direction of setSelectionRange(0,1,\"hoge\")",
+          "status": "pass"
+        },
+        {
+          "name": "textarea direction of setSelectionRange(0,1,\"BACKWARD\")",
+          "status": "pass"
+        },
+        {
+          "name": "textarea direction of setSelectionRange(0,1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange(\"string\",1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange(true,1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange([],1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange({},1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange(NaN,1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange(null,1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange(undefined,1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange(Math.pow(2,32) - 2, Math.pow(2,32) - 1)",
+          "status": "pass"
+        },
+        {
+          "name": "textarea setSelectionRange(Math.pow(2,31), Math.pow(2,32) - 1)",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

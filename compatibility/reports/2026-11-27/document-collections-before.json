@@ -1,0 +1,300 @@
+{
+  "profile": "document-collections",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 17,
+    "fail": 25,
+    "blocked": 11,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "collections/HTMLCollection-supported-property-names.html",
+      "tests": [
+        {
+          "name": "Object.getOwnPropertyNames on HTMLCollection",
+          "status": "fail",
+          "error": "Error:  expected 12, got 11"
+        },
+        {
+          "name": "Object.getOwnPropertyNames on HTMLCollection with non-HTML namespace",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "Object.getOwnPropertyNames on HTMLCollection with expando object",
+          "status": "fail",
+          "error": "Error:  expected 2, got 5"
+        },
+        {
+          "name": "Trying to set an expando that would shadow an already-existing named property",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'value' of undefined"
+        },
+        {
+          "name": "Trying to set an expando that shadows a named property that gets added later",
+          "status": "fail",
+          "error": "Error:  expected [object Object], got undefined"
+        },
+        {
+          "name": "Trying to set a non-configurable expando that shadows a named property that gets added later",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-supported-property-indices.html",
+      "tests": [
+        {
+          "name": "Handling of property names that look like negative integers",
+          "status": "fail",
+          "error": "Error:  expected [object Object], got undefined"
+        },
+        {
+          "name": "Handling of property names that look like small nonnegative integers",
+          "status": "pass"
+        },
+        {
+          "name": "Handling of property names that look like integers around 2^31",
+          "status": "pass"
+        },
+        {
+          "name": "Handling of property names that look like integers around 2^32",
+          "status": "fail",
+          "error": "Error:  expected [object Object], got undefined"
+        },
+        {
+          "name": "Trying to set an expando that would shadow an already-existing indexed property",
+          "status": "fail",
+          "error": "Error: Expected exception function TypeError() {\n    [native code]\n}"
+        },
+        {
+          "name": "Trying to set an expando with an indexed property name past the end of the list",
+          "status": "fail",
+          "error": "Error: Expected exception function TypeError() {\n    [native code]\n}"
+        },
+        {
+          "name": "Trying to delete an indexed property name should never work",
+          "status": "fail",
+          "error": "Error: Expected exception function TypeError() {\n    [native code]\n}"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-as-prototype.html",
+      "tests": [
+        {
+          "name": "HTMLCollection as a prototype should not allow getting .length on the base object",
+          "status": "fail",
+          "error": "Error: Expected exception function TypeError() {\n    [native code]\n}"
+        },
+        {
+          "name": "HTMLCollection as a prototype and setting own properties",
+          "status": "fail",
+          "error": "Error:  expected [object Object], got undefined"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-delete.html",
+      "tests": [
+        {
+          "name": "Loose id",
+          "status": "pass"
+        },
+        {
+          "name": "Strict id",
+          "status": "fail",
+          "error": "Error: Expected exception function TypeError() {\n    [native code]\n}"
+        },
+        {
+          "name": "Loose name",
+          "status": "fail",
+          "error": "Error: before expected [object Object], got undefined"
+        },
+        {
+          "name": "Strict name",
+          "status": "fail",
+          "error": "Error: before expected [object Object], got undefined"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-own-props.html",
+      "tests": [
+        {
+          "name": "Setting non-array index while named property exists (loose)",
+          "status": "fail",
+          "error": "Error:  expected [object HTMLAnchorElement], got undefined"
+        },
+        {
+          "name": "Setting non-array index while named property exists (strict)",
+          "status": "fail",
+          "error": "Error:  expected [object Object], got undefined"
+        },
+        {
+          "name": "Setting non-array index while named property doesn't exist (loose)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting non-array index while named property doesn't exist (strict)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting array index while indexed property exists (loose)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting array index while indexed property exists (strict)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting array index while indexed property doesn't exist (loose)",
+          "status": "pass"
+        },
+        {
+          "name": "Setting array index while indexed property doesn't exist (strict)",
+          "status": "fail",
+          "error": "Error: Expected exception function TypeError() {\n    [native code]\n}"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-iterator.html",
+      "tests": [
+        {
+          "name": "HTMLCollection has length method.",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLCollection does not have iterable's values method.",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLCollection does not have iterable's entries method.",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLCollection does not have iterable's forEach method.",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLCollection has Symbol.iterator.",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLCollection is iterable via for-of loop.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "collections/HTMLCollection-live-item-removal.html",
+      "tests": [
+        {
+          "name": "getElementsByClassName collection should update live when removing item(0)",
+          "status": "pass"
+        },
+        {
+          "name": "document.body.getElementsByClassName collection should update live when removing item(0)",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.forms.html",
+      "tests": [
+        {
+          "name": "document.forms",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "document.forms.item with string arg",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'item' of undefined"
+        },
+        {
+          "name": "document.forms with empty string",
+          "status": "fail",
+          "error": "TypeError: cannot read property '' of undefined"
+        },
+        {
+          "name": "document.forms iteration",
+          "status": "fail",
+          "error": "Error:  expected 3, got 0"
+        },
+        {
+          "name": "document.forms getOwnPropertyNames",
+          "status": "fail",
+          "error": "TypeError: Cannot convert undefined or null to object"
+        },
+        {
+          "name": "Document.forms should be a live collection",
+          "status": "fail",
+          "error": "Error:  expected true, got false"
+        }
+      ]
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.images.html",
+      "tests": [
+        {
+          "name": "document.images should contain all HTML img elements",
+          "status": "blocked"
+        },
+        {
+          "name": "img with id",
+          "status": "blocked"
+        },
+        {
+          "name": "img with name",
+          "status": "blocked"
+        },
+        {
+          "name": "img with id and name",
+          "status": "blocked"
+        },
+        {
+          "name": "Two img elements with the same id",
+          "status": "blocked"
+        },
+        {
+          "name": "Two img elements with the same name",
+          "status": "blocked"
+        },
+        {
+          "name": "Unknown name should not be in the collection",
+          "status": "blocked"
+        },
+        {
+          "name": "Foreign element should not be in the collection",
+          "status": "blocked"
+        },
+        {
+          "name": "Input elements should not be in the collection",
+          "status": "blocked"
+        },
+        {
+          "name": "The empty string should not be in the collections",
+          "status": "blocked"
+        },
+        {
+          "name": "Document.images should be a live collection",
+          "status": "blocked"
+        }
+      ],
+      "setupError": "TypeError: Expected the HTML namespace"
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.links.html",
+      "tests": [
+        {
+          "name": "Document.links should be a live collection",
+          "status": "fail",
+          "error": "Error:  expected true, got false"
+        }
+      ]
+    }
+  ]
+}

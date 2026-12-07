@@ -329,7 +329,7 @@ qjs_exe_srcs = files(
   'qjs.c',
 )
 qjs_exe = executable(
-  'qjs',
+  meson.is_cross_build() ? 'qjs' : 'jxscript',
   qjs_exe_srcs,
 
   c_args: qjs_c_args,
@@ -338,6 +338,19 @@ qjs_exe = executable(
 
   install: true,
 )
+
+if not meson.is_cross_build()
+  custom_target('qjs_compat',
+    input: qjs_exe,
+    output: host_system == 'windows' ? 'qjs.exe' : 'qjs',
+    command: [import('python').find_installation(), '-c',
+              'import shutil, sys; shutil.copy2(*sys.argv[1:])', '@INPUT@', '@OUTPUT@'],
+    build_by_default: true,
+    install: true,
+    install_dir: get_option('bindir'),
+    install_mode: 'rwxr-xr-x',
+  )
+endif
 
 if meson.is_cross_build()
   mimalloc_native_dep = []

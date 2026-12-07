@@ -1,0 +1,261 @@
+{
+  "profile": "html-ranges",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 48,
+    "fail": 0,
+    "unsupported": 0,
+    "blocked": 0,
+    "referenceFail": 1
+  },
+  "files": [
+    {
+      "file": "ranges/Range-constructor.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "ranges/Range-attributes.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "ranges/Range-attribute-nodes.html",
+      "tests": [
+        {
+          "name": "setStart() to an Attr node at offset 0 is allowed",
+          "status": "pass"
+        },
+        {
+          "name": "setEnd() to an Attr node at offset 0 is allowed",
+          "status": "pass"
+        },
+        {
+          "name": "setStart() to an Attr node past its length (0) throws IndexSizeError",
+          "status": "pass"
+        },
+        {
+          "name": "setEnd() to an Attr node past its length (0) throws IndexSizeError",
+          "status": "pass"
+        },
+        {
+          "name": "setStartBefore() with an Attr node throws InvalidNodeTypeError (null parent)",
+          "status": "pass"
+        },
+        {
+          "name": "setStartAfter() with an Attr node throws InvalidNodeTypeError (null parent)",
+          "status": "pass"
+        },
+        {
+          "name": "setEndBefore() with an Attr node throws InvalidNodeTypeError (null parent)",
+          "status": "pass"
+        },
+        {
+          "name": "setEndAfter() with an Attr node throws InvalidNodeTypeError (null parent)",
+          "status": "pass"
+        },
+        {
+          "name": "selectNode() with an Attr node throws InvalidNodeTypeError (null parent)",
+          "status": "pass"
+        },
+        {
+          "name": "selectNodeContents() on an Attr node selects an empty range rooted at the Attr",
+          "status": "pass"
+        },
+        {
+          "name": "comparePoint() with an Attr node not sharing the range's root throws WrongDocumentError",
+          "status": "pass"
+        },
+        {
+          "name": "isPointInRange() with an Attr node not sharing the range's root returns false",
+          "status": "pass"
+        },
+        {
+          "name": "intersectsNode() with an Attr node not sharing the range's root returns false",
+          "status": "pass"
+        },
+        {
+          "name": "comparePoint() with an Attr node sharing the range's root",
+          "status": "pass"
+        },
+        {
+          "name": "isPointInRange() with an Attr node sharing the range's root",
+          "status": "pass"
+        },
+        {
+          "name": "intersectsNode() with an Attr node sharing the range's root returns true",
+          "status": "pass"
+        },
+        {
+          "name": "compareBoundaryPoints() across an Attr-rooted range and a document-rooted range throws WrongDocumentError",
+          "status": "pass"
+        },
+        {
+          "name": "compareBoundaryPoints() between two ranges rooted at the same Attr node returns 0",
+          "status": "pass"
+        },
+        {
+          "name": "deleteContents() on an Attr-rooted range is a no-op",
+          "status": "pass"
+        },
+        {
+          "name": "extractContents() on an Attr-rooted range returns an empty fragment",
+          "status": "pass"
+        },
+        {
+          "name": "cloneContents() on an Attr-rooted range returns an empty fragment",
+          "status": "pass"
+        },
+        {
+          "name": "insertNode() into an Attr-rooted range throws HierarchyRequestError",
+          "status": "pass"
+        },
+        {
+          "name": "surroundContents() on an Attr-rooted range throws HierarchyRequestError",
+          "status": "pass"
+        },
+        {
+          "name": "insertNode() with an Attr node argument throws HierarchyRequestError",
+          "status": "pass"
+        },
+        {
+          "name": "cloneRange() preserves an Attr-rooted range",
+          "status": "pass"
+        },
+        {
+          "name": "stringifying an Attr-rooted range returns the empty string",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "ranges/Range-detach.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "ranges/Range-stringifier.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "Node contents of a single div",
+          "status": "pass"
+        },
+        {
+          "name": "Text node with offsets",
+          "status": "pass"
+        },
+        {
+          "name": "Two nodes, each with a text node",
+          "status": "pass"
+        },
+        {
+          "name": "Three nodes with start offset and end offset on text nodes",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "ranges/Range-mutations-normalize.html",
+      "tests": [
+        {
+          "name": "Live range updates properly when its boundaries span multiple merged text nodes",
+          "status": "pass"
+        },
+        {
+          "name": "Live range updates properly when collapsed into single merged text node in range of multiple",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "Error:  expected [object Text], got [object HTMLDivElement]"
+        },
+        {
+          "name": "Live range updates properly when its boundaries are initially indices to merged nodes",
+          "status": "pass"
+        },
+        {
+          "name": "Live range updates properly when text nodes merged before and after them",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "ranges/Range-commonAncestorContainer-2.html",
+      "tests": [
+        {
+          "name": "Detached Range",
+          "status": "pass"
+        },
+        {
+          "name": "Normal Ranges",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "ranges/Range-comparePoint-2.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "ranges/Range-intersectsNode-2.html",
+      "tests": [
+        {
+          "name": "Range.intersectsNode() simple cases",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "ranges/Range-intersectsNode-binding.html",
+      "tests": [
+        {
+          "name": "Calling intersectsNode without an argument or with an invalid argument should throw a TypeError.",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

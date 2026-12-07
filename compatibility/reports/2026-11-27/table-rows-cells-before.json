@@ -1,0 +1,565 @@
+{
+  "profile": "table-rows-cells",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 1,
+    "fail": 89,
+    "blocked": 1,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/table-rows.html",
+      "tests": [
+        {
+          "name": "Children of table",
+          "status": "fail",
+          "error": "Error: table.rows should be a HTMLCollection. expected true, got false"
+        },
+        {
+          "name": "Children of thead",
+          "status": "fail",
+          "error": "Error: table.rows should be a HTMLCollection. expected true, got false"
+        },
+        {
+          "name": "Children of tbody",
+          "status": "fail",
+          "error": "Error: table.rows should be a HTMLCollection. expected true, got false"
+        },
+        {
+          "name": "Children of tfoot",
+          "status": "fail",
+          "error": "Error: table.rows should be a HTMLCollection. expected true, got false"
+        },
+        {
+          "name": "Complicated case",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/table-rows-live-move.html",
+      "tests": [
+        {
+          "name": "table.rows should reflect row moves immediately",
+          "status": "fail",
+          "error": "TypeError: cannot read property '0' of undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/tBodies.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "ReferenceError: DOMParser is not defined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/table-insertRow.html",
+      "tests": [
+        {
+          "name": "insertRow should not copy prefixes",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        },
+        {
+          "name": "insertRow should insert into a tbody, not into a thead, if table.rows is empty",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "insertRow should insert into a tbody, not into a tfoot, if table.rows is empty",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/insertRow-method-01.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/insertRow-method-02.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'parentNode' of undefined"
+        },
+        {
+          "name": "table should start out empty",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "insertRow should insert a tr element",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "insertRow should insert a tbody element",
+          "status": "blocked"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/insertRow-method-03.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "table should start out with two rows",
+          "status": "fail",
+          "error": "Error:  expected 3, got 1"
+        },
+        {
+          "name": "insertRow should insert a tr element before the second row",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/insertRow-tfoot-before-tbody.html",
+      "tests": [
+        {
+          "name": "insertRow(-1) should put the element in the tfoot, if it exists (i.e. the parent of the last tr in rows)",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/remove-row.html",
+      "tests": [
+        {
+          "name": "deleteRow function invalid argument",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "deleteRow function invalid argument bis",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "check normal deleteRow",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "check normal deleteRow bis",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "deleteRow(-1) with no rows",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "deleteRow(0) with no rows",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-thead-element/rows.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tbody-element/rows.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tfoot-element/rows.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tbody-element/insertRow.html",
+      "tests": [
+        {
+          "name": "HTMLTableSectionElement insertRow(0)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableSectionElement insertRow(-1)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableSectionElement insertRow()",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableSectionElement insertRow(rows.length)",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "HTMLTableSectionElement insertRow(-2)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableSectionElement insertRow(rows.length + 1)",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tbody-element/deleteRow.html",
+      "tests": [
+        {
+          "name": "HTMLTableSectionElement deleteRow(0)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableSectionElement deleteRow(-1)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableSectionElement deleteRow(rows.length)",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "HTMLTableSectionElement deleteRow(-2)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableSectionElement deleteRow(-1) with no rows",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "HTMLTableSectionElement deleteRow(0) with no rows",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tr-element/cells.html",
+      "tests": [
+        {
+          "name": "HTMLTableRowElement cells ignores nested tables and non-HTML elements",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tr-element/rowIndex.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "Error:  expected -1, got undefined"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tr-element/sectionRowIndex.html",
+      "tests": [
+        {
+          "name": "Row in thead in HTML",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "Row in implicit tbody in HTML",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "Other row in implicit tbody in HTML",
+          "status": "fail",
+          "error": "Error:  expected 1, got undefined"
+        },
+        {
+          "name": "Row in explicit tbody in HTML",
+          "status": "fail",
+          "error": "Error:  expected 1, got undefined"
+        },
+        {
+          "name": "Row in tfoot in HTML",
+          "status": "fail",
+          "error": "Error:  expected 2, got undefined"
+        },
+        {
+          "name": "Row in thead in nested table in HTML",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "Row in implicit tbody in nested table in HTML",
+          "status": "fail",
+          "error": "Error:  expected 1, got undefined"
+        },
+        {
+          "name": "Row in explicit tbody in nested table in HTML",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "Row in script-created table",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "Row in script-created div in table",
+          "status": "fail",
+          "error": "Error:  expected -1, got undefined"
+        },
+        {
+          "name": "Row in script-created thead in table",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "Row in script-created tbody in table",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "Row in script-created tfoot in table",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "Row in script-created tr in tbody in table",
+          "status": "fail",
+          "error": "Error:  expected -1, got undefined"
+        },
+        {
+          "name": "Row in script-created td in tr in tbody in table",
+          "status": "fail",
+          "error": "Error:  expected -1, got undefined"
+        },
+        {
+          "name": "Row in script-created nested table",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "Row in script-created thead in nested table",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "Row in script-created tbody in nested table",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "Row in script-created tfoot in nested table",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tr-element/insertCell.html",
+      "tests": [
+        {
+          "name": "HTMLTableRowElement insertCell(0)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell(-1)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell(cells.length)",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell()",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell(-2)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell(cells.length + 1)",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell will not copy table's prefix",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tr-element/deleteCell.html",
+      "tests": [
+        {
+          "name": "HTMLTableRowElement deleteCell(0)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableRowElement deleteCell(-1)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableRowElement deleteCell(-2)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "HTMLTableRowElement deleteCell(cells.length)",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "HTMLTableRowElement deleteCell(-1) with no cells",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "HTMLTableRowElement deleteCell(0) with no cells",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/attributes-common-to-td-and-th-elements/cellIndex.html",
+      "tests": [
+        {
+          "name": "cellIndex should exist.",
+          "status": "fail",
+          "error": "Error: \"cellIndex\" in th expected true, got false"
+        },
+        {
+          "name": "For cells without a parent, cellIndex should be -1.",
+          "status": "fail",
+          "error": "Error:  expected -1, got undefined"
+        },
+        {
+          "name": "For cells whose parent is not a tr, cellIndex should be -1.",
+          "status": "fail",
+          "error": "Error:  expected -1, got undefined"
+        },
+        {
+          "name": "For cells whose parent is not a HTML tr, cellIndex should be -1.",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "For cells whose parent is a tr, cellIndex should be the index.",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        },
+        {
+          "name": "For cells whose parent is a tr with non td/th sibling, cellIndex should skip those non td/th siblings.",
+          "status": "fail",
+          "error": "Error:  expected 0, got undefined"
+        }
+      ]
+    }
+  ]
+}

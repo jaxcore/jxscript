@@ -370,11 +370,11 @@ static const JSMallocFunctions mi_mf = {
 };
 #endif
 
-#define PROG_NAME "qjs"
+#define PROG_NAME "jxscript"
 
 void help(void)
 {
-    printf("QuickJS-ng version %s\n"
+    printf("JXScript shell (QuickJS-NG %s)\n"
            "usage: " PROG_NAME " [options] [file [args]]\n"
            "-h  --help         list options\n"
            "-e  --eval EXPR    evaluate EXPR\n"

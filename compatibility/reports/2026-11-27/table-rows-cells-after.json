@@ -1,0 +1,491 @@
+{
+  "profile": "table-rows-cells",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 76,
+    "fail": 15,
+    "blocked": 0,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/table-rows.html",
+      "tests": [
+        {
+          "name": "Children of table",
+          "status": "pass"
+        },
+        {
+          "name": "Children of thead",
+          "status": "pass"
+        },
+        {
+          "name": "Children of tbody",
+          "status": "pass"
+        },
+        {
+          "name": "Children of tfoot",
+          "status": "pass"
+        },
+        {
+          "name": "Complicated case",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/table-rows-live-move.html",
+      "tests": [
+        {
+          "name": "table.rows should reflect row moves immediately",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/tBodies.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "ReferenceError: DOMParser is not defined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/table-insertRow.html",
+      "tests": [
+        {
+          "name": "insertRow should not copy prefixes",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        },
+        {
+          "name": "insertRow should insert into a tbody, not into a thead, if table.rows is empty",
+          "status": "pass"
+        },
+        {
+          "name": "insertRow should insert into a tbody, not into a tfoot, if table.rows is empty",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/insertRow-method-01.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/insertRow-method-02.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "table should start out empty",
+          "status": "pass"
+        },
+        {
+          "name": "insertRow should insert a tr element",
+          "status": "pass"
+        },
+        {
+          "name": "insertRow should insert a tbody element",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/insertRow-method-03.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "table should start out with two rows",
+          "status": "fail",
+          "error": "Error:  expected 3, got 1"
+        },
+        {
+          "name": "insertRow should insert a tr element before the second row",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/insertRow-tfoot-before-tbody.html",
+      "tests": [
+        {
+          "name": "insertRow(-1) should put the element in the tfoot, if it exists (i.e. the parent of the last tr in rows)",
+          "status": "fail",
+          "error": "Error:  expected undefined, got [object Object]"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-table-element/remove-row.html",
+      "tests": [
+        {
+          "name": "deleteRow function invalid argument",
+          "status": "pass"
+        },
+        {
+          "name": "deleteRow function invalid argument bis",
+          "status": "pass"
+        },
+        {
+          "name": "check normal deleteRow",
+          "status": "pass"
+        },
+        {
+          "name": "check normal deleteRow bis",
+          "status": "pass"
+        },
+        {
+          "name": "deleteRow(-1) with no rows",
+          "status": "pass"
+        },
+        {
+          "name": "deleteRow(0) with no rows",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-thead-element/rows.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tbody-element/rows.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tfoot-element/rows.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tbody-element/insertRow.html",
+      "tests": [
+        {
+          "name": "HTMLTableSectionElement insertRow(0)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableSectionElement insertRow(-1)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableSectionElement insertRow()",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableSectionElement insertRow(rows.length)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableSectionElement insertRow(-2)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableSectionElement insertRow(rows.length + 1)",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tbody-element/deleteRow.html",
+      "tests": [
+        {
+          "name": "HTMLTableSectionElement deleteRow(0)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableSectionElement deleteRow(-1)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableSectionElement deleteRow(rows.length)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableSectionElement deleteRow(-2)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableSectionElement deleteRow(-1) with no rows",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableSectionElement deleteRow(0) with no rows",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tr-element/cells.html",
+      "tests": [
+        {
+          "name": "HTMLTableRowElement cells ignores nested tables and non-HTML elements",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tr-element/rowIndex.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tr-element/sectionRowIndex.html",
+      "tests": [
+        {
+          "name": "Row in thead in HTML",
+          "status": "pass"
+        },
+        {
+          "name": "Row in implicit tbody in HTML",
+          "status": "pass"
+        },
+        {
+          "name": "Other row in implicit tbody in HTML",
+          "status": "pass"
+        },
+        {
+          "name": "Row in explicit tbody in HTML",
+          "status": "pass"
+        },
+        {
+          "name": "Row in tfoot in HTML",
+          "status": "pass"
+        },
+        {
+          "name": "Row in thead in nested table in HTML",
+          "status": "pass"
+        },
+        {
+          "name": "Row in implicit tbody in nested table in HTML",
+          "status": "pass"
+        },
+        {
+          "name": "Row in explicit tbody in nested table in HTML",
+          "status": "pass"
+        },
+        {
+          "name": "Row in script-created table",
+          "status": "pass"
+        },
+        {
+          "name": "Row in script-created div in table",
+          "status": "pass"
+        },
+        {
+          "name": "Row in script-created thead in table",
+          "status": "pass"
+        },
+        {
+          "name": "Row in script-created tbody in table",
+          "status": "pass"
+        },
+        {
+          "name": "Row in script-created tfoot in table",
+          "status": "pass"
+        },
+        {
+          "name": "Row in script-created tr in tbody in table",
+          "status": "pass"
+        },
+        {
+          "name": "Row in script-created td in tr in tbody in table",
+          "status": "pass"
+        },
+        {
+          "name": "Row in script-created nested table",
+          "status": "pass"
+        },
+        {
+          "name": "Row in script-created thead in nested table",
+          "status": "pass"
+        },
+        {
+          "name": "Row in script-created tbody in nested table",
+          "status": "pass"
+        },
+        {
+          "name": "Row in script-created tfoot in nested table",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tr-element/insertCell.html",
+      "tests": [
+        {
+          "name": "HTMLTableRowElement insertCell(0)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell(-1)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell(cells.length)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell()",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell(-2)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell(cells.length + 1)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableRowElement insertCell will not copy table's prefix",
+          "status": "fail",
+          "error": "TypeError: Unsupported element name"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/the-tr-element/deleteCell.html",
+      "tests": [
+        {
+          "name": "HTMLTableRowElement deleteCell(0)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableRowElement deleteCell(-1)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableRowElement deleteCell(-2)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableRowElement deleteCell(cells.length)",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableRowElement deleteCell(-1) with no cells",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLTableRowElement deleteCell(0) with no cells",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/tabular-data/attributes-common-to-td-and-th-elements/cellIndex.html",
+      "tests": [
+        {
+          "name": "cellIndex should exist.",
+          "status": "pass"
+        },
+        {
+          "name": "For cells without a parent, cellIndex should be -1.",
+          "status": "pass"
+        },
+        {
+          "name": "For cells whose parent is not a tr, cellIndex should be -1.",
+          "status": "pass"
+        },
+        {
+          "name": "For cells whose parent is not a HTML tr, cellIndex should be -1.",
+          "status": "fail",
+          "error": "TypeError: Expected the HTML namespace"
+        },
+        {
+          "name": "For cells whose parent is a tr, cellIndex should be the index.",
+          "status": "pass"
+        },
+        {
+          "name": "For cells whose parent is a tr with non td/th sibling, cellIndex should skip those non td/th siblings.",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

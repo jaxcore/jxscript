@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "s31-base",
+      "hidden": true,
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/../build/${presetName}",
+      "environment": {
+        "IDF_COMPONENT_MANAGER": "0"
+      },
+      "cacheVariables": {
+        "IDF_TARGET": "esp32s31",
+        "SDKCONFIG": "${sourceDir}/../build/${presetName}/sdkconfig",
+        "EXTRA_COMPONENT_DIRS": "${sourceDir}/../esp-idf/espressif__quickjs-ng"
+      }
+    },
+    {
+      "name": "s31-english-french",
+      "displayName": "S31 English/French",
+      "inherits": "s31-base",
+      "cacheVariables": {
+        "JAXCORE_INTL_PROFILE": "en-fr",
+        "JAXCORE_INTL_FR": "ON",
+        "JAXCORE_INTL_FR_CA": "ON"
+      }
+    },
+    {
+      "name": "s31-english-only",
+      "displayName": "S31 English-Only",
+      "inherits": "s31-base",
+      "cacheVariables": {
+        "JAXCORE_INTL_PROFILE": "en"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "s31-english-french",
+      "displayName": "S31 English/French",
+      "configurePreset": "s31-english-french"
+    },
+    {
+      "name": "s31-english-only",
+      "displayName": "S31 English-Only",
+      "configurePreset": "s31-english-only"
+    }
+  ]
+}

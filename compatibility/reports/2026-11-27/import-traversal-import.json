@@ -1,0 +1,346 @@
+{
+  "profile": "import-traversal",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 6,
+    "fail": 45,
+    "blocked": 0,
+    "referenceFail": 2
+  },
+  "files": [
+    {
+      "file": "nodes/Document-importNode.html",
+      "tests": [
+        {
+          "name": "No 'deep' argument.",
+          "status": "pass"
+        },
+        {
+          "name": "Undefined 'deep' argument.",
+          "status": "pass"
+        },
+        {
+          "name": "True 'deep' argument.",
+          "status": "pass"
+        },
+        {
+          "name": "False 'deep' argument.",
+          "status": "pass"
+        },
+        {
+          "name": "Import an Attr node with namespace/prefix correctly.",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Import a DocumentType node.",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Import a DocumentType node that has a parent.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/Text-wholeText.html",
+      "tests": [
+        {
+          "name": "wholeText returns text of all Text nodes logically adjacent to the node, in document order.",
+          "status": "fail",
+          "error": "Error:  expected \"a\", got undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.getElementsByName/document.getElementsByName-liveness.html",
+      "tests": [
+        {
+          "name": "Document.getElementsByName() should be a live collection",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.getElementsByName/document.getElementsByName-interface.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.getElementsByName/document.getElementsByName-case.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.getElementsByName/document.getElementsByName-id.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.getElementsByName/document.getElementsByName-namespace.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "referenceFail",
+          "error": "Error:  expected 1, got 2"
+        }
+      ]
+    },
+    {
+      "file": "../html/dom/documents/dom-tree-accessors/document.getElementsByName/document.getElementsByName-null-undef.html",
+      "tests": [
+        {
+          "name": "getElementsByName(null)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "getElementsByName(undefined)",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-basic.html",
+      "tests": [
+        {
+          "name": "Construct a TreeWalker by document.createTreeWalker(root).",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Construct a TreeWalker by document.createTreeWalker(root, null, null).",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Construct a TreeWalker by document.createTreeWalker(root, undefined, undefined).",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Give an invalid root node to document.createTreeWalker().",
+          "status": "pass"
+        },
+        {
+          "name": "Walk over nodes.",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        },
+        {
+          "name": "Optional arguments to createTreeWalker should be optional (3 passed, null).",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-currentNode.html",
+      "tests": [
+        {
+          "name": "Test that TreeWalker.parent() doesn't set the currentNode to a node not under the root.",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Test that setting currentNode to non-Node values throws.",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Test that we handle setting the currentNode to arbitrary nodes not under the root element.",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Test how we handle the case when the traversed to node is within the root, but the currentElement is not.",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-traversal-skip.html",
+      "tests": [
+        {
+          "name": "Testing nextNode",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing firstChild",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing nextSibling",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing parentNode",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing previousSibling",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing previousNode",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-traversal-reject.html",
+      "tests": [
+        {
+          "name": "Testing nextNode",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing firstChild",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing nextSibling",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing parentNode",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing previousSibling",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing previousNode",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-acceptNode-filter.html",
+      "tests": [
+        {
+          "name": "Testing with raw function filter",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing with object filter",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing with null filter",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing with undefined filter",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing with object lacking acceptNode property",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing with object with non-function acceptNode property",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing with function having acceptNode function",
+          "status": "referenceFail",
+          "error": "TypeError: t.unreached_func is not a function"
+        },
+        {
+          "name": "Testing with filter function that throws",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "rethrows errors when getting `acceptNode`",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "performs `Get` on every traverse",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing with filter object that throws",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing with filter object: this value and `node` argument",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing with raw function filter: this value",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        },
+        {
+          "name": "Testing with strict raw function filter: this value",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-previousSiblingLastChildSkip.html",
+      "tests": [
+        {
+          "name": "Test that previousSibling properly respects the filter.",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-previousNodeLastChildReject.html",
+      "tests": [
+        {
+          "name": "Test that previousNode properly respects the filter.",
+          "status": "fail",
+          "error": "ReferenceError: NodeFilter is not defined"
+        }
+      ]
+    }
+  ]
+}

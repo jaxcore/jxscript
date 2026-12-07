@@ -1,0 +1,1008 @@
+{
+  "version": "20.3.0",
+  "revision": "9096d453779a584f9427efbc94138291679bc5f5",
+  "heapLimitMiB": 64,
+  "files": [
+    {
+      "file": "counter.ts",
+      "chrome": [
+        {
+          "name": "updates a counter on click and destroys its view",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "updates a counter on click and destroys its view",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "packages/core/test/acceptance/styling_spec.ts",
+      "chrome": [
+        {
+          "name": "styling > apply in prioritization order > should perform static bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > apply in prioritization order > should perform prop bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > apply in prioritization order > should perform map bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > apply in prioritization order > should perform interpolation bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > apply in prioritization order > should support hostBindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > apply in prioritization order > should support hostBindings inheritance",
+          "status": "pass"
+        },
+        {
+          "name": "styling > apply in prioritization order > should apply style properties that require quote wrapping",
+          "status": "pass"
+        },
+        {
+          "name": "styling > apply in prioritization order > should apply template classes in correct order",
+          "status": "pass"
+        },
+        {
+          "name": "styling > apply in prioritization order > should apply template styles in correct order",
+          "status": "pass"
+        },
+        {
+          "name": "styling > apply in prioritization order > should work with ngClass/ngStyle",
+          "status": "pass"
+        },
+        {
+          "name": "styling > css variables > should support css variables",
+          "status": "pass"
+        },
+        {
+          "name": "styling > css variables > should support css variables with numbers in their name inside a host binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > css variables > should support case-sensitive css variables",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should allow null in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should allow undefined in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should allow zero in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should allow false in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should ignore an empty string in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should ignore a string containing spaces in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should ignore a string containing spaces in a class object literal binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should ignore an object literal in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should handle a string array in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should bind [class] as input to directive",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not feed host classes back into shadow input",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not feed host style back into shadow input",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should bind [class] as input to directive when both static and falsy dynamic values are present",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should bind [style] as input to directive",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should prevent circular ExpressionChangedAfterItHasBeenCheckedError on shadow inputs",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should recover from exceptions",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should render inline style and class attribute values on the element before a directive is instantiated",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should only render the same initial styling values once before a directive runs",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should ensure that static classes are assigned to ng-container elements and picked up for content projection",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should render initial styling for repeated nodes that a component host",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should do nothing for empty style bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should do nothing for empty class bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should be able to bind zero",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should be able to bind a SafeValue to backgroundImage",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should set !important on a single property",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should set !important that is not preceded by a space",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should set !important on a dash-case property",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should set !important on multiple properties",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should set !important if some properties are !important and other are not",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not write to the native element if a directive shadows the class input",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should be able to bind a SafeValue to clip-path",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support interpolations inside a class binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support interpolations inside a style binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support interpolations inside a class binding when other classes are present",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support interpolations inside a style property binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support interpolations when a style property has a unit suffix",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not write to a `class` input binding in the event that there is no static class value",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should write to [class] binding during `update` mode if there is an instantiation-level value",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should write to a `class` input binding if there is a static class value",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should write to a `className` input binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should write combined class attribute and class binding to the class input",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should write to a `class` input binding if there is a static class value and there is a binding value",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow multiple directives to set dynamic and static classes independent of one another",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not write empty style values to the DOM",
+          "status": "pass"
+        },
+        {
+          "name": "styling > NgClass > should not overwrite other directive info when using NgClass",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should be able to name inputs starting with `class` or `style`",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should be able to bind to `className`",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should apply single property styles/classes to the element and default to any static styling values",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should apply single style/class across the template and directive host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should only run stylingFlush once when there are no collisions between styling properties",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should combine all styling across the template, directive and component host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should properly apply styling across sub and super class directive host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should apply map-based style and class entries",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should resolve styling collisions across templates, directives and components for prop and map-based entries",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should only apply each styling property once per CD across templates, components, directives",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not sanitize style values before writing them",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not sanitize style values before writing them",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should apply a unit to a style before writing it",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should be able to bind a SafeValue to clip-path",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should handle values wrapped into SafeValue",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should evaluate follow-up [style] maps even if a former map is null",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should evaluate initial style/class values on a list of elements that changes",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should create and update multiple class bindings across multiple elements in a template",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should understand multiple directives which contain initial classes",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should evaluate styling across the template directives when there are multiple elements/sources of styling",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should evaluate styling across the template and directives within embedded views",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should flush bindings even if any styling hasn't changed in a previous directive",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should work with NO_CHANGE values if they are applied to bindings ",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow [ngStyle] and [ngClass] to be used together",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow to reset style property value defined using ngStyle",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow detectChanges to be run in a property change that causes additional styling to be rendered",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow detectChanges to be run in a hook that causes additional styling to be rendered",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow various duplicate properties to be defined in various styling maps within the template and directive styling bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should retrieve styles set via Renderer2",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should remove styles via Renderer2",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not set classes when falsy value is passed while a sanitizer is present",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not set classes when falsy value is passed while a sanitizer from host bindings is present",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should throw an error if a prop-based style/class binding value is changed during checkNoChanges",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should throw an error if a map-based style/class binding value is changed during checkNoChanges",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should properly merge class interpolation with class-based directives",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow static and bound `class` attribute, but use last occurrence",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow static and bound `style` attribute, but use last occurrence",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow to reset style property value defined using [style.prop.px] binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should retain classes added externally",
+          "status": "pass"
+        },
+        {
+          "name": "styling > ExpressionChangedAfterItHasBeenCheckedError > should not throw when bound to SafeValue",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should process <style> tag contents extracted from template",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow multiple styling bindings to work alongside property/attribute bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow host styling on the root element with external styling",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should apply camelCased class names",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should convert camelCased style property names to snake-case",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should recover from an error thrown in styling bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should prioritize host bindings for templates first, then directives and finally components",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should prioritize directive static bindings over components",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should combine host class.foo bindings from multiple directives",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should combine static host classes with component \"class\" host attribute",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow a single style host binding on an element",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should override class bindings when a directive extends another directive",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not set inputs called class if they are not being used in the template",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support `styles` as a string",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should class bindings to classes with special characters in a template",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should class bindings to classes with special characters in a host binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > regression > should support sanitizer value in the [style] bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > regression > should allow lookahead binding on second pass #35118",
+          "status": "pass"
+        },
+        {
+          "name": "styling > regression > should not bind [class] to @Input(\"className\")",
+          "status": "pass"
+        },
+        {
+          "name": "styling > regression > should not bind class to @Input(\"className\")",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "styling > apply in prioritization order > should perform static bindings",
+          "status": "fail",
+          "error": "body: AssertionError: expected '' to deeply equal 'color: blue;'"
+        },
+        {
+          "name": "styling > apply in prioritization order > should perform prop bindings",
+          "status": "fail",
+          "error": "body: AssertionError: expected '' to deeply equal 'color: blue; width: 100px;'"
+        },
+        {
+          "name": "styling > apply in prioritization order > should perform map bindings",
+          "status": "fail",
+          "error": "body: AssertionError: expected '' to deeply equal 'color: blue; width: 100px;'"
+        },
+        {
+          "name": "styling > apply in prioritization order > should perform interpolation bindings",
+          "status": "fail",
+          "error": "body: AssertionError: expected '' to deeply equal 'color: blue; width: 100px;'"
+        },
+        {
+          "name": "styling > apply in prioritization order > should support hostBindings",
+          "status": "fail",
+          "error": "body: AssertionError: expected '' to match /color: blue; font-family: \"?c2\"?;/"
+        },
+        {
+          "name": "styling > apply in prioritization order > should support hostBindings inheritance",
+          "status": "fail",
+          "error": "body: AssertionError: expected '' to deeply equal 'color: blue; font-family: host font;'"
+        },
+        {
+          "name": "styling > apply in prioritization order > should apply style properties that require quote wrapping",
+          "status": "fail",
+          "error": "body: AssertionError: expected '' to be 'content: \"foo\";' // Object.is equality"
+        },
+        {
+          "name": "styling > apply in prioritization order > should apply template classes in correct order",
+          "status": "pass"
+        },
+        {
+          "name": "styling > apply in prioritization order > should apply template styles in correct order",
+          "status": "fail",
+          "error": "body: AssertionError: expected '' to deeply equal 'background-color: yellow; color: blue…'"
+        },
+        {
+          "name": "styling > apply in prioritization order > should work with ngClass/ngStyle",
+          "status": "fail",
+          "error": "body: AssertionError: expected '' to deeply equal 'font-family: dynamic;'"
+        },
+        {
+          "name": "styling > css variables > should support css variables",
+          "status": "pass"
+        },
+        {
+          "name": "styling > css variables > should support css variables with numbers in their name inside a host binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > css variables > should support case-sensitive css variables",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should allow null in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should allow undefined in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should allow zero in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should allow false in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should ignore an empty string in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should ignore a string containing spaces in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should ignore a string containing spaces in a class object literal binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should ignore an object literal in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > non-string class keys > should handle a string array in a class array binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should bind [class] as input to directive",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not feed host classes back into shadow input",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not feed host style back into shadow input",
+          "status": "fail",
+          "error": "body: AssertionError: expected {} to deeply equal { color: 'red', width: '1px' }"
+        },
+        {
+          "name": "styling > should bind [class] as input to directive when both static and falsy dynamic values are present",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should bind [style] as input to directive",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should prevent circular ExpressionChangedAfterItHasBeenCheckedError on shadow inputs",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should recover from exceptions",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should render inline style and class attribute values on the element before a directive is instantiated",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should only render the same initial styling values once before a directive runs",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should ensure that static classes are assigned to ng-container elements and picked up for content projection",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should render initial styling for repeated nodes that a component host",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should do nothing for empty style bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should do nothing for empty class bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should be able to bind zero",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should be able to bind a SafeValue to backgroundImage",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should set !important on a single property",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should set !important that is not preceded by a space",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should set !important on a dash-case property",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should set !important on multiple properties",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should set !important if some properties are !important and other are not",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not write to the native element if a directive shadows the class input",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should be able to bind a SafeValue to clip-path",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support interpolations inside a class binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support interpolations inside a style binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support interpolations inside a class binding when other classes are present",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support interpolations inside a style property binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support interpolations when a style property has a unit suffix",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not write to a `class` input binding in the event that there is no static class value",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should write to [class] binding during `update` mode if there is an instantiation-level value",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should write to a `class` input binding if there is a static class value",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should write to a `className` input binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should write combined class attribute and class binding to the class input",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should write to a `class` input binding if there is a static class value and there is a binding value",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow multiple directives to set dynamic and static classes independent of one another",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not write empty style values to the DOM",
+          "status": "pass"
+        },
+        {
+          "name": "styling > NgClass > should not overwrite other directive info when using NgClass",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should be able to name inputs starting with `class` or `style`",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should be able to bind to `className`",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should apply single property styles/classes to the element and default to any static styling values",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should apply single style/class across the template and directive host bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should only run stylingFlush once when there are no collisions between styling properties",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should combine all styling across the template, directive and component host bindings",
+          "status": "fail",
+          "error": "body: AssertionError: expected {} to deeply equal { color: 'red', …(4) }"
+        },
+        {
+          "name": "styling > should properly apply styling across sub and super class directive host bindings",
+          "status": "fail",
+          "error": "body: AssertionError: expected {} to deeply equal { width: '300px' }"
+        },
+        {
+          "name": "styling > should apply map-based style and class entries",
+          "status": "fail",
+          "error": "body: AssertionError: expected {} to deeply equal { width: '100px', height: '200px' }"
+        },
+        {
+          "name": "styling > should resolve styling collisions across templates, directives and components for prop and map-based entries",
+          "status": "fail",
+          "error": "body: AssertionError: expected {} to deeply equal { width: '555px', color: 'red', …(2) }"
+        },
+        {
+          "name": "styling > should only apply each styling property once per CD across templates, components, directives",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not sanitize style values before writing them",
+          "status": "fail",
+          "error": "body: AssertionError: expected '' to contain 'javascript:img'"
+        },
+        {
+          "name": "styling > should not sanitize style values before writing them",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should apply a unit to a style before writing it",
+          "status": "fail",
+          "error": "body: AssertionError: expected '' to deeply equal 'height: 10em; width: 200px;'"
+        },
+        {
+          "name": "styling > should be able to bind a SafeValue to clip-path",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should handle values wrapped into SafeValue",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should evaluate follow-up [style] maps even if a former map is null",
+          "status": "fail",
+          "error": "body: AssertionError: expected {} to deeply equal { color: 'red', width: '200px' }"
+        },
+        {
+          "name": "styling > should evaluate initial style/class values on a list of elements that changes",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should create and update multiple class bindings across multiple elements in a template",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should understand multiple directives which contain initial classes",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should evaluate styling across the template directives when there are multiple elements/sources of styling",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should evaluate styling across the template and directives within embedded views",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should flush bindings even if any styling hasn't changed in a previous directive",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should work with NO_CHANGE values if they are applied to bindings ",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow [ngStyle] and [ngClass] to be used together",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow to reset style property value defined using ngStyle",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow detectChanges to be run in a property change that causes additional styling to be rendered",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow detectChanges to be run in a hook that causes additional styling to be rendered",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow various duplicate properties to be defined in various styling maps within the template and directive styling bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should retrieve styles set via Renderer2",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should remove styles via Renderer2",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not set classes when falsy value is passed while a sanitizer is present",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not set classes when falsy value is passed while a sanitizer from host bindings is present",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should throw an error if a prop-based style/class binding value is changed during checkNoChanges",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should throw an error if a map-based style/class binding value is changed during checkNoChanges",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should properly merge class interpolation with class-based directives",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow static and bound `class` attribute, but use last occurrence",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow static and bound `style` attribute, but use last occurrence",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow to reset style property value defined using [style.prop.px] binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should retain classes added externally",
+          "status": "pass"
+        },
+        {
+          "name": "styling > ExpressionChangedAfterItHasBeenCheckedError > should not throw when bound to SafeValue",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should process <style> tag contents extracted from template",
+          "status": "fail",
+          "error": "body: AssertionError: expected undefined to be '10px' // Object.is equality"
+        },
+        {
+          "name": "styling > should allow multiple styling bindings to work alongside property/attribute bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow host styling on the root element with external styling",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should apply camelCased class names",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should convert camelCased style property names to snake-case",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should recover from an error thrown in styling bindings",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should prioritize host bindings for templates first, then directives and finally components",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should prioritize directive static bindings over components",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should combine host class.foo bindings from multiple directives",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should combine static host classes with component \"class\" host attribute",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should allow a single style host binding on an element",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should override class bindings when a directive extends another directive",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should not set inputs called class if they are not being used in the template",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should support `styles` as a string",
+          "status": "fail",
+          "error": "body: AssertionError: expected '16px' to be '10px' // Object.is equality"
+        },
+        {
+          "name": "styling > should class bindings to classes with special characters in a template",
+          "status": "pass"
+        },
+        {
+          "name": "styling > should class bindings to classes with special characters in a host binding",
+          "status": "pass"
+        },
+        {
+          "name": "styling > regression > should support sanitizer value in the [style] bindings",
+          "status": "fail",
+          "error": "body: AssertionError: expected {} to deeply equal { color: 'white', display: 'block' }"
+        },
+        {
+          "name": "styling > regression > should allow lookahead binding on second pass #35118",
+          "status": "pass"
+        },
+        {
+          "name": "styling > regression > should not bind [class] to @Input(\"className\")",
+          "status": "pass"
+        },
+        {
+          "name": "styling > regression > should not bind class to @Input(\"className\")",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "chromeVersion": "156.0.8078.81",
+  "counts": {
+    "quickdraw": {
+      "pass": 98,
+      "fail": 20,
+      "skip": 0,
+      "blockedFiles": 0
+    },
+    "chrome": {
+      "pass": 118,
+      "fail": 0,
+      "skip": 0,
+      "blockedFiles": 0
+    }
+  }
+}

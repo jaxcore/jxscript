@@ -3095,6 +3095,7 @@ typedef enum {
 } UnicodeScriptEnum;
 
 static const char unicode_script_name_table[] =
+    "Unknown,Zzzz"                "\0"
     "Adlam,Adlm"                  "\0"
     "Ahom,Ahom"                   "\0"
     "Anatolian_Hieroglyphs,Hluw"  "\0"
@@ -3105,7 +3106,7 @@ static const char unicode_script_name_table[] =
     "Bamum,Bamu"                  "\0"
     "Bassa_Vah,Bass"              "\0"
     "Batak,Batk"                  "\0"
-    "Bengali,Being"                "\0"
+    "Bengali,Beng"                "\0"
     "Beria_Erfe,Berf"             "\0"
     "Bhaiksuki,Bhks"              "\0"
     "Bopomofo,Bopo"               "\0"
@@ -3178,7 +3179,7 @@ static const char unicode_script_name_table[] =
     "Lisu,Lisu"                   "\0"
     "Lycian,Lyci"                 "\0"
     "Lydian,Lydi"                 "\0"
-    "Makasar,Make"                "\0"
+    "Makasar,Maka"                "\0"
     "Mahajani,Mahj"               "\0"
     "Malayalam,Mlym"              "\0"
     "Mandaic,Mand"                "\0"

@@ -1,0 +1,1244 @@
+{
+  "version": "9.5.1",
+  "revision": "0f57eaf5ae90c9e870fbb2a4cdd61a1d58c4c01d",
+  "heapLimitMiB": 64,
+  "scope": "packages/@mantine/core/src/components/Select/Select.test.tsx",
+  "files": [
+    {
+      "file": "packages/@mantine/core/src/components/Select/Select.test.tsx",
+      "jsdom": [
+        {
+          "name": "@mantine/core/Select > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: array of objects",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: array of theme functions",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports c, bg and opacity props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports combination of withAsterisk and required props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports inputContainer props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: label",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: description",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: error",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: success",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: labelProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: descriptionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: errorProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: successProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports inputWrapperOrder prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports rightSection",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports leftSection",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports rightSectionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports leftSectionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports focus events",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > inherits size from theme.components.Input.defaultProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > inherits withAsterisk from theme.components.InputWrapper.defaultProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > component-specific defaults override umbrella defaults",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > caller props override umbrella defaults",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports uncontrolled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows deselecting option",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not allow to deselect option if allowDeselect is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports controlled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > opens/closes dropdown on input click",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows controlling dropdown state with dropdownOpened prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows searching options with searchable prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays nothing found message if no options matched search query",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays the nothing found message if there is no data",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows controlling search value with searchValue prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > calls onSearchChange when search value changes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > sets input value on the hidden input",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows selecting multiple Selects with react testing library",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports dynamically changing data",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > opens dropdown on focus when openOnFocus is true and searchable",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not open dropdown on focus when openOnFocus is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not open dropdown on focus when openOnFocus is true but not searchable",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > selects highlighted option on blur when autoSelectOnBlur is true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > renders loading indicator when loading prop is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports uncontrolled state with numeric values",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports controlled state with numeric values",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows deselecting option with numeric values",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits classNames and styles from Input.extend defaultProps in theme",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not display clear button when clearable is true and value is null",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is 0",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is an empty string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows to change controlled search value when value is controlled and selected",
+          "status": "pass"
+        }
+      ],
+      "chrome": [
+        {
+          "name": "@mantine/core/Select > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: array of objects",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: olive;\u001b[39m\n\u001b[2m  color: rgb(250, 128, 114);\u001b[22m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: array of theme functions",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(217, 72, 15);\u001b[39m\n\u001b[2m  color: rgb(247, 131, 172);\u001b[22m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- margin: calc(2.8125rem * var(--mantine-scale));\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- padding: 10%;\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports c, bg and opacity props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- background: rgb(220, 220, 220);\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- fontSize: var(--mantine-font-size-xs);\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- width: var(--mantine-spacing-xl);\u001b[39m\n\u001b[31m+ width: 1264px;\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- backgroundSize: calc(2rem * var(--mantine-scale));\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- top: 1rem;\u001b[39m\n\u001b[31m+ top: 16px;\u001b[39m",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (inline function)",
+          "status": "skip",
+          "error": "body: Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 ",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "skip",
+          "error": "body: Error: Missing selector: .test-Select-root",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports combination of withAsterisk and required props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports inputContainer props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: label",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: description",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: error",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: success",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: labelProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: descriptionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: errorProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: successProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports inputWrapperOrder prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports rightSection",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports leftSection",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports rightSectionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports leftSectionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports focus events",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > inherits size from theme.components.Input.defaultProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > inherits withAsterisk from theme.components.InputWrapper.defaultProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > component-specific defaults override umbrella defaults",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > caller props override umbrella defaults",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports uncontrolled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows deselecting option",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not allow to deselect option if allowDeselect is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports controlled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > opens/closes dropdown on input click",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows controlling dropdown state with dropdownOpened prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows searching options with searchable prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays nothing found message if no options matched search query",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays the nothing found message if there is no data",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows controlling search value with searchValue prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > calls onSearchChange when search value changes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > sets input value on the hidden input",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows selecting multiple Selects with react testing library",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports dynamically changing data",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > opens dropdown on focus when openOnFocus is true and searchable",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not open dropdown on focus when openOnFocus is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not open dropdown on focus when openOnFocus is true but not searchable",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > selects highlighted option on blur when autoSelectOnBlur is true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > renders loading indicator when loading prop is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports uncontrolled state with numeric values",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports controlled state with numeric values",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows deselecting option with numeric values",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits classNames and styles from Input.extend defaultProps in theme",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not display clear button when clearable is true and value is null",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is 0",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is an empty string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows to change controlled search value when value is controlled and selected",
+          "status": "pass"
+        }
+      ],
+      "quickdraw": [
+        {
+          "name": "@mantine/core/Select > has no accessibility violations",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports className prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports hiddenFrom and visibleFrom props: hiddenFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports hiddenFrom and visibleFrom props: visibleFrom",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports lightHidden and darkHidden props: lightHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports lightHidden and darkHidden props: darkHidden",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: theme function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: array of objects",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- background: olive;\n  color: rgb(250, 128, 114);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports style: array of theme functions",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- background: #d9480f;\n  color: rgb(247, 131, 172);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports ...others props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports ref",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports default props on MantineProvider",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports m, mx, my, mt, mb, mr and ml props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- margin: calc(2.8125rem * var(--mantine-scale));",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports p, px, py, pt, pb, pr and pl props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- padding: 10%;",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports c, bg and opacity props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- background: #DCDCDC;",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports ff, fz, lts, ta, lh, fs, tt and td props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- fontSize: var(--mantine-font-size-xs);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports w, miw, maw, h, mih and mah props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- width: var(--mantine-spacing-xl);",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports bd, bgsz, bgp, bgr and bga props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- backgroundSize: calc(2rem * var(--mantine-scale));",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports pos, top, left, bottom, right, inset and display props",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- top: 1rem;",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports variant",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports size",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: array",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports mod: array with object",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: attributes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (inline function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (inline object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (inline function)",
+          "status": "skip",
+          "error": "body: Error: expect(element).toHaveStyle()\n\n- Expected\n\n- boxShadow: 0 calc(0.0625rem * var(--mantine-scale)) calc(0.1875rem * var(--mantine-scale)) rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 0 calc(2.25rem * var(--mantine-scale)) calc(1.75rem * var(--mantin",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: static classNames (default)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: classNames (MantineProvider function)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (MantineProvider object)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: styles (MantineProvider function)",
+          "status": "skip",
+          "error": "body: Error: Missing selector: .test-Select-root",
+          "observedStatus": "fail",
+          "disposition": "wont-fix",
+          "reason": "Won't fix: fails in Chrome also (jsdom-specific CSS assertion)",
+          "evidence": "jxscript/compatibility/reports/mantine-9.5.1-select-browser.json"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports styles api: static classNames (MantineProvider)",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has static extend function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has static classes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has static withProps function",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > supports id",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports system properties > has correct displayName",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports combination of withAsterisk and required props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports inputContainer props",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: label",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: description",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: error",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: success",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: labelProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: descriptionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: errorProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports InputWrapper elements: successProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports InputWrapper props > supports inputWrapperOrder prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports rightSection",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports leftSection",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports rightSectionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports Input sections > supports leftSectionProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports input props > supports focus events",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > inherits size from theme.components.Input.defaultProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > inherits withAsterisk from theme.components.InputWrapper.defaultProps",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > component-specific defaults override umbrella defaults",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits defaults from theme.components.Input and theme.components.InputWrapper > caller props override umbrella defaults",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports uncontrolled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows deselecting option",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not allow to deselect option if allowDeselect is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports controlled state",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > opens/closes dropdown on input click",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows controlling dropdown state with dropdownOpened prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows searching options with searchable prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays nothing found message if no options matched search query",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays the nothing found message if there is no data",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows controlling search value with searchValue prop",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > calls onSearchChange when search value changes",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > sets input value on the hidden input",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows selecting multiple Selects with react testing library",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports dynamically changing data",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > opens dropdown on focus when openOnFocus is true and searchable",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not open dropdown on focus when openOnFocus is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not open dropdown on focus when openOnFocus is true but not searchable",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > selects highlighted option on blur when autoSelectOnBlur is true",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > renders loading indicator when loading prop is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports uncontrolled state with numeric values",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > supports controlled state with numeric values",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows deselecting option with numeric values",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > inherits classNames and styles from Input.extend defaultProps in theme",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is set",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > does not display clear button when clearable is true and value is null",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is false",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is 0",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > displays clear button when clearable is true and value is an empty string",
+          "status": "pass"
+        },
+        {
+          "name": "@mantine/core/Select > allows to change controlled search value when value is controlled and selected",
+          "status": "pass"
+        }
+      ],
+      "quickdrawRecovery": {
+        "mode": "fresh-page-batches",
+        "fileError": "react.dev/link/wrap-tests-with-act @mantine/core/ScrollAreaScrollbarVisible\n[warn] Couldn't load preload assets:      at from (native)\n    at getStylesheetsFromDocument (browse-test.js:336:13361)\n    at getStylesheetsOfRootNode (browse-test.js:336:13021)\n    at <anonymous> (browse-test.js:336:12590)\n    at forEach (native)\n    at getCssomForAllRootNodes (browse-test.js:336:12541)\n    at preloadCssom (browse-test.js:336:12206)\n    at <anonymous> (browse-test.js:336:14807)\n    at map (native)\n    at <anonymous> (browse-test.js:336:14783)\n\n[warn] Couldn't load preload assets:      at from (native)\n    at getStylesheetsFromDocument (browse-test.js:336:13361)\n    at getStylesheetsOfRootNode (browse-test.js:336:13021)\n    at <anonymous> (browse-test.js:336:12590)\n    at forEach (native)\n    at getCssomForAllRootNodes (browse-test.js:336:12541)\n    at preloadCssom (browse-test.js:336:12206)\n    at <anonymous> (browse-test.js:336:14807)\n    at map (native)\n    at <anonymous> (browse-test.js:336:14783)\n\n[warn] Couldn't load preload assets:      at from (native)\n    at getStylesheetsFromDocument (browse-test.js:336:13361)\n    at getStylesheetsOfRootNode (browse-test.js:336:13021)\n    at <anonymous> (browse-test.js:336:12590)\n    at forEach (native)\n    at getCssomForAllRootNodes (browse-test.js:336:12541)\n    at preloadCssom (browse-test.js:336:12206)\n    at <anonymous> (browse-test.js:336:14807)\n    at map (native)\n    at <anonymous> (browse-test.js:336:14783)\n\n[warn] Couldn't load preload assets:      at from (native)\n    at getStylesheetsFromDocument (browse-test.js:336:13361)\n    at getStylesheetsOfRootNode (browse-test.js:336:13021)\n    at <anonymous> (browse-test.js:336:12590)\n    at forEach (native)\n    at getCssomForAllRootNodes (browse-test.js:336:12541)\n    at preloadCssom (browse-test.js:336:12206)\n    at <anonymous> (browse-test.js:336:14807)\n    at map (native)\n    at <anonymous> (browse-test.js:336:14783)\n\nsuite registration: Page script exceeded its job budget\n"
+      }
+    }
+  ],
+  "chromeVersion": "156.0.8078.81",
+  "counts": {
+    "quickdraw": {
+      "pass": 80,
+      "fail": 0,
+      "skip": 11,
+      "blockedFiles": 0
+    },
+    "jsdom": {
+      "pass": 91,
+      "fail": 0,
+      "skip": 0,
+      "blockedFiles": 0
+    },
+    "chrome": {
+      "pass": 80,
+      "fail": 0,
+      "skip": 11,
+      "blockedFiles": 0
+    }
+  }
+}

@@ -1,0 +1,618 @@
+{
+  "profile": "mutation-observers",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 115,
+    "fail": 0,
+    "unsupported": 0,
+    "blocked": 0,
+    "referenceFail": 15
+  },
+  "files": [
+    {
+      "file": "nodes/MutationObserver-attributes.html",
+      "tests": [
+        {
+          "name": "attributes Element.id: update, no oldValue, mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.id: update mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.id: empty string update mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.id: same value mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.unknown: IDL attribute no mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes HTMLInputElement.type: type update mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.className: new value mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.className: empty string update mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.className: same value mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.className: same multiple values mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.add: single token addition mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.add: multiple tokens addition mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.add: syntax err/no mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.add: invalid character/no mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.add: same value mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.remove: single token removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.remove: multiple tokens removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.remove: missing token removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.toggle: token removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.toggle: token addition mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.toggle: forced token removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.toggle: forced missing token removal no mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.toggle: forced existing token addition no mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.classList.toggle: forced token addition mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.attributes.value: update mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.attributes.value: same id mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.setAttribute: id mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.setAttribute: same class mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.setAttribute: classname mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.removeAttribute: removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.removeAttribute: removal no mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList HTMLInputElement.removeAttribute: type removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.setAttributeNS: creation mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.setAttributeNS: prefixed attribute creation mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.removeAttributeNS: removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.removeAttributeNS: removal no mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes Element.removeAttributeNS: prefixed attribute removal no mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes/attributeFilter Element.id/Element.className: update mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributes/attributeFilter Element.id/Element.className: multiple filter update mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributeOldValue alone Element.id: update mutation",
+          "status": "pass"
+        },
+        {
+          "name": "attributeFilter alone Element.id/Element.className: multiple filter update mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList false: no childList mutation",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/MutationObserver-childList.html",
+      "tests": [
+        {
+          "name": "childList Node.nodeValue: no mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.textContent: replace content mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.textContent: no previous content mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.textContent: textContent no mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.textContent: empty string mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.normalize mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.normalize mutations",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.insertBefore: addition mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.insertBefore: removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.insertBefore: removal and addition mutations",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.insertBefore: fragment addition mutations",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.insertBefore: fragment removal mutations",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.insertBefore: last child addition mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.appendChild: addition mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.appendChild: removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.appendChild: removal and addition mutations",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.appendChild: fragment addition mutations",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.appendChild: fragment removal mutations",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.appendChild: addition outside document tree mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.replaceChild: replacement mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.replaceChild: removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.replaceChild: internal replacement mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.replaceChild: self internal replacement mutation",
+          "status": "pass"
+        },
+        {
+          "name": "childList ParentNode.replaceChildren: move an existing child",
+          "status": "pass"
+        },
+        {
+          "name": "childList ParentNode.replaceChildren: self replacement of only child",
+          "status": "pass"
+        },
+        {
+          "name": "childList Node.removeChild: removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "Range (r70) is created",
+          "status": "pass"
+        },
+        {
+          "name": "childList Range.deleteContents: child removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "Range (r71) is created",
+          "status": "pass"
+        },
+        {
+          "name": "childList Range.deleteContents: child and data removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "Range (r80) is created",
+          "status": "pass"
+        },
+        {
+          "name": "childList Range.extractContents: child removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "Range (r81) is created",
+          "status": "pass"
+        },
+        {
+          "name": "childList Range.extractContents: child and data removal mutation",
+          "status": "pass"
+        },
+        {
+          "name": "Range (r90) is created",
+          "status": "pass"
+        },
+        {
+          "name": "childList Range.insertNode: child insertion mutation",
+          "status": "pass"
+        },
+        {
+          "name": "Range (r91) is created",
+          "status": "pass"
+        },
+        {
+          "name": "childList Range.insertNode: children insertion mutation",
+          "status": "pass"
+        },
+        {
+          "name": "Range (r100) is created",
+          "status": "pass"
+        },
+        {
+          "name": "childList Range.surroundContents: children removal and addition mutation",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/MutationObserver-callback-arguments.html",
+      "tests": [
+        {
+          "name": "Callback is invoked with |this| value of MutationObserver and two arguments",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/MutationObserver-callback-order.window.js",
+      "tests": [
+        {
+          "name": "Mutation observers are notified in the order they were created",
+          "status": "pass"
+        },
+        {
+          "name": "Mutation observers are notified in the order they were created, also when one observes a removed subtree",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_array_equals: lengths differ, expected array [\"first\", \"second\"] length 2, got [\"first\"] length 1"
+        },
+        {
+          "name": "The mutation observer microtask is only queued once a record is queued for an observer",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/MutationObserver-callback-tricky.html",
+      "tests": [
+        {
+          "name": "Calling observe in callback should not lead to more calls",
+          "status": "pass"
+        },
+        {
+          "name": "Disconnect and re-observe in callback should not lead to more calls",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/MutationObserver-disconnect.html",
+      "tests": [
+        {
+          "name": "subtree mutations",
+          "status": "pass"
+        },
+        {
+          "name": "disconnect discarded some mutations",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/MutationObserver-inner-outer.html",
+      "tests": [
+        {
+          "name": "innerHTML mutation",
+          "status": "pass"
+        },
+        {
+          "name": "innerHTML with 2 children mutation",
+          "status": "pass"
+        },
+        {
+          "name": "outerHTML mutation",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/MutationObserver-overlapping-registrations.html",
+      "tests": [
+        {
+          "name": "Observers registered on separate targets do not share registrations",
+          "status": "pass"
+        },
+        {
+          "name": "An observer matching through multiple registrations receives one record with the requested old value",
+          "status": "pass"
+        },
+        {
+          "name": "Distinct observers matching the same mutation receive records using their own options",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/MutationObserver-sanity.html",
+      "tests": [
+        {
+          "name": "Should throw if none of childList, attributes, characterData are true",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_throws_js: function \"() => {\n          m.observe(document, {});\n      }\" threw object \"TypeError: The options object must set at least one of 'attributes', 'characterData', or 'childList' to true.\" (\"TypeError\") expected instance of function \"function TypeError() { [native code] }\" (\"TypeError\")"
+        },
+        {
+          "name": "Should not throw if childList is true",
+          "status": "pass"
+        },
+        {
+          "name": "Should not throw if attributes is true",
+          "status": "pass"
+        },
+        {
+          "name": "Should not throw if characterData is true",
+          "status": "pass"
+        },
+        {
+          "name": "Should not throw if attributeOldValue is true and attributes is omitted",
+          "status": "pass"
+        },
+        {
+          "name": "Should not throw if characterDataOldValue is true and characterData is omitted",
+          "status": "pass"
+        },
+        {
+          "name": "Should not throw if attributeFilter is present and attributes is omitted",
+          "status": "pass"
+        },
+        {
+          "name": "Should throw if attributeOldValue is true and attributes is false",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_throws_js: function \"() => {\n          m.observe(document, { childList: true, attributeOldValue: true,\n                                attributes: false });\n      }\" threw object \"TypeError: The options object may only set 'attributeOldValue' to true when 'attributes' is true or not present.\" (\"TypeError\") expected instance of function \"function TypeError() { [native code] }\" (\"TypeError\")"
+        },
+        {
+          "name": "Should not throw if attributeOldValue and attributes are both true",
+          "status": "pass"
+        },
+        {
+          "name": "Should throw if attributeFilter is present and attributes is false",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_throws_js: function \"() => {\n          m.observe(document, { childList: true, attributeFilter: [\"abc\"],\n                                attributes: false });\n      }\" threw object \"TypeError: The options object may only set 'attributeFilter' when 'attributes' is true or not present.\" (\"TypeError\") expected instance of function \"function TypeError() { [native code] }\" (\"TypeError\")"
+        },
+        {
+          "name": "Should not throw if attributeFilter is present and attributes is true",
+          "status": "pass"
+        },
+        {
+          "name": "Should throw if characterDataOldValue is true and characterData is false",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_throws_js: function \"() => {\n          m.observe(document, { childList: true, characterDataOldValue: true,\n                                characterData: false });\n      }\" threw object \"TypeError: The options object may only set 'characterDataOldValue' to true when 'characterData' is true or not present.\" (\"TypeError\") expected instance of function \"function TypeError() { [native code] }\" (\"TypeError\")"
+        },
+        {
+          "name": "Should not throw if characterDataOldValue is true and characterData is true",
+          "status": "pass"
+        },
+        {
+          "name": "Should not throw if attributeOldValue is false and attributes is omitted",
+          "status": "pass"
+        },
+        {
+          "name": "Should not throw if characterDataOldValue is false and characterData is omitted",
+          "status": "pass"
+        },
+        {
+          "name": "attributeOldValue:false (present) auto-enables attribute observation",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/MutationObserver-takeRecords.html",
+      "tests": [
+        {
+          "name": "unreachabled test",
+          "status": "pass"
+        },
+        {
+          "name": "All records present",
+          "status": "pass"
+        },
+        {
+          "name": "No more records present",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "nodes/MutationObserver-transient-registered-observers.window.js",
+      "tests": [
+        {
+          "name": "Mutations in a removed subtree are observed until mutation observers are notified",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_array_equals: lengths differ, expected array [\"childList parent -child\", \"childList child +added\"] length 2, got [\"childList parent -child\"] length 1"
+        },
+        {
+          "name": "Attribute mutations in a removed subtree are observed until mutation observers are notified",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_array_equals: lengths differ, expected array [\"attributes child data-test\"] length 1, got [] length 0"
+        },
+        {
+          "name": "Mutations in a subtree removed by replaceChildren() are observed until mutation observers are notified",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_array_equals: lengths differ, expected array [\"childList parent -child\", \"childList child +added\"] length 2, got [\"childList parent -child\"] length 1"
+        },
+        {
+          "name": "takeRecords() does not stop observing a removed subtree",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_array_equals: lengths differ, expected array [\"childList child +added\"] length 1, got [] length 0"
+        },
+        {
+          "name": "A removed subtree is no longer observed after mutation observers are notified",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_array_equals: lengths differ, expected array [\"childList parent -child\", \"childList child +before\"] length 2, got [\"childList parent -child\"] length 1"
+        },
+        {
+          "name": "A removed subtree is no longer observed after mutation observers are notified, even if no record was queued",
+          "status": "pass"
+        },
+        {
+          "name": "A removed subtree is no longer observed after mutation observers are notified, even if the callback was not invoked",
+          "status": "pass"
+        },
+        {
+          "name": "A subtree removed from a removed subtree is no longer observed after mutation observers are notified",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_array_equals: lengths differ, expected array [\"childList parent -child\", \"childList child -grandchild\", \"childList grandchild +before\"] length 3, got [\"childList parent -child\"] length 1"
+        },
+        {
+          "name": "Removing a node from an observed subtree queues the mutation observer microtask",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_array_equals: lengths differ, expected array [\"observer\", \"promise\"] length 2, got [\"promise\"] length 1"
+        },
+        {
+          "name": "disconnect() stops observing a removed subtree",
+          "status": "pass"
+        },
+        {
+          "name": "disconnect() stops observing a subtree removed from a removed subtree",
+          "status": "pass"
+        },
+        {
+          "name": "disconnect() does not affect another observer observing a removed subtree",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_array_equals: lengths differ, expected array [\"childList parent -child\", \"childList child +added\"] length 2, got [\"childList parent -child\"] length 1"
+        },
+        {
+          "name": "observe() stops observing a removed subtree through the target, but not through other targets",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_array_equals: lengths differ, expected array [\"childList child -grandchild\", \"childList grandchild +added\"] length 2, got [\"childList child -grandchild\"] length 1"
+        },
+        {
+          "name": "observe() stops observing subtrees removed from a removed subtree",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "assert_array_equals: lengths differ, expected array [\"childList parent -child\", \"childList child -grandchild\"] length 2, got [\"childList parent -child\"] length 1"
+        },
+        {
+          "name": "observe() on a node in a removed subtree keeps observing it after mutation observers are notified",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

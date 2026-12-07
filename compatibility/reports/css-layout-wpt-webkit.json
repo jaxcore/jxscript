@@ -1,0 +1,87 @@
+{
+  "wptRevision": "b6236071138fb49388597e12e1cbe5352bcd3e0e",
+  "engine": "webkit",
+  "viewport": [
+    800,
+    600
+  ],
+  "totals": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0
+  },
+  "results": [
+    {
+      "case": "css/css-flexbox/align-items-005.htm",
+      "artifacts": "case-001",
+      "status": "pass",
+      "references": [
+        {
+          "relation": "match",
+          "href": "reference/align-content-001-ref.html",
+          "identical": true
+        }
+      ]
+    },
+    {
+      "case": "css/css-flexbox/flexbox_flow-row-wrap.html",
+      "artifacts": "case-002",
+      "status": "pass",
+      "references": [
+        {
+          "relation": "match",
+          "href": "flexbox_flow-row-wrap-ref.html",
+          "identical": true
+        }
+      ]
+    },
+    {
+      "case": "css/css-grid/grid-flexible-track-free-space-distribution.html",
+      "artifacts": "case-003",
+      "status": "pass",
+      "references": [
+        {
+          "relation": "match",
+          "href": "grid-flexible-track-free-space-distribution-ref.html",
+          "identical": true
+        }
+      ]
+    },
+    {
+      "case": "css/css-grid/child-border-box-and-max-content-001.html",
+      "artifacts": "case-004",
+      "status": "pass",
+      "references": [
+        {
+          "relation": "match",
+          "href": "child-border-box-and-max-content-001-ref.html",
+          "identical": true
+        }
+      ]
+    },
+    {
+      "case": "css/css-grid/grid-calc-margin.html",
+      "artifacts": "case-005",
+      "status": "pass",
+      "references": [
+        {
+          "relation": "match",
+          "href": "grid-calc-margin-ref.html",
+          "identical": true
+        }
+      ]
+    },
+    {
+      "case": "css/css-grid/grid-child-percent-basis-resize-1.html",
+      "artifacts": "case-006",
+      "status": "pass",
+      "references": [
+        {
+          "relation": "match",
+          "href": "grid-child-percent-basis-resize-1-ref.html",
+          "identical": true
+        }
+      ]
+    }
+  ]
+}

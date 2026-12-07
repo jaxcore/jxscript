@@ -1,0 +1,243 @@
+{
+  "profile": "html-traversal",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 45,
+    "fail": 0,
+    "unsupported": 0,
+    "blocked": 0,
+    "referenceFail": 0
+  },
+  "files": [
+    {
+      "file": "traversal/TreeWalker-basic.html",
+      "tests": [
+        {
+          "name": "Construct a TreeWalker by document.createTreeWalker(root).",
+          "status": "pass"
+        },
+        {
+          "name": "Construct a TreeWalker by document.createTreeWalker(root, null, null).",
+          "status": "pass"
+        },
+        {
+          "name": "Construct a TreeWalker by document.createTreeWalker(root, undefined, undefined).",
+          "status": "pass"
+        },
+        {
+          "name": "Give an invalid root node to document.createTreeWalker().",
+          "status": "pass"
+        },
+        {
+          "name": "Walk over nodes.",
+          "status": "pass"
+        },
+        {
+          "name": "Optional arguments to createTreeWalker should be optional (3 passed, null).",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-acceptNode-filter.html",
+      "tests": [
+        {
+          "name": "Testing with raw function filter",
+          "status": "pass"
+        },
+        {
+          "name": "Testing with object filter",
+          "status": "pass"
+        },
+        {
+          "name": "Testing with null filter",
+          "status": "pass"
+        },
+        {
+          "name": "Testing with undefined filter",
+          "status": "pass"
+        },
+        {
+          "name": "Testing with object lacking acceptNode property",
+          "status": "pass"
+        },
+        {
+          "name": "Testing with object with non-function acceptNode property",
+          "status": "pass"
+        },
+        {
+          "name": "Testing with function having acceptNode function",
+          "status": "pass"
+        },
+        {
+          "name": "Testing with filter function that throws",
+          "status": "pass"
+        },
+        {
+          "name": "rethrows errors when getting `acceptNode`",
+          "status": "pass"
+        },
+        {
+          "name": "performs `Get` on every traverse",
+          "status": "pass"
+        },
+        {
+          "name": "Testing with filter object that throws",
+          "status": "pass"
+        },
+        {
+          "name": "Testing with filter object: this value and `node` argument",
+          "status": "pass"
+        },
+        {
+          "name": "Testing with raw function filter: this value",
+          "status": "pass"
+        },
+        {
+          "name": "Testing with strict raw function filter: this value",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-currentNode.html",
+      "tests": [
+        {
+          "name": "Test that TreeWalker.parent() doesn't set the currentNode to a node not under the root.",
+          "status": "pass"
+        },
+        {
+          "name": "Test that setting currentNode to non-Node values throws.",
+          "status": "pass"
+        },
+        {
+          "name": "Test that we handle setting the currentNode to arbitrary nodes not under the root element.",
+          "status": "pass"
+        },
+        {
+          "name": "Test how we handle the case when the traversed to node is within the root, but the currentElement is not.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-traversal-reject.html",
+      "tests": [
+        {
+          "name": "Testing nextNode",
+          "status": "pass"
+        },
+        {
+          "name": "Testing firstChild",
+          "status": "pass"
+        },
+        {
+          "name": "Testing nextSibling",
+          "status": "pass"
+        },
+        {
+          "name": "Testing parentNode",
+          "status": "pass"
+        },
+        {
+          "name": "Testing previousSibling",
+          "status": "pass"
+        },
+        {
+          "name": "Testing previousNode",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-traversal-skip.html",
+      "tests": [
+        {
+          "name": "Testing nextNode",
+          "status": "pass"
+        },
+        {
+          "name": "Testing firstChild",
+          "status": "pass"
+        },
+        {
+          "name": "Testing nextSibling",
+          "status": "pass"
+        },
+        {
+          "name": "Testing parentNode",
+          "status": "pass"
+        },
+        {
+          "name": "Testing previousSibling",
+          "status": "pass"
+        },
+        {
+          "name": "Testing previousNode",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-traversal-skip-most.html",
+      "tests": [
+        {
+          "name": "Testing nextSibling",
+          "status": "pass"
+        },
+        {
+          "name": "Testing previousSibling",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-previousNodeLastChildReject.html",
+      "tests": [
+        {
+          "name": "Test that previousNode properly respects the filter.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-previousSiblingLastChildSkip.html",
+      "tests": [
+        {
+          "name": "Test that previousSibling properly respects the filter.",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "traversal/TreeWalker-walking-outside-a-tree.html",
+      "tests": [
+        {
+          "name": "walking outside a tree",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "traversal/NodeIterator-removal-during-filtering.html",
+      "tests": [
+        {
+          "name": "Removing the accepted node during its own filtering retargets the reference and returns the filtered node",
+          "status": "pass"
+        },
+        {
+          "name": "Removing an already-visited subtree during filtering does not disrupt forward traversal",
+          "status": "pass"
+        },
+        {
+          "name": "referenceNode during filtering reflects the last accepted node, not the candidate",
+          "status": "pass"
+        },
+        {
+          "name": "Removing an ancestor of the in-flight position during filtering, pointer before it, with no following node within root",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

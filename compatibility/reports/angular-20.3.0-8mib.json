@@ -1,0 +1,35 @@
+{
+  "version": "20.3.0",
+  "revision": "9096d453779a584f9427efbc94138291679bc5f5",
+  "heapLimitMiB": 8,
+  "files": [
+    {
+      "file": "counter.ts",
+      "quickdrawBlocked": "null\n"
+    },
+    {
+      "file": "packages/core/test/acceptance/attributes_spec.ts",
+      "quickdrawBlocked": "null\n"
+    },
+    {
+      "file": "packages/core/test/acceptance/property_binding_spec.ts",
+      "quickdrawBlocked": "null\n"
+    },
+    {
+      "file": "packages/core/test/acceptance/listener_spec.ts",
+      "quickdrawBlocked": "null\n"
+    },
+    {
+      "file": "packages/core/test/acceptance/control_flow_for_spec.ts",
+      "quickdrawBlocked": "null\n"
+    }
+  ],
+  "counts": {
+    "quickdraw": {
+      "pass": 0,
+      "fail": 0,
+      "skip": 0,
+      "blockedFiles": 4
+    }
+  }
+}

@@ -213,6 +213,26 @@ function bjson_test_regexp()
     buf = bjson.write(/(?<𝓓𝓸𝓰>dog)/);
     r = bjson.read(buf, 0, buf.byteLength);
     assert("sup dog".match(r).groups["𝓓𝓸𝓰"], "dog");
+
+    buf = bjson.write(/^(?i:a)(?-i:b)c$/i);
+    r = bjson.read(buf, 0, buf.byteLength);
+    assert(r.flags, "i");
+    assert(r.test("AbC"), true);
+    assert(r.test("ABC"), false);
+
+    const compiled = std.evalScript("/(?i:a)b/.test('Ab')", {compile_only: true});
+    buf = bjson.write(compiled, bjson.WRITE_OBJ_BYTECODE);
+    const restored = bjson.read(buf, 0, buf.byteLength, bjson.READ_OBJ_BYTECODE);
+    assert(std.evalScript(restored, {eval_function: true}), true);
+
+    const duplicate = std.evalScript(
+        String.raw`/^(?:(?<x>a)|(?<x>b))+\k<x>$/d.exec("abb")`,
+        {compile_only: true});
+    buf = bjson.write(duplicate, bjson.WRITE_OBJ_BYTECODE);
+    const duplicateRestored = bjson.read(buf, 0, buf.byteLength, bjson.READ_OBJ_BYTECODE);
+    const match = std.evalScript(duplicateRestored, {eval_function: true});
+    assert(match.groups.x, "b");
+    assert(match.indices.groups.x, match.indices[2]);
 }
 
 function bjson_test_map()

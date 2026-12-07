@@ -1,0 +1,98 @@
+{
+  "profile": "atomic-move",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 0,
+    "fail": 0,
+    "unsupported": 1,
+    "blocked": 0,
+    "referenceFail": 10
+  },
+  "files": [
+    {
+      "file": "nodes/moveBefore/custom-element-move-reactions.html",
+      "tests": [
+        {
+          "name": "the disconnected/connected callbacks should be called when no other callback is defined",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "promise_test: Unhandled rejection with value: object \"TypeError: document.getElementById(...).moveBefore is not a function\""
+        },
+        {
+          "name": "the element should stay connected during the callbacks",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "promise_test: Unhandled rejection with value: object \"TypeError: document.getElementById(...).moveBefore is not a function\""
+        },
+        {
+          "name": "When connectedMoveCallback is defined, it is called instead of disconnectedCallback/connectedCallback",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "promise_test: Unhandled rejection with value: object \"TypeError: document.getElementById(...).moveBefore is not a function\""
+        },
+        {
+          "name": "Reactions to atomic move are called in order of element, not in order of operation",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "promise_test: Unhandled rejection with value: object \"TypeError: document.getElementById(...).moveBefore is not a function\""
+        },
+        {
+          "name": "When connectedCallback is not defined, no crash",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "promise_test: Unhandled rejection with value: object \"TypeError: document.getElementById(...).moveBefore is not a function\""
+        },
+        {
+          "name": "When disconnectedCallback is not defined, no crash",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "promise_test: Unhandled rejection with value: object \"TypeError: document.getElementById(...).moveBefore is not a function\""
+        },
+        {
+          "name": "connectedMove runs when custom element is nested within a shadow root",
+          "status": "unsupported",
+          "reason": "Shadow DOM is outside the HTML move profile."
+        }
+      ]
+    },
+    {
+      "file": "nodes/moveBefore/mutation-observer.html",
+      "tests": [
+        {
+          "name": "[Connected move] MutationObserver removal + insertion is tracked by moveBefore()",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "promise_test: Unhandled rejection with value: object \"TypeError: newParent.moveBefore is not a function\""
+        },
+        {
+          "name": "[Disconnected move] MutationObserver removal + insertion is tracked by moveBefore()",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "promise_test: Unhandled rejection with value: object \"TypeError: newParent.moveBefore is not a function\""
+        }
+      ]
+    },
+    {
+      "file": "nodes/moveBefore/moveBefore-nodeiterator.html",
+      "tests": [
+        {
+          "name": "moveBefore() runs NodeIterator pre-remove steps",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "TypeError: newParent.moveBefore is not a function"
+        }
+      ]
+    },
+    {
+      "file": "nodes/moveBefore/mutation-observer-moved-subtree.window.js",
+      "tests": [
+        {
+          "name": "A subtree moved out of an observed subtree by moveBefore() is observed until mutation observers are notified",
+          "status": "referenceFail",
+          "quickDrawStatus": "pass",
+          "error": "promise_test: Unhandled rejection with value: object \"TypeError: newParent.moveBefore is not a function\""
+        }
+      ]
+    }
+  ]
+}

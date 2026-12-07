@@ -1,0 +1,14 @@
+Jaxcore JS core Test262 profile, with scope
+Command: run-test262 -m -c test262.conf -a
+Result: 0/79881 errors, 4957 excluded, 6314 skipped, 6 fixed
+Baseline verification rerun: 0/79881 errors, 4957 excluded, 6314 skipped (exit 0).
+Focused with and TypedArray suites: 4484 passed.
+Local with, parser, and evaluation-order regressions and native host smoke passed.
+Full S31 Control OS firmware built successfully (6681424 bytes).
+
+test262/test/language/statements/with/set-mutable-binding-idref-compound-assign-with-proxy-env.js:58: OK, fixed error: Test262Error: Actual [has:p, get:Symbol(Symbol.unscopables), get:p, set:p, getOwnPropertyDescriptor:p, defineProperty:p] and expected [has:p, get:Symbol(Symbol.unscopables), has:p, get:p, has:p, set:p, getOwnPropertyDescriptor:p, defineProperty:p] should have the same contents.
+test262/test/language/statements/with/get-binding-value-call-with-proxy-env.js:39: OK, fixed error: Test262Error: Actual [has:Object, get:Symbol(Symbol.unscopables), get:Object] and expected [has:Object, get:Symbol(Symbol.unscopables), has:Object, get:Object] should have the same contents.
+test262/test/language/statements/with/set-mutable-binding-idref-with-proxy-env.js:50: OK, fixed error: Test262Error: Actual [has:p, get:Symbol(Symbol.unscopables), set:p, getOwnPropertyDescriptor:p, defineProperty:p] and expected [has:p, get:Symbol(Symbol.unscopables), has:p, set:p, getOwnPropertyDescriptor:p, defineProperty:p] should have the same contents.
+test262/test/language/statements/with/set-mutable-binding-binding-deleted-with-typed-array-in-proto-chain.js:20: OK, fixed error: Test262Error: Expected SameValue(«[object Object]», «undefined») to be true
+test262/test/language/statements/with/get-binding-value-idref-with-proxy-env.js:39: OK, fixed error: Test262Error: Actual [has:Object, get:Symbol(Symbol.unscopables), get:Object] and expected [has:Object, get:Symbol(Symbol.unscopables), has:Object, get:Object] should have the same contents.
+test262/test/language/statements/with/get-mutable-binding-binding-deleted-in-get-unscopables-strict-mode.js:21: OK, fixed error: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all

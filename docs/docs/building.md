@@ -23,7 +23,7 @@ cd quickjs
 make
 ```
 
-This will build the `qjs` and `qjsc` executables and other test tools. Head over [here](./cli) for
+This will build the `jxscript` and `qjsc` executables and other test tools. Head over [here](./cli) for
 instructions on how to use them.
 
 ## Amalgamated builds

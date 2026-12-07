@@ -1,0 +1,264 @@
+{
+  "profile": "form-controls",
+  "revision": "f4d3f2eba09697ebcb2f338b8f2d709a3ce85217",
+  "counts": {
+    "pass": 17,
+    "fail": 22,
+    "blocked": 0,
+    "referenceFail": 2
+  },
+  "files": [
+    {
+      "file": "../html/semantics/forms/the-form-element/form-length.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "Error: length attribute is not correct. expected 3, got undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-filter.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "fail",
+          "error": "Error:  expected 81, got 75"
+        },
+        {
+          "name": "form.elements only includes elements from the same shadow tree",
+          "status": "fail",
+          "error": "TypeError: undefined is not a function"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-form-owner.html",
+      "tests": [
+        {
+          "name": "`form.elements` should update on form ID changes",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-interfaces-01.html",
+      "tests": [
+        {
+          "name": "unnamed test",
+          "status": "pass"
+        },
+        {
+          "name": "Testing interface HTMLFormControlsCollection",
+          "status": "fail",
+          "error": "Error: Interface should exist expected true, got false"
+        },
+        {
+          "name": "Testing interface HTMLCollection",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-matches.html",
+      "tests": [
+        {
+          "name": "input type=image should not be present in the form.elements collection",
+          "status": "fail",
+          "error": "Error:  expected 0, got 1"
+        },
+        {
+          "name": "form.elements should include elements whose name starts with a number",
+          "status": "fail",
+          "error": "Error: [0] expected [object Object], got [object Object]"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-nameditem-01.html",
+      "tests": [
+        {
+          "name": "RadioNodeList should exist",
+          "status": "fail",
+          "error": "Error: RadioNodeList should exist expected true, got false"
+        },
+        {
+          "name": "elements collection should return elements or RadioNodeLists",
+          "status": "referenceFail",
+          "error": "Error:  expected 1, got 2",
+          "quickDrawStatus": "fail",
+          "quickDrawError": "Error: Should get a NodeList expected true, got false"
+        },
+        {
+          "name": "elements collection should include fieldsets",
+          "status": "fail",
+          "error": "Error:  expected [object Object], got undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-nameditem-02.html",
+      "tests": [
+        {
+          "name": "form.elements should work correctly in the face of table syntax errors",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-form-element/form-elements-sameobject.html",
+      "tests": [
+        {
+          "name": "[SameObject] should apply to 'elements' attr on <form>",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-fieldset-element/HTMLFieldSetElement.html",
+      "tests": [
+        {
+          "name": "The type attribute must return 'fieldset'",
+          "status": "fail",
+          "error": "Error: The value of type attribute is incorrect. expected \"fieldset\", got undefined"
+        },
+        {
+          "name": "The form attribute must return the fieldset's form owner",
+          "status": "pass"
+        },
+        {
+          "name": "The elements must return an HTMLCollection object",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'constructor' of undefined"
+        },
+        {
+          "name": "The controls must root at the fieldset element",
+          "status": "referenceFail",
+          "error": "Error:  expected undefined, got [object HTMLInputElement]",
+          "quickDrawStatus": "fail",
+          "quickDrawError": "TypeError: cannot read property 'length' of undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/semantics/forms/the-legend-element/legend-form.html",
+      "tests": [
+        {
+          "name": "Check if legend.form returns its parent when it's inside a fieldset",
+          "status": "fail",
+          "error": "Error:  expected [object Object], got undefined"
+        },
+        {
+          "name": "Check if legend.form return null when legend has no fieldset element as its parent",
+          "status": "fail",
+          "error": "Error:  expected null, got undefined"
+        }
+      ]
+    },
+    {
+      "file": "../html/infrastructure/common-dom-interfaces/collections/htmlformcontrolscollection.html",
+      "tests": [
+        {
+          "name": "The length attribute must return the number of elements in the form",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLFormControlsCollection.item(index) must return the indexed item",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLFormControlsCollection[index] must return the indexed item",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLFormControlsCollection is not callable",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLFormControlsCollection[name] must return the named item",
+          "status": "pass"
+        },
+        {
+          "name": "HTMLFormControlsCollection.namedItem(name) must return the named item",
+          "status": "pass"
+        },
+        {
+          "name": "The namedItem(name) must return an Element",
+          "status": "pass"
+        },
+        {
+          "name": "The namedItem(name) must return RadioNodeList",
+          "status": "fail",
+          "error": "ReferenceError: RadioNodeList is not defined"
+        },
+        {
+          "name": "The namedItem(name) must return null if the name is empty",
+          "status": "pass"
+        },
+        {
+          "name": "The namedItem(name) must return null if there is no matched element",
+          "status": "pass"
+        },
+        {
+          "name": "Controls can be indexed by id or name attribute",
+          "status": "pass"
+        },
+        {
+          "name": "Keygen controls do not show up at all",
+          "status": "pass"
+        },
+        {
+          "name": "The namedItem(name) must return the items with id or name attribute",
+          "status": "fail",
+          "error": "Error: The length attribute should be 2. expected 2, got undefined"
+        },
+        {
+          "name": "The HTMLFormControlsCollection interface is used for collections of listed elements in form element",
+          "status": "fail",
+          "error": "Error: The length should be 7. expected 7, got 5"
+        },
+        {
+          "name": "The HTMLFormControlsCollection interface is used for collections of listed elements in fieldset element",
+          "status": "fail",
+          "error": "TypeError: cannot read property 'length' of undefined"
+        },
+        {
+          "name": "The controls in the form element must be sorted in tree order",
+          "status": "fail",
+          "error": "Error:  expected 5, got 4"
+        }
+      ]
+    },
+    {
+      "file": "../html/infrastructure/common-dom-interfaces/collections/radionodelist.html",
+      "tests": [
+        {
+          "name": "The value attribute should be empty if no element is checked",
+          "status": "fail",
+          "error": "Error: The value attribute should be empty. expected \"\", got \"0\""
+        },
+        {
+          "name": "The RadioNodeList.value must be the first checked radio button's value",
+          "status": "fail",
+          "error": "Error: The value attribute should be 2. expected \"2\", got \"0\""
+        },
+        {
+          "name": "Check the RadioNodeList.value on getting",
+          "status": "fail",
+          "error": "Error: The value attribute should be on. expected \"on\", got \"0\""
+        },
+        {
+          "name": "Check the RadioNodeList.value on setting",
+          "status": "fail",
+          "error": "Error: The value attribute should be equal to the first checked radio input element's value. expected \"on\", got \"0\""
+        },
+        {
+          "name": "Check the RadioNodeList.value on setting to 'on'",
+          "status": "fail",
+          "error": "Error: The value attribute should be the second radio input element's value. expected \"2\", got \"on\""
+        }
+      ]
+    }
+  ]
+}

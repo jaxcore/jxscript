@@ -30,6 +30,7 @@
 
 #include "cutils.h"
 #include "libregexp.h"
+#include "libregexp-rgi-emoji.h"
 
 #if defined(__sun)
 #include <alloca.h>
@@ -55,6 +56,11 @@ typedef enum {
     REOP_COUNT,
 } REOPCodeEnum;
 
+/* The high bit reverses the relevant global i or m flag for one opcode. */
+#define REOP_INVERT_FLAG 0x80
+#define REOP_OPCODE_MASK 0x7f
+static_assert(REOP_COUNT <= REOP_INVERT_FLAG, "RegExp opcodes must fit in seven bits");
+
 #define CAPTURE_COUNT_MAX 255
 #define STACK_SIZE_MAX 255
 /* must be large enough to have a negligible runtime cost and small
@@ -67,7 +73,6 @@ typedef enum {
 
 #define TMP_BUF_SIZE 128
 
-// invariant: is_unicode ^ unicode_sets (or neither, but not both)
 typedef struct {
     DynBuf byte_code;
     const uint8_t *buf_ptr;
@@ -76,11 +81,11 @@ typedef struct {
     int re_flags;
     bool is_unicode;
     bool unicode_sets;
-    bool ignore_case;
-    bool dotall;
+    int scoped_flags;
     int capture_count;
     int total_capture_count; /* -1 = not computed yet */
     int has_named_captures; /* -1 = don't know, 0 = no, 1 = yes */
+    uint8_t other_alternative[(CAPTURE_COUNT_MAX + 7) / 8];
     void *opaque;
     DynBuf group_names;
     union {
@@ -219,6 +224,14 @@ static int cr_init_char_range(REParseState *s, CharRange *cr, uint32_t c)
             goto fail;
         }
     }
+    /* Long s and Kelvin sign are the non-ASCII code points that fold to
+       ASCII word characters. Include them before complementing the set. */
+    if ((c >> 1) == (CHAR_RANGE_w >> 1) &&
+        s->is_unicode && (s->scoped_flags & LRE_FLAG_IGNORECASE)) {
+        if (cr_add_interval(cr, 0x017f, 0x0180) ||
+            cr_add_interval(cr, 0x212a, 0x212b))
+            goto fail;
+    }
     if (invert) {
         if (cr_invert(cr)) {
             goto fail;
@@ -264,17 +277,18 @@ static __maybe_unused void lre_dump_bytecode(const uint8_t *buf,
     pos = 0;
     while (pos < bc_len) {
         printf("%5u: ", pos);
-        opcode = buf[pos];
-        len = reopcode_info[opcode].size;
+        opcode = buf[pos] & REOP_OPCODE_MASK;
         if (opcode >= REOP_COUNT) {
-            printf(" invalid opcode=0x%02x\n", opcode);
+            printf(" invalid opcode=0x%02x\n", buf[pos]);
             break;
         }
+        len = reopcode_info[opcode].size;
         if ((pos + len) > bc_len) {
             printf(" buffer overflow (opcode=0x%02x)\n", opcode);
             break;
         }
-        printf("%s", reopcode_info[opcode].name);
+        printf("%s%s", reopcode_info[opcode].name,
+               buf[pos] & REOP_INVERT_FLAG ? " (invert flag)" : "");
         switch (opcode) {
         case REOP_char8:
             val = get_u8(buf + pos + 1);
@@ -587,7 +601,7 @@ static bool is_unicode_char(int c)
 }
 
 static int parse_unicode_property(REParseState *s, CharRange *cr,
-                                  const uint8_t **pp, bool is_inv)
+                                  const uint8_t **pp, bool is_inv, bool inclass)
 {
     const uint8_t *p;
     char name[64], value[64];
@@ -675,11 +689,14 @@ unknown_property_name:
         return re_parse_error(s, "unknown unicode property name");
     }
 
-    if (is_inv) {
-        if (cr_invert(cr)) {
-            cr_free(cr);
-            return -1;
-        }
+    /* Bracketed ranges are folded by re_parse_char_class. For a standalone
+       Unicode property, /v folds before taking the complement and /u after. */
+    bool fold = !inclass && (s->scoped_flags & LRE_FLAG_IGNORECASE);
+    if ((fold && s->unicode_sets && cr_regexp_canonicalize(cr, true)) ||
+        (is_inv && cr_invert(cr)) ||
+        (fold && !s->unicode_sets && cr_regexp_canonicalize(cr, true))) {
+        cr_free(cr);
+        goto out_of_memory;
     }
     *pp = p;
     return 0;
@@ -750,7 +767,7 @@ class_range:
         case 'p':
         case 'P':
             if (s->is_unicode) {
-                if (parse_unicode_property(s, cr, &p, (c == 'P'))) {
+                if (parse_unicode_property(s, cr, &p, c == 'P', inclass)) {
                     return -1;
                 }
                 c = CLASS_RANGE_BASE;
@@ -809,6 +826,11 @@ normal_char:
     return c;
 }
 
+static inline int re_scoped_opcode(REParseState *s, int opcode, int flag)
+{
+    return opcode | (((s->re_flags ^ s->scoped_flags) & flag) ? REOP_INVERT_FLAG : 0);
+}
+
 static int re_emit_range(REParseState *s, const CharRange *cr)
 {
     int len, i;
@@ -830,7 +852,7 @@ static int re_emit_range(REParseState *s, const CharRange *cr)
         if (high <= 0xffff) {
             /* can use 16 bit ranges with the conversion that 0xffff =
                infinity */
-            re_emit_op_u16(s, REOP_range, len);
+            re_emit_op_u16(s, re_scoped_opcode(s, REOP_range, LRE_FLAG_IGNORECASE), len);
             for (i = 0; i < cr->len; i += 2) {
                 dbuf_put_u16(&s->byte_code, cr->points[i]);
                 high = cr->points[i + 1] - 1;
@@ -840,7 +862,7 @@ static int re_emit_range(REParseState *s, const CharRange *cr)
                 dbuf_put_u16(&s->byte_code, high);
             }
         } else {
-            re_emit_op_u16(s, REOP_range32, len);
+            re_emit_op_u16(s, re_scoped_opcode(s, REOP_range32, LRE_FLAG_IGNORECASE), len);
             for (i = 0; i < cr->len; i += 2) {
                 dbuf_put_u32(&s->byte_code, cr->points[i]);
                 dbuf_put_u32(&s->byte_code, cr->points[i + 1] - 1);
@@ -953,7 +975,7 @@ class_atom:
             }
         }
     }
-    if (s->ignore_case) {
+    if (s->scoped_flags & LRE_FLAG_IGNORECASE) {
         if (cr_regexp_canonicalize(cr, s->is_unicode)) {
             goto memory_error;
         }
@@ -991,7 +1013,7 @@ static bool re_need_check_advance(const uint8_t *bc_buf, int bc_buf_len)
     pos = 0;
 
     while (pos < bc_buf_len) {
-        opcode = bc_buf[pos];
+        opcode = bc_buf[pos] & REOP_OPCODE_MASK;
         len = reopcode_info[opcode].size;
         switch (opcode) {
         case REOP_range:
@@ -1045,7 +1067,7 @@ static int re_is_simple_quantifier(const uint8_t *bc_buf, int bc_buf_len)
     count = 0;
     pos = 0;
     while (pos < bc_buf_len) {
-        opcode = bc_buf[pos];
+        opcode = bc_buf[pos] & REOP_OPCODE_MASK;
         len = reopcode_info[opcode].size;
         switch (opcode) {
         case REOP_range:
@@ -1138,31 +1160,33 @@ static int re_parse_group_name(char *buf, int buf_size, const uint8_t **pp)
     return 0;
 }
 
-/* if capture_name = NULL: return the number of captures + 1.
-   Otherwise, return the capture index corresponding to capture_name
-   or -1 if none */
-static int re_parse_captures(REParseState *s, int *phas_named_captures,
-                             const char *capture_name)
+/* Count the captures and optionally emit a backreference to each capture
+   with the requested name. Undefined captures match the empty string, and
+   at most one of the alternatives can have captured a value. */
+static void re_parse_captures(REParseState *s, const char *capture_name,
+                              bool is_backward_dir)
 {
     const uint8_t *p;
     int capture_index;
     char name[TMP_BUF_SIZE];
 
     capture_index = 1;
-    *phas_named_captures = 0;
+    s->has_named_captures = 0;
     for (p = s->buf_start; p < s->buf_end; p++) {
         switch (*p) {
         case '(':
             if (p[1] == '?') {
                 if (p[2] == '<' && p[3] != '=' && p[3] != '!') {
-                    *phas_named_captures = 1;
-                    /* potential named capture */
+                    s->has_named_captures = 1;
                     if (capture_name) {
-                        p += 3;
-                        if (re_parse_group_name(name, sizeof(name), &p) == 0) {
+                        const uint8_t *end = p + 3;
+                        if (re_parse_group_name(name, sizeof(name), &end) == 0) {
                             if (!strcmp(name, capture_name)) {
-                                return capture_index;
+                                int opcode = re_scoped_opcode(s, REOP_back_reference + is_backward_dir,
+                                                              LRE_FLAG_IGNORECASE);
+                                re_emit_op_u8(s, opcode, capture_index);
                             }
+                            p = end - 1;
                         }
                     }
                     capture_index++;
@@ -1190,18 +1214,13 @@ static int re_parse_captures(REParseState *s, int *phas_named_captures,
         }
     }
 done:
-    if (capture_name) {
-        return -1;
-    } else {
-        return capture_index;
-    }
+    s->total_capture_count = capture_index;
 }
 
 static int re_count_captures(REParseState *s)
 {
     if (s->total_capture_count < 0) {
-        s->total_capture_count = re_parse_captures(s, &s->has_named_captures,
-                                                   NULL);
+        re_parse_captures(s, NULL, false);
     }
     return s->total_capture_count;
 }
@@ -1214,7 +1233,7 @@ static bool re_has_named_captures(REParseState *s)
     return s->has_named_captures;
 }
 
-static int find_group_name(REParseState *s, const char *name)
+static bool group_name_in_same_alternative(REParseState *s, const char *name)
 {
     const char *p, *buf_end;
     size_t len, name_len;
@@ -1222,23 +1241,73 @@ static int find_group_name(REParseState *s, const char *name)
 
     p = (char *)s->group_names.buf;
     if (!p) {
-        return -1;
+        return false;
     }
     buf_end = (char *)s->group_names.buf + s->group_names.size;
     name_len = strlen(name);
     capture_index = 1;
     while (p < buf_end) {
         len = strlen(p);
-        if (len == name_len && memcmp(name, p, name_len) == 0) {
-            return capture_index;
+        if (len == name_len &&
+            !(s->other_alternative[capture_index / 8] & (1 << (capture_index % 8))) &&
+            memcmp(name, p, name_len) == 0) {
+            return true;
         }
         p += len + 1;
         capture_index++;
     }
-    return -1;
+    return false;
 }
 
 static int re_parse_disjunction(REParseState *s, bool is_backward_dir);
+
+static int re_emit_rgi_emoji(REParseState *s, bool is_backward_dir)
+{
+    const uint8_t *start = s->buf_start, *end = s->buf_end, *ptr = s->buf_ptr;
+    int ret;
+
+    /* Compile only noncapturing branches from the generated Unicode data. */
+    s->buf_start = s->buf_ptr = unicode_rgi_emoji_pattern;
+    s->buf_end = unicode_rgi_emoji_pattern + sizeof(unicode_rgi_emoji_pattern) - 1;
+    ret = re_parse_disjunction(s, is_backward_dir);
+    s->buf_start = start;
+    s->buf_end = end;
+    s->buf_ptr = ptr;
+    return ret;
+}
+
+static int re_parse_modifiers(REParseState *s, const uint8_t **pp)
+{
+    const uint8_t *p = *pp;
+    int enable = 0, disable = 0;
+    int *flags = &enable;
+
+    for (; p < s->buf_end; p++) {
+        int flag;
+        switch (*p) {
+        case 'i': flag = LRE_FLAG_IGNORECASE; break;
+        case 'm': flag = LRE_FLAG_MULTILINE; break;
+        case 's': flag = LRE_FLAG_DOTALL; break;
+        case '-':
+            if (flags == &disable)
+                goto invalid;
+            flags = &disable;
+            continue;
+        case ':':
+            if (!(enable | disable))
+                goto invalid;
+            *pp = p + 1;
+            return (s->scoped_flags | enable) & ~disable;
+        default:
+            goto invalid;
+        }
+        if ((enable | disable) & flag)
+            goto invalid;
+        *flags |= flag;
+    }
+invalid:
+    return re_parse_error(s, "invalid group modifiers");
+}
 
 static int re_parse_term(REParseState *s, bool is_backward_dir)
 {
@@ -1257,11 +1326,11 @@ static int re_parse_term(REParseState *s, bool is_backward_dir)
     switch (c) {
     case '^':
         p++;
-        re_emit_op(s, REOP_line_start);
+        re_emit_op(s, re_scoped_opcode(s, REOP_line_start, LRE_FLAG_MULTILINE));
         break;
     case '$':
         p++;
-        re_emit_op(s, REOP_line_end);
+        re_emit_op(s, re_scoped_opcode(s, REOP_line_end, LRE_FLAG_MULTILINE));
         break;
     case '.':
         p++;
@@ -1270,7 +1339,7 @@ static int re_parse_term(REParseState *s, bool is_backward_dir)
         if (is_backward_dir) {
             re_emit_op(s, REOP_prev);
         }
-        re_emit_op(s, s->dotall ? REOP_any : REOP_dot);
+        re_emit_op(s, (s->scoped_flags & LRE_FLAG_DOTALL) ? REOP_any : REOP_dot);
         if (is_backward_dir) {
             re_emit_op(s, REOP_prev);
         }
@@ -1303,14 +1372,26 @@ static int re_parse_term(REParseState *s, bool is_backward_dir)
         return re_parse_error(s, "nothing to repeat");
     case '(':
         if (p[1] == '?') {
-            if (p[2] == ':') {
-                p += 3;
+            if (p[2] == ':' || p[2] == 'i' || p[2] == 'm' ||
+                p[2] == 's' || p[2] == '-') {
+                int outer_flags = s->scoped_flags;
+
+                p += 2;
+                if (*p == ':') {
+                    p++;
+                } else {
+                    int flags = re_parse_modifiers(s, &p);
+                    if (flags < 0)
+                        return -1;
+                    s->scoped_flags = flags;
+                }
                 last_atom_start = s->byte_code.size;
                 last_capture_count = s->capture_count;
                 s->buf_ptr = p;
                 if (re_parse_disjunction(s, is_backward_dir)) {
                     return -1;
                 }
+                s->scoped_flags = outer_flags;
                 p = s->buf_ptr;
                 if (re_parse_expect(s, &p, ')')) {
                     return -1;
@@ -1355,7 +1436,7 @@ lookahead:
                                         &p)) {
                     return re_parse_error(s, "invalid group name");
                 }
-                if (find_group_name(s, s->u.tmp_buf) > 0) {
+                if (group_name_in_same_alternative(s, s->u.tmp_buf)) {
                     return re_parse_error(s, "duplicate group name");
                 }
                 /* group name with a trailing zero */
@@ -1396,15 +1477,24 @@ parse_capture:
         }
         break;
     case '\\':
+        if (s->unicode_sets &&
+            !strncmp((const char *)p, "\\p{RGI_Emoji}", sizeof("\\p{RGI_Emoji}") - 1)) {
+            last_atom_start = s->byte_code.size;
+            last_capture_count = s->capture_count;
+            if (re_emit_rgi_emoji(s, is_backward_dir))
+                return -1;
+            p += sizeof("\\p{RGI_Emoji}") - 1;
+            break;
+        }
         switch (p[1]) {
         case 'b':
         case 'B':
-            re_emit_op(s, REOP_word_boundary + (p[1] != 'b'));
+            re_emit_op(s, re_scoped_opcode(s, REOP_word_boundary + (p[1] != 'b'),
+                                          LRE_FLAG_IGNORECASE));
             p += 2;
             break;
         case 'k': {
             const uint8_t *p1;
-            int dummy_res;
 
             p1 = p;
             if (p1[2] != '<') {
@@ -1426,22 +1516,19 @@ parse_capture:
                     goto parse_class_atom;
                 }
             }
-            c = find_group_name(s, s->u.tmp_buf);
-            if (c < 0) {
-                /* no capture name parsed before, try to look
-                   after (inefficient, but hopefully not common */
-                c = re_parse_captures(s, &dummy_res, s->u.tmp_buf);
-                if (c < 0) {
-                    if (s->is_unicode || re_has_named_captures(s)) {
-                        return re_parse_error(s, "group name not defined");
-                    } else {
-                        goto parse_class_atom;
-                    }
-                }
+            last_atom_start = s->byte_code.size;
+            last_capture_count = s->capture_count;
+            re_parse_captures(s, s->u.tmp_buf, is_backward_dir);
+            if (dbuf_error(&s->byte_code))
+                goto out_of_memory;
+            if (s->byte_code.size == last_atom_start) {
+                if (s->is_unicode || re_has_named_captures(s))
+                    return re_parse_error(s, "group name not defined");
+                goto parse_class_atom;
             }
             p = p1;
+            break;
         }
-        goto emit_back_reference;
         case '0':
             p += 2;
             c = 0;
@@ -1487,10 +1574,10 @@ parse_capture:
                 }
                 return re_parse_error(s, "back reference out of range in regular expression");
             }
-emit_back_reference:
             last_atom_start = s->byte_code.size;
             last_capture_count = s->capture_count;
-            re_emit_op_u8(s, REOP_back_reference + is_backward_dir, c);
+            re_emit_op_u8(s, re_scoped_opcode(s, REOP_back_reference + is_backward_dir,
+                                             LRE_FLAG_IGNORECASE), c);
         }
         break;
         default:
@@ -1537,15 +1624,15 @@ normal_char:
                 return -1;
             }
         } else {
-            if (s->ignore_case) {
+            if (s->scoped_flags & LRE_FLAG_IGNORECASE) {
                 c = lre_canonicalize(c, s->is_unicode);
             }
             if (c <= 0x7f) {
-                re_emit_op_u8(s, REOP_char8, c);
+                re_emit_op_u8(s, re_scoped_opcode(s, REOP_char8, LRE_FLAG_IGNORECASE), c);
             } else if (c <= 0xffff) {
-                re_emit_op_u16(s, REOP_char16, c);
+                re_emit_op_u16(s, re_scoped_opcode(s, REOP_char16, LRE_FLAG_IGNORECASE), c);
             } else {
-                re_emit_op_u32(s, REOP_char32, c);
+                re_emit_op_u32(s, re_scoped_opcode(s, REOP_char32, LRE_FLAG_IGNORECASE), c);
             }
         }
         if (is_backward_dir) {
@@ -1660,6 +1747,15 @@ quantifier:
 
         {
             int len, pos;
+            /* Reset the atom's captures on every repeated entry, so a capture
+               from an earlier iteration cannot survive a different branch. */
+            if (quant_max > 1 && last_capture_count != s->capture_count) {
+                if (dbuf_insert(&s->byte_code, last_atom_start, 3))
+                    goto out_of_memory;
+                s->byte_code.buf[last_atom_start] = REOP_save_reset;
+                s->byte_code.buf[last_atom_start + 1] = last_capture_count;
+                s->byte_code.buf[last_atom_start + 2] = s->capture_count - 1;
+            }
             len = s->byte_code.size - last_atom_start;
             if (quant_min == 0) {
                 /* need to reset the capture in case the atom is
@@ -1813,7 +1909,7 @@ static int re_parse_alternative(REParseState *s, bool is_backward_dir)
 
 static int re_parse_disjunction(REParseState *s, bool is_backward_dir)
 {
-    int start, len, pos;
+    int start, len, pos, first_capture, branch_capture;
 
     if (lre_check_stack_overflow(s->opaque, 0)) {
         return re_parse_error(s, "stack overflow");
@@ -1822,11 +1918,17 @@ static int re_parse_disjunction(REParseState *s, bool is_backward_dir)
         return -1;
     }
     start = s->byte_code.size;
+    branch_capture = first_capture = s->capture_count;
     if (re_parse_alternative(s, is_backward_dir)) {
         return -1;
     }
     while (*s->buf_ptr == '|') {
         s->buf_ptr++;
+        /* Names in prior branches of this disjunction cannot participate
+           in the current branch. Enclosing branches retain their marks. */
+        for (int i = branch_capture; i < s->capture_count; i++)
+            s->other_alternative[i / 8] |= 1 << (i % 8);
+        branch_capture = s->capture_count;
 
         len = s->byte_code.size - start;
 
@@ -1847,6 +1949,8 @@ static int re_parse_disjunction(REParseState *s, bool is_backward_dir)
         len = s->byte_code.size - (pos + 4);
         put_u32(s->byte_code.buf + pos, len);
     }
+    for (int i = first_capture; i < branch_capture; i++)
+        s->other_alternative[i / 8] &= ~(1 << (i % 8));
     return 0;
 }
 
@@ -1862,7 +1966,7 @@ static int lre_compute_stack_size(const uint8_t *bc_buf, int bc_buf_len)
     bc_buf_len -= RE_HEADER_LEN;
     pos = 0;
     while (pos < bc_buf_len) {
-        opcode = bc_buf[pos];
+        opcode = bc_buf[pos] & REOP_OPCODE_MASK;
         len = reopcode_info[opcode].size;
         assert(opcode < REOP_COUNT);
         assert((pos + len) <= bc_buf_len);
@@ -1914,10 +2018,9 @@ uint8_t *lre_compile(int *plen, char *error_msg, int error_msg_size,
     s->buf_end = s->buf_ptr + buf_len;
     s->buf_start = s->buf_ptr;
     s->re_flags = re_flags;
-    s->is_unicode = ((re_flags & LRE_FLAG_UNICODE) != 0);
+    s->is_unicode = ((re_flags & LRE_FLAG_FULL_UNICODE) != 0);
     is_sticky = ((re_flags & LRE_FLAG_STICKY) != 0);
-    s->ignore_case = ((re_flags & LRE_FLAG_IGNORECASE) != 0);
-    s->dotall = ((re_flags & LRE_FLAG_DOTALL) != 0);
+    s->scoped_flags = re_flags;
     s->unicode_sets = ((re_flags & LRE_FLAG_UNICODE_SETS) != 0);
     s->capture_count = 1;
     s->total_capture_count = -1;
@@ -1980,7 +2083,7 @@ error:
     if (s->group_names.size > (s->capture_count - 1)) {
         dbuf_put(&s->byte_code, s->group_names.buf, s->group_names.size);
         put_u16(s->byte_code.buf + RE_HEADER_FLAGS,
-                LRE_FLAG_NAMED_GROUPS | lre_get_flags(s->byte_code.buf));
+                LRE_FLAG_NAMED_GROUPS | re_flags);
     }
     dbuf_free(&s->group_names);
 
@@ -1998,8 +2101,10 @@ static bool is_line_terminator(uint32_t c)
     return (c == '\n' || c == '\r' || c == CP_LS || c == CP_PS);
 }
 
-static bool is_word_char(uint32_t c)
+static bool is_word_char(uint32_t c, bool unicode_ignore_case)
 {
+    if (c > 0x7f && unicode_ignore_case)
+        c = lre_canonicalize(c, true);
     return ((c >= '0' && c <= '9') ||
             (c >= 'a' && c <= 'z') ||
             (c >= 'A' && c <= 'Z') ||
@@ -2195,7 +2300,8 @@ static intptr_t lre_exec_backtrack(REExecContext *s, uint8_t **capture,
 
     for (;;) {
         //        printf("top=%p: pc=%d\n", th_list.top, (int)(pc - (bc_buf + RE_HEADER_LEN)));
-        opcode = *pc++;
+        bool invert_flag = (*pc & REOP_INVERT_FLAG) != 0;
+        opcode = *pc++ & REOP_OPCODE_MASK;
         switch (opcode) {
         case REOP_match: {
             REExecState *rs;
@@ -2288,7 +2394,7 @@ test_char:
                 goto no_match;
             }
             GET_CHAR(c, cptr, cbuf_end, cbuf_type);
-            if (s->ignore_case) {
+            if (s->ignore_case ^ invert_flag) {
                 c = lre_canonicalize(c, s->is_unicode);
             }
             if (val != c) {
@@ -2338,7 +2444,7 @@ test_char:
             if (cptr == s->cbuf) {
                 break;
             }
-            if (!s->multi_line) {
+            if (!(s->multi_line ^ invert_flag)) {
                 goto no_match;
             }
             PEEK_PREV_CHAR(c, cptr, s->cbuf, cbuf_type);
@@ -2350,7 +2456,7 @@ test_char:
             if (cptr == cbuf_end) {
                 break;
             }
-            if (!s->multi_line) {
+            if (!(s->multi_line ^ invert_flag)) {
                 goto no_match;
             }
             PEEK_CHAR(c, cptr, cbuf_end, cbuf_type);
@@ -2425,19 +2531,20 @@ test_char:
         case REOP_word_boundary:
         case REOP_not_word_boundary: {
             bool v1, v2;
+            bool unicode_ignore_case = s->is_unicode && (s->ignore_case ^ invert_flag);
             /* char before */
             if (cptr == s->cbuf) {
                 v1 = false;
             } else {
                 PEEK_PREV_CHAR(c, cptr, s->cbuf, cbuf_type);
-                v1 = is_word_char(c);
+                v1 = is_word_char(c, unicode_ignore_case);
             }
             /* current char */
             if (cptr >= cbuf_end) {
                 v2 = false;
             } else {
                 PEEK_CHAR(c, cptr, cbuf_end, cbuf_type);
-                v2 = is_word_char(c);
+                v2 = is_word_char(c, unicode_ignore_case);
             }
             if (v1 ^ v2 ^ (REOP_not_word_boundary - opcode)) {
                 goto no_match;
@@ -2466,7 +2573,7 @@ test_char:
                     }
                     GET_CHAR(c1, cptr1, cptr1_end, cbuf_type);
                     GET_CHAR(c2, cptr, cbuf_end, cbuf_type);
-                    if (s->ignore_case) {
+                    if (s->ignore_case ^ invert_flag) {
                         c1 = lre_canonicalize(c1, s->is_unicode);
                         c2 = lre_canonicalize(c2, s->is_unicode);
                     }
@@ -2482,7 +2589,7 @@ test_char:
                     }
                     GET_PREV_CHAR(c1, cptr1, cptr1_start, cbuf_type);
                     GET_PREV_CHAR(c2, cptr, s->cbuf, cbuf_type);
-                    if (s->ignore_case) {
+                    if (s->ignore_case ^ invert_flag) {
                         c1 = lre_canonicalize(c1, s->is_unicode);
                         c2 = lre_canonicalize(c2, s->is_unicode);
                     }
@@ -2503,7 +2610,7 @@ test_char:
                 goto no_match;
             }
             GET_CHAR(c, cptr, cbuf_end, cbuf_type);
-            if (s->ignore_case) {
+            if (s->ignore_case ^ invert_flag) {
                 c = lre_canonicalize(c, s->is_unicode);
             }
             idx_min = 0;
@@ -2547,7 +2654,7 @@ range_match:
                 goto no_match;
             }
             GET_CHAR(c, cptr, cbuf_end, cbuf_type);
-            if (s->ignore_case) {
+            if (s->ignore_case ^ invert_flag) {
                 c = lre_canonicalize(c, s->is_unicode);
             }
             idx_min = 0;
@@ -2652,7 +2759,7 @@ int lre_exec(uint8_t **capture,
     re_flags = lre_get_flags(bc_buf);
     s->multi_line = (re_flags & LRE_FLAG_MULTILINE) != 0;
     s->ignore_case = (re_flags & LRE_FLAG_IGNORECASE) != 0;
-    s->is_unicode = (re_flags & LRE_FLAG_UNICODE) != 0;
+    s->is_unicode = (re_flags & LRE_FLAG_FULL_UNICODE) != 0;
     s->capture_count = bc_buf[RE_HEADER_CAPTURE_COUNT];
     s->stack_size_max = bc_buf[RE_HEADER_STACK_SIZE];
     s->cbuf = cbuf;

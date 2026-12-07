@@ -25,6 +25,10 @@
 #ifndef CUTILS_H
 #define CUTILS_H
 
+#if defined(ARDUINO_ARCH_NRF54L15CLEAN) && defined(NRF54LM20_FAMILY)
+#define JAXCORE_NRF54 1
+#endif
+
 #include <assert.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -52,7 +56,7 @@ extern "C" {
 #endif
 #if defined(__APPLE__)
 #include <malloc/malloc.h>
-#elif defined(__linux__) || defined(__ANDROID__) || defined(__CYGWIN__) || defined(__GLIBC__)
+#elif (defined(JAXCORE_NRF54) && defined(__NEWLIB__)) || defined(__linux__) || defined(__ANDROID__) || defined(__CYGWIN__) || defined(__GLIBC__)
 #include <malloc.h>
 #elif defined(__FreeBSD__)
 #include <malloc_np.h>
@@ -61,7 +65,7 @@ extern "C" {
 #include <windows.h>
 #include <process.h> // _beginthread
 #endif
-#if !defined(_WIN32) && !defined(EMSCRIPTEN) && !defined(__wasi__) && !defined(__DJGPP)
+#if !defined(JAXCORE_NRF54) && !defined(_WIN32) && !defined(EMSCRIPTEN) && !defined(__wasi__) && !defined(__DJGPP)
 #include <errno.h>
 #include <pthread.h>
 #endif
@@ -631,7 +635,7 @@ static inline size_t js__malloc_usable_size(const void *ptr)
     return malloc_size(ptr);
 #elif defined(_WIN32)
     return _msize((void *)ptr);
-#elif defined(__linux__) || defined(__ANDROID__) || defined(__CYGWIN__) || defined(__FreeBSD__) || defined(__GLIBC__)
+#elif (defined(JAXCORE_NRF54) && defined(__NEWLIB__)) || defined(__linux__) || defined(__ANDROID__) || defined(__CYGWIN__) || defined(__FreeBSD__) || defined(__GLIBC__)
     return malloc_usable_size((void *)ptr);
 #else
     return 0;
@@ -642,7 +646,7 @@ static inline int js_exepath(char* buffer, size_t* size);
 
 /* Cross-platform threading APIs. */
 
-#if defined(EMSCRIPTEN) || defined(__wasi__) || defined(__DJGPP)
+#if defined(JAXCORE_NRF54) || defined(EMSCRIPTEN) || defined(__wasi__) || defined(__DJGPP)
 
 #define JS_HAVE_THREADS 0
 
@@ -1681,7 +1685,10 @@ static inline uint64_t js__hrtime_ns(void)
 #else
 static inline uint64_t js__hrtime_ns(void)
 {
-#ifdef __DJGPP
+#ifdef JAXCORE_NRF54
+    extern uint64_t nrf54lm20b_core_monotonic_time_us(void);
+    return nrf54lm20b_core_monotonic_time_us() * 1000;
+#elif defined(__DJGPP)
     struct timeval tv;
     if (gettimeofday(&tv, NULL)) {
         abort();
@@ -1701,6 +1708,10 @@ static inline uint64_t js__hrtime_ns(void)
 
 static inline int64_t js__gettimeofday_us(void)
 {
+#ifdef JAXCORE_NRF54
+    /* Boot-relative time until the host supplies a wall clock. */
+    return js__hrtime_ns() / 1000;
+#else
     struct timeval tv;
 #ifdef _WIN32
     gettimeofday_msvc(&tv);
@@ -1708,6 +1719,7 @@ static inline int64_t js__gettimeofday_us(void)
     gettimeofday(&tv, NULL);
 #endif
     return ((int64_t)tv.tv_sec * 1000000) + tv.tv_usec;
+#endif
 }
 
 #if defined(_WIN32)

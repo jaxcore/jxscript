@@ -17,7 +17,9 @@ The default builds defer the following features to keep embedded firmware small.
 - **`Atomics.waitAsync()`** is an ES2024 API for waiting asynchronously on shared memory. Its absence is a gap in ES2025 conformance.
 - **`Temporal`** is a newer date and time API outside ES2025. Native support and its integration with `Intl.DateTimeFormat` are deferred.
 
-The portable Test262 profile also skips legacy RegExp compatibility tests. Additional calendars and locale behavior are tracked in the separate [international formatting survey](#international-formatting).
+Set `-DJAXCORE_JS_LEGACY_REGEXP=ON` to enable legacy RegExp match properties such as `RegExp.$1`, `input` and `lastMatch`, plus realm and subclass checks for `RegExp.prototype.compile()`. The flag defaults to OFF in standalone and S31 builds. Source escaping and `RegExp.escape()` work in both configurations. The Test262 runner selects the legacy cases when the flag is enabled.
+
+Additional calendars and locale behavior are tracked in the separate [international formatting survey](#international-formatting).
 
 The remaining RegExp `/v` Unicode Sets support is available on the `experiment/regexp-unicode-sets` branch. The current branch has partial `/v` support.
 
@@ -35,14 +37,33 @@ The remaining RegExp `/v` Unicode Sets support is available on the `experiment/r
 
 The [WPT setup](compatibility/README.md#focused-dom-web-platform-tests) describes how to reproduce the profiles. The [CSS layout results](compatibility/STATUS.md#css-layout-wpt-starter-profile) and [framework results](#framework-compatibility) cover additional behavior supplied by the rendering host.
 
+## Build profiles
+
+**JXScript builds directly with CMake.** The desktop engine needs a native C toolchain, and S31 firmware also needs an activated ESP-IDF 6.1 environment. Select a build profile with CMake’s `--preset` option.
+
+| Profile | CMake preset | Locale behavior |
+| --- | --- | --- |
+| S31 English/French (default) | `s31-english-french` | Embeds English, Canadian English, French and Canadian French. |
+| S31 English-Only | `s31-english-only` | Embeds English and Canadian English. The S31 host can load French and Canadian French independently from the [SD locale pack](../jaxcore-browse/assets/jaxcore-sd-locales.zip). |
+| Desktop | `desktop` | Builds the native Release shell with the existing desktop defaults. On macOS this includes platform time-zone support. |
+
+The S31 presets build the JXScript smoke firmware. In an activated ESP-IDF 6.1 environment, run these commands from `s31/`. Use `s31-english-only` in both commands for the English-only build. Each preset writes its image and SDK configuration under its own `build/<preset>/` directory at the repository root.
+
+```sh
+cmake --preset s31-english-french
+cmake --build --preset s31-english-french --parallel
+```
+
+For a Control OS Browse firmware image, the corresponding build settings are `JAXCORE_INTL_PROFILE=en-fr` (default) and `JAXCORE_INTL_PROFILE=en` on the [S31 firmware build command](../jaxcore-control-os/scripts/build-display-s31.sh). See the [locale configuration](intl/README.md) for individual French selections and SD installation.
+
 ## Build the standalone engine on macOS
 
 From the root of this repository, use CMake and the Xcode Command Line Tools to build the engine and its script shell:
 
 ```sh
-cmake -S . -B build/standalone -DCMAKE_BUILD_TYPE=Release
-cmake --build build/standalone --target qjs_exe --parallel
-./build/standalone/qjs -e 'console.log(Buffer.from("Jaxcore").toString("hex"))'
+cmake --preset desktop
+cmake --build --preset desktop --parallel
+./build/desktop/jxscript -e 'console.log(Buffer.from("Jaxcore").toString("hex"))'
 ```
 
 The last command prints `4a6178636f7265`. This build uses only the JXScript checkout. **jxnode** is an optional consumer that adds a Node-API host. The [framework compatibility suites](#framework-compatibility) use additional repositories. The NRF54 engine smoke test also builds from this checkout alone:
@@ -53,6 +74,16 @@ python3 nrf54/build.py firmware
 ```
 
 The host test uses a C compiler. The firmware build targets the XIAO nRF54LM20B and requires Arduino CLI with the nrf54l15clean 1.0.17 board package. Pass `--with-io` only for the optional Jaxcore Libraries GPIO integration. See [NRF54 build notes](NOTES.md#nrf54lm20b-engine-port).
+
+### Launch the interactive JXScript shell
+
+After building the desktop preset, run this command from the JXScript repository root.
+
+```sh
+./build/desktop/jxscript
+```
+
+At the `jxscript >` prompt, enter a JavaScript expression such as `6 * 7` and press Return to see `42`. Type `.help` to list shell commands or `.quit` to exit. The desktop build also provides `qjs` for compatibility with existing scripts.
 
 ## What JXScript adds to QuickJS-NG
 
