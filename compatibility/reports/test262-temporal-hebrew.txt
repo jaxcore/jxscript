@@ -1,0 +1,39 @@
+Test262 a6f387de323eb9ae56448bdb71c5d315df631ce4
+Hebrew calendar batch, release arm64 macOS, named time zones enabled
+
+Focused Temporal files (both strictness variants, aggregate per source file)
+Directory          Passed  Failed  Skipped
+Instant               465       0        0
+Duration              521      12        0
+PlainDate             635       7        4
+PlainTime             487       6        0
+PlainDateTime         756       8        3
+PlainYearMonth        492      13        0
+PlainMonthDay         193       6        0
+ZonedDateTime         870      25        3
+Now                    66       0        0
+Total                4485      77       10
+
+Intl with the Browse locale packs (one execution per file)
+Hebrew-named files in intl402/Temporal: 5/129 before, 129/129 after, 1875 other files excluded from this selection.
+All intl402/Temporal files: 819/2001 before, 952/2001 after, three additional skips in each.
+Intl survey with Temporal cases selected: 649/663 both before and after, with the same 14 failures.
+Standard Intl survey: 589/598 with 65 additional skips in the Hebrew build.
+
+Portable Test262 (default selection)
+Temporal OFF and Temporal ON with Hebrew: 82146 passed, 0 failed, 5165 skipped, 4943 excluded in each run.
+The portable configuration still gates the Temporal feature tag.
+
+Desktop smoke tests
+4,002 sampled ISO dates from 1000–3000 matched ICU 78 Hebrew year, day and English month label, and round-tripped through Temporal date fields.
+jxnode and the Browse JXQuickDraw evaluator both exposed Hebrew calendar formatting and the Adar I month code.
+
+ESP32-S31 Control OS minimal, ESP-IDF 6.1.1
+Profile                           App .bin (B)   Linked image (B)   Static DIRAM (B)
+Temporal OFF                            855088             854738              61702
+Temporal ON, Hebrew OFF                 909600             909262              61702
+Temporal ON, Hebrew ON                  914048             913702              61702
+
+Hebrew flag delta: +4448 B app .bin, +4440 B linked, 0 B static DIRAM.
+Since milestone 6: +4848 B app .bin versus 909200 B, including +400 B shared changes.
+SDK settings match byte-for-byte. All 555 compiler commands match after accounting for the Temporal defines.

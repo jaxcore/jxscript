@@ -19,4 +19,4 @@ For new or modified bindings, follow the ownership contract of each QuickJS func
 
 Use `sh s31/smoke-host.sh` from this checkout as a quick native engine baseline. Add a focused regression that actually exercises the change. Consult `compatibility/README.md` when a framework or browser compatibility claim is involved. Rebuild the affected host with this checkout and confirm the intended sources were linked. For bytecode consumers, regenerate affected artifacts using the matching engine/tool configuration.
 
-For a footprint claim compare equivalent profiles, inputs and build settings. Distinguish firmware size, static RAM, peak JS heap, and native allocations. On nRF54 test the headless JXScript path. JXWebView cannot run on NRF54. A desktop pass does not establish embedded memory use or board execution.
+For a footprint claim compare equivalent profiles, inputs and build settings. Distinguish firmware size, static RAM, peak JS heap, and native allocations. On nRF54 test the headless Jaxcore JS path. JXWebView cannot run on NRF54. A desktop pass does not establish embedded memory use or board execution.

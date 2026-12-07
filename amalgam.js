@@ -41,6 +41,7 @@ let source = "#if defined(QJS_BUILD_LIBC) && defined(__linux__) && !defined(_GNU
            + quickjs_libc_h
            + quickjs_libc_c
            + "#endif // QJS_BUILD_LIBC\n"
+source = source.replace('#include "jaxcore-deferred-imports.inc"', () => loadFile("jaxcore-deferred-imports.inc"))
 source = source.replace(/#include "quickjs-atom.h"/g, quickjs_atom_h)
 source = source.replace(/#include "quickjs-opcode.h"/g, quickjs_opcode_h)
 source = source.replace(/#include "libregexp-opcode.h"/g, libregexp_opcode_h)

@@ -2780,13 +2780,19 @@ static int js_os_run_timers(JSRuntime *rt, JSContext *ctx, JSThreadState *ts, in
     struct list_head *el;
     int r;
 
+    /* Other agents can notify between polls. Bound the sleep while waiting. */
+    int waiter_delay = -1;
+#ifdef JAXCORE_ENABLE_WAIT_ASYNC
+    if (JS_HasAsyncWaiters(rt))
+        waiter_delay = 1;
+#endif
     if (list_empty(&ts->os_timers)) {
-        *min_delay = -1;
+        *min_delay = waiter_delay;
         return 0;
     }
 
     cur_time = js__hrtime_ms();
-    *min_delay = INT32_MAX;
+    *min_delay = waiter_delay >= 0 ? waiter_delay : INT32_MAX;
 
     list_for_each(el, &ts->os_timers) {
         th = list_entry(el, JSOSTimer, link);
@@ -5214,6 +5220,15 @@ static void js_std_promise_rejection_check(JSContext *ctx)
     }
 }
 
+static bool js_std_can_poll(JSRuntime *rt, JSThreadState *ts)
+{
+#ifdef JAXCORE_ENABLE_WAIT_ASYNC
+    if (JS_HasAsyncWaiters(rt))
+        return true;
+#endif
+    return ts->can_js_os_poll;
+}
+
 /* main loop which calls the user JS callbacks */
 int js_std_loop(JSContext *ctx)
 {
@@ -5236,7 +5251,7 @@ int js_std_loop(JSContext *ctx)
 
         js_std_promise_rejection_check(ctx);
 
-        if (!ts->can_js_os_poll || js_os_poll(ctx)) {
+        if (!js_std_can_poll(rt, ts) || js_os_poll(ctx)) {
             break;
         }
     }
@@ -5313,7 +5328,7 @@ JSValue js_std_await(JSContext *ctx, JSValue obj)
             if (err == 0) {
                 js_std_promise_rejection_check(ctx);
             }
-            if (ts->can_js_os_poll) {
+            if (js_std_can_poll(rt, ts)) {
                 js_os_poll(ctx);
             }
         } else {

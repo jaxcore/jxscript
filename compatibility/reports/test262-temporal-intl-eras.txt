@@ -1,0 +1,299 @@
+Intl Temporal Test262 — supported calendar eras
+Test262 revision a6f387de323eb9ae56448bdb71c5d315df631ce4
+Release arm64 macOS with named time zones, Hebrew, and Browse locale packs.
+
+Core Temporal: 4,577 files passed, 0 failed, 0 skipped (9,154 executions).
+Intl Temporal before: 963 files passed, 1,038 failed, 3 skipped.
+Intl Temporal after: 1,197 files passed, 805 failed, 2 skipped.
+233 previous failures and the previously skipped exponentiation file passed.
+No previously passing files failed.
+
+Core rerun:
+  build/temporal/run-test262 -t 1 -c test262.conf -c test262-temporal.conf -a \
+    -d test262/test/built-ins/Temporal
+Intl rerun (set JAXCORE_TEST_LOCALE_DIR to the Browse locale pack directory):
+  build/temporal/run-test262 -t 1 -c test262-intl.conf -c test262-temporal.conf \
+    -d test262/test/intl402/Temporal
+
+Remaining Intl diagnostics
+  675 files report an unsupported calendar.
+  130 report other errors. These include mixed-calendar files that stop at their first failure.
+     36 prototype/since
+     36 prototype/until
+     25 prototype/toLocaleString
+     21 from
+      3 prototype/round
+      3 prototype/withCalendar
+      2 (namespace)
+      1 prototype/toZonedDateTime
+      1 prototype/with
+      1 prototype/equals
+      1 prototype/withPlainTime
+
+Still skipped
+
+Duration/prototype/toLocaleString/returns-same-results-as-DurationFormat.js
+Duration/prototype/toLocaleString/taint-duration-prototype.js
+
+Other failures and first diagnostics
+
+Duration/prototype/round/adjust-rounded-duration-days.js
+  Test262Error: hours result: Expected SameValue(«0», «12») to be true
+Duration/prototype/round/dst-balancing-result.js
+  Test262Error: 24 hours does not balance to 1 day in 25-hour day: hours result: Expected SameValue(«23», «24») to be true
+Duration/prototype/round/relativeto-string-datetime.js
+  Test262Error: date-time + IANA annotation is a zoned relativeTo: hours result: Expected SameValue(«23», «24») to be true
+PlainDate/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainDate/from/calendarresolvefields-error-ordering-japanese.js
+  Test262Error: Missing year/era throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainDate/from/roundtrip-from-string.js
+  RangeError: invalid ISO string
+PlainDate/prototype/since/intercalary-month-coptic.js
+  Test262Error: backwards last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«-1», «0») to be true
+PlainDate/prototype/since/intercalary-month-ethioaa.js
+  Test262Error: backwards last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«-1», «0») to be true
+PlainDate/prototype/since/intercalary-month-ethiopic.js
+  Test262Error: backwards last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«-1», «0») to be true
+PlainDate/prototype/since/wrapping-at-end-of-month-buddhist.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDate/prototype/since/wrapping-at-end-of-month-coptic.js
+  Test262Error: Mesori 28th to Pi Kogi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDate/prototype/since/wrapping-at-end-of-month-ethioaa.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDate/prototype/since/wrapping-at-end-of-month-ethiopic.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDate/prototype/since/wrapping-at-end-of-month-gregory.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDate/prototype/since/wrapping-at-end-of-month-islamic-civil.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDate/prototype/since/wrapping-at-end-of-month-islamic-tbla.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDate/prototype/since/wrapping-at-end-of-month-roc.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDate/prototype/toLocaleString/basic.js
+  Test262Error: Expected SameValue(«"1976-11-18"», «"11/18/1976"») to be true
+PlainDate/prototype/toLocaleString/calendar-mismatch.js
+  Test262Error: toLocaleString() succeeds when instance has the ISO calendar Expected SameValue(«"2000-05-02"», «"5/2/2000"») to be true
+PlainDate/prototype/toLocaleString/dateStyle-timeStyle-undefined.js
+  Test262Error: dateStyle undefined is the same as being absent Expected SameValue(«"2000-05-02"», «"5/2/2000"») to be true
+PlainDate/prototype/toLocaleString/datestyle-and-timestyle.js
+  Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+PlainDate/prototype/toLocaleString/datestyle-not-adjusted-when-no-conflicting-options.js
+  Test262Error: Expected SameValue(«"1970年1月1日木曜日"», «"1970 1月 1, 木曜日"») to be true
+PlainDate/prototype/toLocaleString/locales-undefined.js
+  Test262Error: default locale is determined by Intl.DateTimeFormat Expected SameValue(«"2000-05-02"», «"5/2/2000"») to be true
+PlainDate/prototype/toLocaleString/options-undefined.js
+  Test262Error: default locale is determined by Intl.DateTimeFormat Expected SameValue(«"2000-05-02"», «"5/2/2000"») to be true
+PlainDate/prototype/toLocaleString/resolved-time-zone.js
+  Test262Error: Expected SameValue(«"2021-08-04"», «"8/4/2021"») to be true
+PlainDate/prototype/toZonedDateTime/dst-skipped-cross-midnight.js
+  Test262Error: start of day is 30 minutes earlier than following the disambiguation strategy for midnight: minutes result: Expected SameValue(«0», «30») to be true
+PlainDate/prototype/until/intercalary-month-coptic.js
+  Test262Error: last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«1», «0») to be true
+PlainDate/prototype/until/intercalary-month-ethioaa.js
+  Test262Error: last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«1», «0») to be true
+PlainDate/prototype/until/intercalary-month-ethiopic.js
+  Test262Error: last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«1», «0») to be true
+PlainDate/prototype/until/wrapping-at-end-of-month-buddhist.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDate/prototype/until/wrapping-at-end-of-month-coptic.js
+  Test262Error: Mesori 28th to Pi Kogi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDate/prototype/until/wrapping-at-end-of-month-ethioaa.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDate/prototype/until/wrapping-at-end-of-month-ethiopic.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDate/prototype/until/wrapping-at-end-of-month-gregory.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDate/prototype/until/wrapping-at-end-of-month-islamic-civil.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDate/prototype/until/wrapping-at-end-of-month-islamic-tbla.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDate/prototype/until/wrapping-at-end-of-month-roc.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDate/prototype/withCalendar/calendar-time-string.js
+  Test262Error: Calendar created from string "T11:30[u-ca=buddhist]" Expected SameValue(«"iso8601"», «"buddhist"») to be true
+PlainDateTime/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainDateTime/from/roundtrip-from-string.js
+  RangeError: invalid ISO string
+PlainDateTime/prototype/since/intercalary-month-coptic.js
+  Test262Error: backwards last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«-1», «0») to be true
+PlainDateTime/prototype/since/intercalary-month-ethioaa.js
+  Test262Error: backwards last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«-1», «0») to be true
+PlainDateTime/prototype/since/intercalary-month-ethiopic.js
+  Test262Error: backwards last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«-1», «0») to be true
+PlainDateTime/prototype/since/wrapping-at-end-of-month-buddhist.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDateTime/prototype/since/wrapping-at-end-of-month-coptic.js
+  Test262Error: Mesori 28th to Pi Kogi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDateTime/prototype/since/wrapping-at-end-of-month-ethioaa.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDateTime/prototype/since/wrapping-at-end-of-month-ethiopic.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDateTime/prototype/since/wrapping-at-end-of-month-gregory.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDateTime/prototype/since/wrapping-at-end-of-month-islamic-civil.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDateTime/prototype/since/wrapping-at-end-of-month-islamic-tbla.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDateTime/prototype/since/wrapping-at-end-of-month-roc.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+PlainDateTime/prototype/toLocaleString/basic.js
+  Test262Error: Expected SameValue(«"1976-11-18, 3:23:30 PM"», «"11/18/1976, 3:23:30 PM"») to be true
+PlainDateTime/prototype/toLocaleString/calendar-mismatch.js
+  Test262Error: toLocaleString() succeeds when instance has the ISO calendar Expected SameValue(«"2000-05-02, 12:34:56 PM"», «"5/2/2000, 12:34:56 PM"») to be true
+PlainDateTime/prototype/toLocaleString/dateStyle-timeStyle-undefined.js
+  Test262Error: dateStyle undefined is the same as being absent Expected SameValue(«"2000-05-02, 12:34:56 PM"», «"5/2/2000, 12:34:56 PM"») to be true
+PlainDateTime/prototype/toLocaleString/datestyle-not-adjusted-when-no-conflicting-options.js
+  Test262Error: Expected SameValue(«"1970年1月1日木曜日"», «"1970 1月 1, 木曜日"») to be true
+PlainDateTime/prototype/toLocaleString/hourcycle.js
+  Test262Error: output for hour12: false should include 00:00:00 Expected SameValue(«false», «true») to be true
+PlainDateTime/prototype/toLocaleString/locales-undefined.js
+  Test262Error: default locale is determined by Intl.DateTimeFormat Expected SameValue(«"2000-05-02, 12:34:56 PM"», «"5/2/2000, 12:34:56 PM"») to be true
+PlainDateTime/prototype/toLocaleString/options-undefined.js
+  Test262Error: default locale is determined by Intl.DateTimeFormat Expected SameValue(«"2000-05-02, 12:34:56 PM"», «"5/2/2000, 12:34:56 PM"») to be true
+PlainDateTime/prototype/toLocaleString/resolved-time-zone.js
+  Test262Error: Expected SameValue(«"2021-08-04, 00:30:45"», «"8/4/2021, 00:30:45"») to be true
+PlainDateTime/prototype/until/intercalary-month-coptic.js
+  Test262Error: last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«1», «0») to be true
+PlainDateTime/prototype/until/intercalary-month-ethioaa.js
+  Test262Error: last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«1», «0») to be true
+PlainDateTime/prototype/until/intercalary-month-ethiopic.js
+  Test262Error: last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«1», «0») to be true
+PlainDateTime/prototype/until/wrapping-at-end-of-month-buddhist.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDateTime/prototype/until/wrapping-at-end-of-month-coptic.js
+  Test262Error: Mesori 28th to Pi Kogi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDateTime/prototype/until/wrapping-at-end-of-month-ethioaa.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDateTime/prototype/until/wrapping-at-end-of-month-ethiopic.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDateTime/prototype/until/wrapping-at-end-of-month-gregory.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDateTime/prototype/until/wrapping-at-end-of-month-islamic-civil.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDateTime/prototype/until/wrapping-at-end-of-month-islamic-tbla.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDateTime/prototype/until/wrapping-at-end-of-month-roc.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+PlainDateTime/prototype/withCalendar/calendar-time-string.js
+  Test262Error: Calendar created from string "T11:30[u-ca=buddhist]" Expected SameValue(«"iso8601"», «"buddhist"») to be true
+PlainMonthDay/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainMonthDay/from/calendarresolvefields-error-ordering-islamic.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainMonthDay/from/coptic-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/dont-calculate-month-info-for-out-of-range-year.js
+  Test262Error: buddhist bails out when year is -999999 Expected a RangeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/ethioaa-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/ethiopic-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/fields-missing-properties.js
+  Test262Error: month, day with non-iso8601 calendar Expected a TypeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/fields-object.js
+  Test262Error: month and non-ISO string calendar Expected a TypeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/fields-underspecified.js
+  Test262Error: no monthCode or year specification, non-ISO Gregorian Expected a TypeError to be thrown but no exception was thrown at all
+PlainMonthDay/from/islamic-civil-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/from/islamic-tbla-month-codes.js
+  Test262Error: M01-01: referenceISOYear result: Expected SameValue(«1971», «1972») to be true
+PlainMonthDay/prototype/toLocaleString/calendar-mismatch.js
+  Test262Error: calendar mismatch Expected a RangeError to be thrown but no exception was thrown at all
+PlainMonthDay/prototype/toLocaleString/datestyle-and-timestyle.js
+  Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+PlainMonthDay/prototype/with/fields-missing-properties.js
+  Test262Error: nonIso8601MonthDay.with({month}) Expected a TypeError to be thrown but no exception was thrown at all
+PlainTime/prototype/toLocaleString/datestyle-and-timestyle.js
+  Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+PlainTime/prototype/toLocaleString/hourcycle.js
+  Test262Error: output for hour12: false should include 00:00:00 Expected SameValue(«false», «true») to be true
+PlainYearMonth/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainYearMonth/from/calendarresolvefields-error-ordering-japanese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+PlainYearMonth/prototype/toLocaleString/calendar-mismatch.js
+  Test262Error: calendar mismatch Expected a RangeError to be thrown but no exception was thrown at all
+PlainYearMonth/prototype/toLocaleString/datestyle-and-timestyle.js
+  Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+ZonedDateTime/construct-non-utc-non-iso.js
+  Test262Error: weekOfYear Expected SameValue(«47», «undefined») to be true
+ZonedDateTime/from/calendarresolvefields-error-ordering-chinese.js
+  Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+ZonedDateTime/from/dst-skipped-cross-midnight.js
+  Test262Error: start of day is 30 minutes earlier than following the disambiguation strategy for midnight: minutes result: Expected SameValue(«0», «30») to be true
+ZonedDateTime/from/roundtrip-from-string.js
+  RangeError: expected an ISO zoned string with UTC or a fixed offset
+ZonedDateTime/links.js
+  Test262Error: link=Africa/Asmera, zone=Africa/Asmara Expected SameValue(«false», «true») to be true
+ZonedDateTime/prototype/equals/canonicalize-timezone.js
+  Test262Error: Time zone name Atlantic/Jan_Mayen should be canonicalized to Arctic/Longyearbyen
+ZonedDateTime/prototype/since/dst-balancing-result.js
+  Test262Error: 24 hours does not balance to 1 day in 25-hour day: hours result: Expected SameValue(«-23», «-24») to be true
+ZonedDateTime/prototype/since/dst-rounding-result.js
+  Test262Error: 1-month rounding window is shortened by DST: hours result: Expected SameValue(«-12», «-11») to be true
+ZonedDateTime/prototype/since/intercalary-month-coptic.js
+  Test262Error: backwards last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«-1», «0») to be true
+ZonedDateTime/prototype/since/intercalary-month-ethioaa.js
+  Test262Error: backwards last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«-1», «0») to be true
+ZonedDateTime/prototype/since/intercalary-month-ethiopic.js
+  Test262Error: backwards last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«-1», «0») to be true
+ZonedDateTime/prototype/since/same-date-reverse-wallclock.js
+  Test262Error: same-day, positive epoch-nanoseconds delta, negative wall-clock delta: minutes result: Expected SameValue(«-1», «59») to be true
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-buddhist.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-coptic.js
+  Test262Error: Mesori 28th to Pi Kogi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-ethioaa.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-ethiopic.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-gregory.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-islamic-civil.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-islamic-tbla.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-roc.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«-1», «0») to be true
+ZonedDateTime/prototype/toLocaleString/calendar-mismatch.js
+  Test262Error: calendar mismatch Expected a RangeError to be thrown but no exception was thrown at all
+ZonedDateTime/prototype/toLocaleString/hourcycle.js
+  Test262Error: output for hour12: false should include 00:00:00 Expected SameValue(«false», «true») to be true
+ZonedDateTime/prototype/toLocaleString/options-timeZoneName-affects-instance-time-zone.js
+  Test262Error: time zone name can be written out in full
+ZonedDateTime/prototype/until/dst-balancing-result.js
+  Test262Error: 24 hours does not balance to 1 day in 25-hour day: hours result: Expected SameValue(«23», «24») to be true
+ZonedDateTime/prototype/until/dst-rounding-result.js
+  Test262Error: Difference when date portion ends inside day skipped by Samoa's 24hr 2011 transition: days result: Expected SameValue(«2», «1») to be true
+ZonedDateTime/prototype/until/intercalary-month-coptic.js
+  Test262Error: last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«1», «0») to be true
+ZonedDateTime/prototype/until/intercalary-month-ethioaa.js
+  Test262Error: last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«1», «0») to be true
+ZonedDateTime/prototype/until/intercalary-month-ethiopic.js
+  Test262Error: last day of leap year to last day of common year (largest unit years): years result: Expected SameValue(«1», «0») to be true
+ZonedDateTime/prototype/until/same-date-reverse-wallclock.js
+  Test262Error: same-day, negative epoch-nanoseconds delta, positive wall-clock delta: minutes result: Expected SameValue(«1», «-59») to be true
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-buddhist.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-coptic.js
+  Test262Error: Mesori 28th to Pi Kogi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-ethioaa.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-ethiopic.js
+  Test262Error: Mesori 28th to Pikougi Enavot 5th is 7 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-gregory.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-islamic-civil.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-islamic-tbla.js
+  Test262Error: Muharram 30th to Safar 29th is 29 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-roc.js
+  Test262Error: Jan 29th to Feb 28th is 30 days, not one month (years): months result: Expected SameValue(«1», «0») to be true
+ZonedDateTime/prototype/withCalendar/calendar-time-string.js
+  Test262Error: Calendar created from string "T11:30[u-ca=buddhist]" Expected SameValue(«"iso8601"», «"buddhist"») to be true
+ZonedDateTime/prototype/withPlainTime/dst-skipped-cross-midnight.js
+  Test262Error: start of day is 30 minutes earlier than following the disambiguation strategy for midnight: minutes result: Expected SameValue(«0», «30») to be true

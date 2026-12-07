@@ -1,0 +1,123 @@
+Intl Temporal Test262 — Islamic Umm al-Qura calendar
+Test262 revision a6f387de323eb9ae56448bdb71c5d315df631ce4
+Release arm64 macOS with Browse locale packs.
+
+Core Temporal: 4,577 files passed, 0 failed, 0 skipped (9,154 executions).
+Intl Temporal before: 1,602 files passed, 400 failed, 2 skipped.
+Intl Temporal after: 1,692 files passed, 310 failed, 2 skipped.
+All 83 Umm al-Qura-named files pass. 90 became passing, with no new failures.
+Separate Intl survey: 651 passed, 12 failed.
+
+Verified 107,373 daily Gregorian round trips against ICU 78 for 1299–1601 AH.
+The month table covers 1300–1600 AH. The adjacent years use Islamic civil.
+Focused formatting checks covered English, French, and Arabic.
+
+Core rerun:
+  build/temporal/run-test262 -t 1 -c test262.conf -c test262-temporal.conf -a \
+    -d test262/test/built-ins/Temporal
+Intl rerun (set JAXCORE_TEST_LOCALE_DIR to the Browse locale pack directory):
+  build/temporal/run-test262 -t 1 -c test262-intl.conf -c test262-temporal.conf \
+    -d test262/test/intl402/Temporal
+
+Remaining: 282 unsupported-calendar failures, 28 other failures, and two
+Intl.DurationFormat skips.
+     19 from
+      3 prototype/withCalendar
+      2 (namespace)
+      1 prototype/toZonedDateTime
+      1 prototype/with
+      1 prototype/equals
+      1 prototype/withPlainTime
+
+Newly passing files
+
+PlainDate/from/era-boundary-islamic-umalqura.js
+PlainDate/prototype/add/basic-islamic-umalqura.js
+PlainDate/prototype/add/constrain-day-islamic-umalqura.js
+PlainDate/prototype/add/era-boundary-islamic-umalqura.js
+PlainDate/prototype/add/month-boundary-islamic-umalqura.js
+PlainDate/prototype/daysInMonth/basic-islamic-umalqura.js
+PlainDate/prototype/daysInYear/basic-islamic-umalqura.js
+PlainDate/prototype/inLeapYear/basic-islamic-umalqura.js
+PlainDate/prototype/monthCode/no-leap-months-non-lunisolar.js
+PlainDate/prototype/monthsInYear/basic-islamic-umalqura.js
+PlainDate/prototype/since/basic-islamic-umalqura.js
+PlainDate/prototype/since/era-boundary-islamic-umalqura.js
+PlainDate/prototype/since/wrapping-at-end-of-month-islamic-umalqura.js
+PlainDate/prototype/subtract/basic-islamic-umalqura.js
+PlainDate/prototype/subtract/constrain-day-islamic-umalqura.js
+PlainDate/prototype/subtract/era-boundary-islamic-umalqura.js
+PlainDate/prototype/subtract/month-boundary-islamic-umalqura.js
+PlainDate/prototype/until/basic-islamic-umalqura.js
+PlainDate/prototype/until/era-boundary-islamic-umalqura.js
+PlainDate/prototype/until/wrapping-at-end-of-month-islamic-umalqura.js
+PlainDate/prototype/with/basic-islamic-umalqura.js
+PlainDate/prototype/with/constrain-day-islamic-umalqura.js
+PlainDate/prototype/with/mutually-exclusive-fields-islamic-umalqura.js
+PlainDate/prototype/year/epoch-year.js
+PlainDateTime/from/era-boundary-islamic-umalqura.js
+PlainDateTime/prototype/add/basic-islamic-umalqura.js
+PlainDateTime/prototype/add/constrain-day-islamic-umalqura.js
+PlainDateTime/prototype/add/era-boundary-islamic-umalqura.js
+PlainDateTime/prototype/add/month-boundary-islamic-umalqura.js
+PlainDateTime/prototype/daysInMonth/basic-islamic-umalqura.js
+PlainDateTime/prototype/daysInYear/basic-islamic-umalqura.js
+PlainDateTime/prototype/inLeapYear/basic-islamic-umalqura.js
+PlainDateTime/prototype/monthCode/no-leap-months-non-lunisolar.js
+PlainDateTime/prototype/monthsInYear/basic-islamic-umalqura.js
+PlainDateTime/prototype/since/basic-islamic-umalqura.js
+PlainDateTime/prototype/since/era-boundary-islamic-umalqura.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-islamic-umalqura.js
+PlainDateTime/prototype/subtract/basic-islamic-umalqura.js
+PlainDateTime/prototype/subtract/constrain-day-islamic-umalqura.js
+PlainDateTime/prototype/subtract/era-boundary-islamic-umalqura.js
+PlainDateTime/prototype/subtract/month-boundary-islamic-umalqura.js
+PlainDateTime/prototype/until/basic-islamic-umalqura.js
+PlainDateTime/prototype/until/era-boundary-islamic-umalqura.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-islamic-umalqura.js
+PlainDateTime/prototype/with/basic-islamic-umalqura.js
+PlainDateTime/prototype/with/constrain-day-islamic-umalqura.js
+PlainDateTime/prototype/with/mutually-exclusive-fields-islamic-umalqura.js
+PlainDateTime/prototype/year/epoch-year.js
+PlainMonthDay/from/islamic-umalqura-month-codes.js
+PlainYearMonth/from/era-boundary-islamic-umalqura.js
+PlainYearMonth/prototype/add/basic-islamic-umalqura.js
+PlainYearMonth/prototype/add/era-boundary-islamic-umalqura.js
+PlainYearMonth/prototype/daysInMonth/basic-islamic-umalqura.js
+PlainYearMonth/prototype/daysInYear/basic-islamic-umalqura.js
+PlainYearMonth/prototype/inLeapYear/basic-islamic-umalqura.js
+PlainYearMonth/prototype/monthCode/no-leap-months-non-lunisolar.js
+PlainYearMonth/prototype/monthsInYear/basic-islamic-umalqura.js
+PlainYearMonth/prototype/since/basic-islamic-umalqura.js
+PlainYearMonth/prototype/since/era-boundary-islamic-umalqura.js
+PlainYearMonth/prototype/subtract/basic-islamic-umalqura.js
+PlainYearMonth/prototype/subtract/era-boundary-islamic-umalqura.js
+PlainYearMonth/prototype/until/basic-islamic-umalqura.js
+PlainYearMonth/prototype/until/era-boundary-islamic-umalqura.js
+PlainYearMonth/prototype/with/basic-islamic-umalqura.js
+PlainYearMonth/prototype/with/mutually-exclusive-fields-islamic-umalqura.js
+PlainYearMonth/prototype/year/epoch-year.js
+ZonedDateTime/from/era-boundary-islamic-umalqura.js
+ZonedDateTime/prototype/add/basic-islamic-umalqura.js
+ZonedDateTime/prototype/add/constrain-day-islamic-umalqura.js
+ZonedDateTime/prototype/add/era-boundary-islamic-umalqura.js
+ZonedDateTime/prototype/add/month-boundary-islamic-umalqura.js
+ZonedDateTime/prototype/daysInMonth/basic-islamic-umalqura.js
+ZonedDateTime/prototype/daysInYear/basic-islamic-umalqura.js
+ZonedDateTime/prototype/inLeapYear/basic-islamic-umalqura.js
+ZonedDateTime/prototype/monthCode/no-leap-months-non-lunisolar.js
+ZonedDateTime/prototype/monthsInYear/basic-islamic-umalqura.js
+ZonedDateTime/prototype/since/basic-islamic-umalqura.js
+ZonedDateTime/prototype/since/era-boundary-islamic-umalqura.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-islamic-umalqura.js
+ZonedDateTime/prototype/subtract/basic-islamic-umalqura.js
+ZonedDateTime/prototype/subtract/constrain-day-islamic-umalqura.js
+ZonedDateTime/prototype/subtract/era-boundary-islamic-umalqura.js
+ZonedDateTime/prototype/subtract/month-boundary-islamic-umalqura.js
+ZonedDateTime/prototype/until/basic-islamic-umalqura.js
+ZonedDateTime/prototype/until/era-boundary-islamic-umalqura.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-islamic-umalqura.js
+ZonedDateTime/prototype/with/basic-islamic-umalqura.js
+ZonedDateTime/prototype/with/constrain-day-islamic-umalqura.js
+ZonedDateTime/prototype/with/mutually-exclusive-fields-islamic-umalqura.js
+ZonedDateTime/prototype/year/epoch-year.js

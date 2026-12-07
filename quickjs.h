@@ -1223,6 +1223,11 @@ JS_EXTERN void JS_SetModuleNormalizeFunc2(JSRuntime *rt,
 /* return the import.meta object of a module */
 JS_EXTERN JSValue JS_GetImportMeta(JSContext *ctx, JSModuleDef *m);
 JS_EXTERN JSAtom JS_GetModuleName(JSContext *ctx, JSModuleDef *m);
+#ifdef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+JS_EXTERN JSValue JS_GetAbstractModuleSource(JSContext *ctx);
+/* Create and retain the source representation of a host module during loading. */
+JS_EXTERN JSValue JS_NewModuleSource(JSContext *ctx, JSModuleDef *m, const char *class_name);
+#endif
 JS_EXTERN JSValue JS_GetModuleNamespace(JSContext *ctx, JSModuleDef *m);
 
 /* associate a JSValue to a C module */
@@ -1235,6 +1240,8 @@ typedef JSValue JSJobFunc(JSContext *ctx, int argc, JSValueConst *argv);
 JS_EXTERN int JS_EnqueueJob(JSContext *ctx, JSJobFunc *job_func,
                             int argc, JSValueConst *argv);
 
+/* True while the runtime has outstanding Atomics.waitAsync promises. */
+JS_EXTERN bool JS_HasAsyncWaiters(JSRuntime *rt);
 JS_EXTERN bool JS_IsJobPending(JSRuntime *rt);
 JS_EXTERN JSContext *JS_GetPendingJobContext(JSRuntime *rt);
 JS_EXTERN int JS_ExecutePendingJob(JSRuntime *rt, JSContext **pctx);

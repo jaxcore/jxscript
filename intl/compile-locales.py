@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from relative_time import relative_patterns
 from generate import EXTERNAL_FIELDS, STYLES, UNITS, currency_map, currency_names
 from generate import currency_symbols, fields, table
 
@@ -98,7 +99,7 @@ def compact_rules(numbers, width):
     return compact([rules[power] for power in sorted(rules)]) if rules else ""
 
 
-def unit_rows(units):
+def unit_rows(units, tag):
     keys = {key.partition("-")[2]: key for key in units["long"] if "-" in key}
     names = UNITS + [name for name in ("kilometer-per-hour", "liter-per-kilometer",
         "mile-per-gallon", "meter-per-second", "milliliter-per-second")
@@ -106,6 +107,7 @@ def unit_rows(units):
     data = {"unitNames": "|".join(names)}
     for index, name in enumerate(names):
         rows = []
+        few_rows = []
         for width in ("short", "narrow", "long"):
             group = units[width]
             unit = group.get(keys.get(name), {})
@@ -120,7 +122,12 @@ def unit_rows(units):
             if per.count("{0}") != 1 or "|" in per:
                 per = "{0}/" + one.replace("{0}", "").strip()
             rows.extend(s.removeprefix("{0}") for s in (one, other if one != other else "", per))
-        data[f"unit{index}"] = "|".join(rows)
+            if tag == "sr":
+                few = unit.get("unitPattern-count-few", other)
+                valid = (few.count("{0}") == 1 and "|" not in few and
+                         few.split("{0}")[0] == one.split("{0}")[0])
+                few_rows.append(few.removeprefix("{0}") if valid and few != other else "")
+        data[f"unit{index}"] = "|".join(rows + few_rows)
     return data
 
 
@@ -176,7 +183,7 @@ def compile_record(locale, supplemental, tag, schema):
     fractions = supplemental["currencyData"]["currencyData"]["fractions"]
     out["currencyDigits"] = currency_map({code: data["_digits"] for code, data in fractions.items()
                                           if data["_digits"] != "2"})
-    out.update(unit_rows(locale["units"]["units"]))
+    out.update(unit_rows(locale["units"]["units"], tag))
     out.update(hourCycle=clock_cycle(calendar), gmtFormat=zones["gmtFormat"],
                gmtZeroFormat=zones["gmtZeroFormat"],
                utcLong=zones["zone"].get("Etc", {}).get("UTC", {}).get("long", {}).get("standard", ""),
@@ -229,6 +236,10 @@ def build(source, output):
             for tag, profile in sorted(manifest["locales"].items()):
                 if not re.fullmatch("[a-z]{2,8}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?", tag):
                     raise ValueError(f"Invalid locale tag: {tag}")
+                if tag not in ("en", "fr"):
+                    fields = json.loads(get(profile["files"]["dateFields"]))["main"][tag]["dates"]["fields"]
+                    patterns = compact(relative_patterns(fields)).encode("utf-8")
+                    write_member(archive, f"{tag}.jxr", patterns)
                 if tag in BUILTIN:
                     continue
                 data = {key: json.loads(get(name))["main"][tag] for key, name in profile["files"].items()}

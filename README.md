@@ -8,20 +8,15 @@ The fork adds embedded build profiles, compact international formatting, a lazy 
 
 ## ECMAScript and Test262
 
+On the optional-Atomics branch, the default portable profile includes Atomics, `waitAsync`, the six Uint8Array Base64 and hex methods, and explicit resource management. This profile passes 82,146 Test262 executions. Set `-DJAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT=OFF` to omit `using`, `await using` and the disposal builtins on smaller targets. [Atomics configuration](docs/optional-atomics.md) · [Uint8Array codecs](docs/uint8array-codecs.md) · [Explicit resource management measurements and reproduction](docs/explicit-resource-management.md)
+
+Set `-DJAXCORE_JS_LEGACY_REGEXP=ON` to enable legacy RegExp match properties such as `RegExp.$1`, `input` and `lastMatch`, plus realm and subclass checks for `RegExp.prototype.compile()`. The flag defaults to OFF in standalone and S31 builds. Source escaping and `RegExp.escape()` work in both configurations.
+
+Enable Temporal on desktop with `-DJAXCORE_JS_TEMPORAL=ON`. The default desktop preset keeps it disabled. [Temporal implementation and Test262 profiles](docs/temporal-instant.md)
+
+Source-phase imports and deferred imports have independent, default-off build flags. Both are implemented on the desktop and can be enabled independently on S31. [Build settings, usage and test coverage](docs/import-phases.md)
+
 On December 4, 2026, JXScript passed **80,422 of 80,422 executions** in its pinned portable core Test262 profile. The run skipped 6,033 files and excluded 4,943. It includes proper tail calls, fixes to assignment evaluation order, and the ES2025 RegExp additions for inline modifiers and duplicate named capture groups. The separate ECMA-402 survey measures [international formatting](#international-formatting). [Test262 profile, runner output and reproduction commands](compatibility/STATUS.md#core-ecmascript-test262-baseline)
-
-### Deferred ECMAScript features
-
-The default builds defer the following features to keep embedded firmware small. They can be added in a later release if their firmware and runtime costs fit the target.
-
-- **`Atomics.waitAsync()`** is an ES2024 API for waiting asynchronously on shared memory. Its absence is a gap in ES2025 conformance.
-- **`Temporal`** is a newer date and time API outside ES2025. Native support and its integration with `Intl.DateTimeFormat` are deferred.
-
-Set `-DJAXCORE_JS_LEGACY_REGEXP=ON` to enable legacy RegExp match properties such as `RegExp.$1`, `input` and `lastMatch`, plus realm and subclass checks for `RegExp.prototype.compile()`. The flag defaults to OFF in standalone and S31 builds. Source escaping and `RegExp.escape()` work in both configurations. The Test262 runner selects the legacy cases when the flag is enabled.
-
-Additional calendars and locale behavior are tracked in the separate [international formatting survey](#international-formatting).
-
-The remaining RegExp `/v` Unicode Sets support is available on the `experiment/regexp-unicode-sets` branch. The current branch has partial `/v` support.
 
 ## DOM and web standards
 

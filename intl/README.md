@@ -117,7 +117,7 @@ Choose short, medium, long or full date and time styles, or select weekday, year
 
 Use the `calendar` option or the Unicode locale key `ca` to select `gregory` or `iso8601`. For example, `new Intl.DateTimeFormat("fr-u-ca-iso8601", {dateStyle:"short", timeZone:"UTC"}).format(leapDay)` returns `2024-02-29`. Both calendars use proleptic Gregorian day arithmetic. ISO formatting orders numeric dates year–month–day, including in ranges, and supports localized month names, era labels and digits. A supported explicit option overrides a conflicting locale extension. A well-formed unsupported option falls back to a supported locale extension or the default Gregorian calendar.
 
-With the time zone omitted, Browse uses the host’s configured zone when the runtime can identify it. S31 defaults to UTC with no zone configured. Explicit UTC, fixed numeric offsets such as `+05:30`, and IANA fixed-offset identifiers from `Etc/GMT+12` through `Etc/GMT-14` work across hosts. The IANA sign is reversed, so `Etc/GMT-3` means UTC+03:00. Numeric negative zero resolves to `+00:00`. Explicit UTC aliases (`UTC`, `GMT`, `Etc/UTC`, `Etc/GMT`) retain their identifier in standard casing. All six `timeZoneName` styles are accepted. Generic labels can use a localized offset, such as `UTC−03:30` with French `longGeneric`. The active host zone uses the host’s date-specific daylight-saving rules. On macOS, native JXWebView and the JXScript CMake build use the system zone database for named regions and links. Each formatter keeps its own zone and looks up the offset at each timestamp, including each end of a range. For example, `America/Toronto` and `Europe/Paris` can appear on the same page. Identifiers accept ASCII case variants and preserve the system spelling of accepted aliases. The embedded profile continues to reject unavailable named zones with `RangeError`. For local and fixed zones the formatter uses offset labels when a display name is requested. English and French long UTC display names are built in.
+With the time zone omitted, Browse uses the host’s configured zone when the runtime can identify it. S31 defaults to UTC with no zone configured. Explicit UTC, fixed numeric offsets such as `+05:30`, and IANA fixed-offset identifiers from `Etc/GMT+12` through `Etc/GMT-14` work across hosts. The IANA sign is reversed, so `Etc/GMT-3` means UTC+03:00. Numeric negative zero resolves to `+00:00`. Explicit UTC aliases (`UTC`, `GMT`, `Etc/UTC`, `Etc/GMT`) retain their identifier in standard casing. All six `timeZoneName` styles are accepted. Generic labels can use a localized offset, such as `UTC−03:30` with French `longGeneric`. The active host zone uses the host’s date-specific daylight-saving rules. On macOS, native JXWebView and the Jaxcore JS CMake build use the system zone database for named regions and links. Each formatter keeps its own zone and looks up the offset at each timestamp, including each end of a range. For example, `America/Toronto` and `Europe/Paris` can appear on the same page. Identifiers accept ASCII case variants and preserve the system spelling of accepted aliases. The embedded profile continues to reject unavailable named zones with `RangeError`. For local and fixed zones the formatter uses offset labels when a display name is requested. English and French long UTC display names are built in.
 
 Use `Intl.supportedValuesOf("timeZone")` to build a time-zone picker. macOS
 enumerates primary names from the system IANA catalog. UTC and the supported
@@ -170,3 +170,143 @@ The [framework and upstream Test262 survey](../compatibility/STATUS.md#internati
 ### Display names
 
 The embedded English and French profile supplies region, language, script, currency, calendar and date/time field labels. Region coverage includes Studio's ISO country selector. Language coverage includes two-letter languages and selected voice locale tags. Other well-formed codes outside the bundled table follow the requested fallback. The runtime reads individual labels from flash. Regenerate the table with `node intl/generate-display-names.mjs` using Node with CLDR 48.0. The data uses the [Unicode License V3](LICENSE-UNICODE.txt).
+
+### Canonical locale lists
+
+Set `-DJAXCORE_JS_INTL_CANONICAL_LOCALES=ON` to include
+`Intl.getCanonicalLocales` in an Intl-enabled desktop or ESP-IDF build.
+The flag defaults to OFF and is independent of Temporal. Canonicalization
+uses bundled alias data and works without an installed locale pack.
+For example, `Intl.getCanonicalLocales(["iw", "he"])` returns `["he"]`.
+
+The engine loads the implementation on first access. The source in
+`intl/canonical-locales.js` is adapted from FormatJS 4.0.0 with its MIT
+license included. The likely-region table retains the mappings needed to
+resolve ambiguous territory aliases. Regenerate the embedded bytecode from
+the engine root with the repository compiler:
+
+```sh
+cmake -S . -B build/portable-qjsc -DJAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT=OFF
+cmake --build build/portable-qjsc --target qjsc --parallel
+python3 intl/generate-locale-bytecode.py /path/to/qjsc --standalone-qjsc build/portable-qjsc/qjsc
+```
+
+[Focused and full Intl results and S31 size comparison](../compatibility/reports/test262-canonical-locales.md)
+
+### Locale objects
+
+Set `-DJAXCORE_JS_INTL_LOCALE=ON` to expose `Intl.Locale`. This flag defaults
+to OFF independently of Temporal and the public `Intl.getCanonicalLocales`
+flag. When both locale features are enabled, they share one parser and one
+set of alias tables. Locale objects carry private slots recognized across
+realms and by the existing Intl formatters.
+
+The implementation adapts FormatJS intl-locale 5.5.3. The packed likely-subtag
+tables are read from flash and support maximization and minimization. To regenerate
+them from the extracted FormatJS intl-getcanonicallocales 4.0.0 package, run
+`python3 intl/generate-locale-likely.py /path/to/package > intl/locale-likely-data.h`.
+Use the bytecode generation command above after editing the JavaScript.
+
+[Locale Test262 results and S31 measurement](../compatibility/reports/test262-intl-locale.md)
+
+### Cardinal and ordinal plural rules
+
+Enable `JAXCORE_JS_INTL_PLURAL_RULES` to use `Intl.PluralRules` in an
+Intl-enabled build. It defaults to OFF and works independently of Temporal.
+For example, `new Intl.PluralRules("en", {type:"ordinal"}).select(22)`
+returns `"two"`. The implementation uses CLDR 47 cardinal and ordinal
+predicates and the existing number formatter for rounding. Its `selectRange(start, end)` method uses CLDR range patterns after
+rounding both endpoints.
+
+Regenerate the predicates with
+`python3 intl/generate-plural-rules.py /path/to/cldr-core-47.0.0.tgz > intl/plural-rule-data.js`,
+then run the locale bytecode generator above.
+
+[Test262 results, rerun commands, and paired S31 firmware sizes](../compatibility/reports/test262-plural-rules.md)
+
+### Relative time formatting
+
+Enable `JAXCORE_JS_INTL_RELATIVE_TIME_FORMAT` to expose
+`Intl.RelativeTimeFormat`. The flag defaults to OFF on desktop and S31.
+It works with Temporal and the public PluralRules constructor disabled.
+For example, `new Intl.RelativeTimeFormat("en", {numeric:"auto"}).format(-1,"day")`
+returns `"yesterday"`. Both `format` and `formatToParts` support all eight
+relative time units and all three styles.
+
+The formatter includes English and French CLDR 47 phrases. For additional
+locales, install the Browse locale pack in the configured locale directory.
+The engine loads relative phrases from `.jxr` files on demand and uses the
+existing number profiles for digits and grouping. To regenerate the built-in
+phrases, run `python3 intl/relative_time.py /path/to/cldr-json-pack.zip > intl/relative-time-data.js`
+and regenerate the locale bytecode. The runtime pack compiler writes the
+matching external records from the same source archive.
+
+[Test262 results, S31 size, and rerun commands](../compatibility/reports/test262-relative-time-format.md)
+
+### Text segmentation
+
+Enable `JAXCORE_JS_INTL_SEGMENTER` to expose `Intl.Segmenter` in an Intl
+build. It defaults to OFF on desktop and S31 and works independently of
+Temporal. For example, `new Intl.Segmenter("en").segment("a\u0301").containing(1)`
+returns the complete grapheme at UTF-16 index 0. Word segments also expose
+`isWordLike`.
+
+Both targets use the Unicode 15.0 default grapheme, word and sentence rules.
+Locale matching uses the installed locale profiles. Dictionary-based word
+segmentation for languages such as Thai and locale-specific sentence
+abbreviation rules are outside this implementation. The first iterator step
+or in-range `containing()` call builds a shared index of UTF-16 boundaries
+for that input, using temporary storage proportional to its length.
+
+[Segmenter tests and S31 firmware size](../compatibility/reports/test262-segmenter.md)
+
+### Chinese and Dangi calendars without Temporal
+
+Enable `JAXCORE_JS_INTL_LUNISOLAR` to format ordinary JavaScript dates with
+`calendar: "chinese"` or `calendar: "dangi"`. The option defaults to OFF
+on desktop and S31. It supports calendar selection through Unicode locale
+extensions, localized year and month names, leap months, and date ranges.
+For example, `new Intl.DateTimeFormat("en-u-ca-chinese", {year:"numeric"}).formatToParts(new Date())`
+returns the related Gregorian year and the cyclic year name. The full Temporal
+arithmetic-calendar build already provides these calendars.
+
+The standalone formatter uses the existing lunar-year projection and loads
+packed CLDR 47 patterns on first use. Lunar years 1899–2101 are tabulated.
+Dates beyond that table use the same mean-lunation approximation as Temporal.
+
+[DateTimeFormat test results, S31 sizes, and rerun commands](../compatibility/reports/test262-intl-lunisolar.md)
+
+### Islamic civil calendar without Temporal
+
+Enable `JAXCORE_JS_INTL_ISLAMIC_CIVIL` to format ordinary dates in the
+tabular Islamic civil calendar. It defaults to OFF on desktop and S31 and
+works independently of the Chinese/Dangi flag. Both the `islamicc` calendar
+option and the `en-u-ca-islamicc` locale resolve to `islamic-civil`. The
+calendar shares its year and month arithmetic and English/French month
+labels with the Temporal arithmetic-calendar build.
+
+[Test262 results, comparison with Temporal, and S31 partition fit](../compatibility/reports/test262-intl-islamic-civil.md)
+
+### List formatting without Temporal
+
+Enable `JAXCORE_JS_INTL_LIST_FORMAT` for conjunction, disjunction and unit
+lists through `Intl.ListFormat`. The flag defaults to OFF in desktop and
+S31 builds. The Temporal profile already includes the same formatter.
+For example, `new Intl.ListFormat("en").format(["red", "green", "blue"])`
+returns `"red, green, and blue"`. Use `formatToParts()` to obtain each
+element and its localized separators.
+
+[Test262 results, formatting comparison and S31 partition fit](../compatibility/reports/test262-intl-list-format.md)
+
+### Duration formatting without Temporal
+
+Enable `JAXCORE_JS_INTL_DURATION_FORMAT` to expose `Intl.DurationFormat`.
+The standalone flag defaults to OFF on desktop and S31. It accepts duration
+field objects and ISO duration strings, and supports long, short, narrow
+and digital output through `format()` and `formatToParts()`. For example,
+`new Intl.DurationFormat("en", {style:"digital"}).format("PT1H2M3S")`
+returns `"1:02:03"`. Enable `JAXCORE_JS_INTL_LIST_FORMAT` to expose the
+public list formatter alongside it. The full Temporal profile already includes
+both formatters and also accepts native `Temporal.Duration` objects.
+
+[Test262 results, S31 firmware sizes, and rerun commands](../compatibility/reports/test262-standalone-duration-format.md)

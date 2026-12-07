@@ -79,6 +79,32 @@ date-codegen: $(QJSC)
 	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-mac.js
 	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-mac.h $(BUILD_DIR)/date-format-mac.js
 
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_LUNISOLAR intl/date-format.js -o $(BUILD_DIR)/date-format-lunisolar.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-lunisolar.h $(BUILD_DIR)/date-format-lunisolar.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_LUNISOLAR -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-lunisolar-mac.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-lunisolar-mac.h $(BUILD_DIR)/date-format-lunisolar-mac.js
+
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_ISLAMIC_CIVIL intl/date-format.js -o $(BUILD_DIR)/date-format-civil.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-civil.h $(BUILD_DIR)/date-format-civil.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_ISLAMIC_CIVIL -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-civil-mac.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-civil-mac.h $(BUILD_DIR)/date-format-civil-mac.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_ISLAMIC_CIVIL -DJX_INTL_LUNISOLAR intl/date-format.js -o $(BUILD_DIR)/date-format-lunisolar-civil.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-lunisolar-civil.h $(BUILD_DIR)/date-format-lunisolar-civil.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_ISLAMIC_CIVIL -DJX_INTL_LUNISOLAR -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-lunisolar-civil-mac.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-lunisolar-civil-mac.h $(BUILD_DIR)/date-format-lunisolar-civil-mac.js
+
+temporal-intl-codegen: $(QJSC)
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL intl/date-format.js -o $(BUILD_DIR)/date-format-temporal.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-temporal.h $(BUILD_DIR)/date-format-temporal.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-temporal-mac.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-temporal-mac.h $(BUILD_DIR)/date-format-temporal-mac.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL -DJX_INTL_HEBREW intl/date-format.js -o $(BUILD_DIR)/date-format-temporal-hebrew.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-temporal-hebrew.h $(BUILD_DIR)/date-format-temporal-hebrew.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL -DJX_INTL_HEBREW -DJX_INTL_MAC_ZONES intl/date-format.js -o $(BUILD_DIR)/date-format-temporal-hebrew-mac.js
+	$(QJSC) -C -ss -N qjsc_date_format -o intl/date-format-temporal-hebrew-mac.h $(BUILD_DIR)/date-format-temporal-hebrew-mac.js
+	$(CC) -E -P -x assembler-with-cpp -DJX_INTL_TEMPORAL intl/number-format.js -o $(BUILD_DIR)/number-format-temporal.js
+	$(QJSC) -C -ss -N qjsc_number_format -o intl/number-format-temporal.h $(BUILD_DIR)/number-format-temporal.js
+
 codegen: $(QJSC) date-codegen
 	$(QJSC) -ss -o gen/repl.c -m repl.js
 	$(QJSC) -ss -o gen/standalone.c -m standalone.js
@@ -88,7 +114,8 @@ codegen: $(QJSC) date-codegen
 	$(QJSC) -e -o gen/test_fib.c -m examples/test_fib.js
 	$(QJSC) -C -ss -o builtin-array-fromasync.h builtin-array-fromasync.js
 	$(QJSC) -C -ss -N qjsc_collator -o intl/collator.h intl/collator.js
-	$(QJSC) -C -ss -N qjsc_number_format -o intl/number-format.h intl/number-format.js
+	$(CC) -E -P -x assembler-with-cpp intl/number-format.js -o $(BUILD_DIR)/number-format.js
+	$(QJSC) -C -ss -N qjsc_number_format -o intl/number-format.h $(BUILD_DIR)/number-format.js
 	$(QJSC) -C -ss -o builtin-text-encoder.h builtin-text-encoder.js
 	$(QJSC) -C -ss -o builtin-structured-clone.h builtin-structured-clone.js
 	$(QJSC) -C -ss -o builtin-jaxcore-buffer.h builtin-jaxcore-buffer.js
@@ -169,4 +196,4 @@ unicode_gen: $(BUILD_DIR)
 libunicode-table.h: unicode_gen
 	$(BUILD_DIR)/unicode_gen unicode $@
 
-.PHONY: all amalgam ctest cxxtest debug fuzz jscheck install clean codegen distclean stats test test262 test262-intl test262-update test262-check microbench unicode_gen $(QJS) $(QJSC)
+.PHONY: all amalgam ctest cxxtest debug fuzz jscheck install clean codegen distclean stats test test262 test262-intl temporal-intl-codegen test262-update test262-check microbench unicode_gen $(QJS) $(QJSC)

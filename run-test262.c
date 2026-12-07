@@ -576,7 +576,7 @@ typedef struct {
     js_thread_t tid;
     char *script;
     JSValue broadcast_func;
-    bool broadcast_pending;
+    bool broadcast_pending, stopping;
     JSValue broadcast_sab; /* in the main context */
     uint8_t *broadcast_sab_buf;
     size_t broadcast_sab_size;
@@ -591,6 +591,15 @@ typedef struct {
 
 static JSValue add_helpers1(JSContext *ctx);
 static void add_helpers(JSContext *ctx);
+
+static void agent_sleep_ms(uint32_t duration)
+{
+#ifdef _WIN32
+    Sleep(duration);
+#else
+    usleep(duration * 1000);
+#endif
+}
 
 static void agent_start(void *arg)
 {
@@ -633,16 +642,29 @@ static void agent_start(void *arg)
             js_std_dump_error(ctx);
             break;
         } else if (ret == 0) {
+            js_mutex_lock(&tls->agent_mutex);
+            bool stopping = agent->stopping;
+            js_mutex_unlock(&tls->agent_mutex);
+            if (stopping)
+                break;
             if (JS_IsUndefined(agent->broadcast_func)) {
+                if (JS_HasAsyncWaiters(rt)) {
+                    agent_sleep_ms(1);
+                    continue;
+                }
                 break;
             } else {
                 JSValue args[2];
 
                 js_mutex_lock(&tls->agent_mutex);
-                while (!agent->broadcast_pending) {
+                while (!agent->broadcast_pending && !agent->stopping) {
                     js_cond_wait(&tls->agent_cond, &tls->agent_mutex);
                 }
 
+                if (agent->stopping) {
+                    js_mutex_unlock(&tls->agent_mutex);
+                    break;
+                }
                 agent->broadcast_pending = false;
                 js_cond_signal(&tls->agent_cond);
 
@@ -703,6 +725,10 @@ static void js_agent_free(JSContext *ctx)
 
     list_for_each_safe(el, el1, &tls->agent_list) {
         agent = list_entry(el, Test262Agent, link);
+        js_mutex_lock(&tls->agent_mutex);
+        agent->stopping = true;
+        js_cond_broadcast(&tls->agent_cond);
+        js_mutex_unlock(&tls->agent_mutex);
         js_thread_join(agent->tid);
         JS_FreeValue(ctx, agent->broadcast_sab);
         list_del(&agent->link);
@@ -793,11 +819,7 @@ static JSValue js_agent_sleep(JSContext *ctx, JSValueConst this_val,
     uint32_t duration;
     if (JS_ToUint32(ctx, &duration, argv[0]))
         return JS_EXCEPTION;
-#ifdef _WIN32
-    Sleep(duration);
-#else
-    usleep(duration * 1000);
-#endif
+    agent_sleep_ms(duration);
     return JS_UNDEFINED;
 }
 
@@ -957,6 +979,9 @@ static JSValue add_helpers1(JSContext *ctx)
     };
     /* $262 special object used by the tests */
     obj262 = JS_NewObjectFromStr(ctx, N, props, values);
+#ifdef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+    JS_SetPropertyStr(ctx, obj262, "AbstractModuleSource", JS_GetAbstractModuleSource(ctx));
+#endif
     JS_SetPropertyStr(ctx, global_obj, "$262", JS_DupValue(ctx, obj262));
 #undef N
 
@@ -1223,6 +1248,25 @@ void load_config(const char *filename, const char *ignore)
 #ifndef JAXCORE_JS_LEGACY_REGEXP
             if (str_equal(p, "legacy-regexp")) q = "skip";
 #endif
+#ifndef JAXCORE_JS_DEFERRED_IMPORTS
+            if (str_equal(p, "import-defer")) q = "skip";
+#endif
+#ifndef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+            if (str_equal(p, "source-phase-imports") || str_equal(p, "source-phase-imports-module-source")) q = "skip";
+#endif
+#ifndef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
+            if (str_equal(p, "explicit-resource-management")) q = "skip";
+#endif
+#ifndef JAXCORE_JS_UINT8ARRAY_BASE64
+            if (str_equal(p, "uint8array-base64")) q = "skip";
+#endif
+#ifndef JAXCORE_ENABLE_WAIT_ASYNC
+            if (str_equal(p, "Atomics.waitAsync")) q = "skip";
+#endif
+#ifdef JAXCORE_DISABLE_ATOMICS
+            if (str_equal(p, "Atomics") || !strncmp(p, "Atomics.", 8))
+                q = "skip";
+#endif
             if (!q || str_equal(q, "yes") || (!CC_IS_TCC && str_equal(q, "!tcc")))
                 str_append(&harness_features, " ", p);
             else
@@ -1383,6 +1427,12 @@ static int eval_buf(JSContext *ctx, const char *buf, size_t buf_len,
                 res_val = JS_EXCEPTION;
                 break;
             } else if (ret == 0) {
+                if (JS_HasAsyncWaiters(JS_GetRuntime(ctx)) &&
+                    (is_async ? !tls->async_done : JS_PromiseState(ctx, promise) == JS_PROMISE_PENDING) &&
+                    get_clock_ms() - start < 60000) {
+                    agent_sleep_ms(1);
+                    continue;
+                }
                 if (is_async) {
                     /* test if the test called $DONE() once */
                     if (tls->async_done != 1) {

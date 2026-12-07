@@ -1,0 +1,42 @@
+Core Temporal Test262 — desktop range, rounding, and precision batch
+Test262 revision a6f387de323eb9ae56448bdb71c5d315df631ce4
+Release arm64 macOS with named time zones and Hebrew enabled
+
+build/temporal/run-test262 -t 1 -c test262.conf -c test262-temporal.conf -a \
+    -d test262/test/built-ins/Temporal
+
+4,577 passed, 0 failed, 0 skipped across 4,577 Core Temporal files.
+9,154 strict and non-strict executions passed.
+
+Portable suite (test262.conf without the desktop override):
+    build/temporal/run-test262 -t 4 -c test262.conf -a
+    Temporal ON:  82,146 passed, 0 failed, 5,165 skipped, 4,943 excluded.
+    Temporal OFF: 82,146 passed, 0 failed, 5,165 skipped, 4,943 excluded.
+
+Separate intl402/Temporal run: 963 passed, 1,038 failed, 3 skipped.
+
+Newly passing Core Temporal files
+
+Duration/compare/relativeto-string-limits.js
+Duration/prototype/round/next-day-out-of-range.js
+Duration/prototype/round/relativeto-date-limits.js
+Duration/prototype/round/relativeto-string-limits.js
+Duration/prototype/total/precision-exact-mathematical-values-5.js
+Duration/prototype/total/relativeto-date-limits.js
+Duration/prototype/total/relativeto-string-limits.js
+Duration/prototype/total/throws-if-date-time-invalid-with-plaindate-relative.js
+Duration/prototype/total/throws-if-date-time-invalid-with-zoneddatetime-relative.js
+PlainDateTime/prototype/since/round-cross-unit-boundary.js
+PlainDateTime/prototype/until/round-cross-unit-boundary.js
+PlainYearMonth/prototype/add/subtract-from-last-representable-month.js
+PlainYearMonth/prototype/since/argument-string-limits.js
+PlainYearMonth/prototype/since/roundingincrement-as-expected.js
+PlainYearMonth/prototype/since/throws-if-year-outside-valid-iso-range.js
+PlainYearMonth/prototype/subtract/subtract-from-last-representable-month.js
+PlainYearMonth/prototype/until/argument-string-limits.js
+PlainYearMonth/prototype/until/roundingincrement-as-expected.js
+PlainYearMonth/prototype/until/throws-if-year-outside-valid-iso-range.js
+ZonedDateTime/prototype/since/round-cross-unit-boundary.js
+ZonedDateTime/prototype/since/roundingincrement-addition-out-of-range.js
+ZonedDateTime/prototype/until/round-cross-unit-boundary.js
+ZonedDateTime/prototype/until/roundingincrement-addition-out-of-range.js

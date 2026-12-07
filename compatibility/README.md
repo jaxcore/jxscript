@@ -36,10 +36,12 @@ The upstream Jest configuration, Next.js compiler, browser, and server integrati
 
 ## RegExp emoji data
 
-The checked-in table for standalone `\p{RGI_Emoji}` atoms in `v` mode
-uses the Unicode Emoji 17.0 sequence files. The generator shares common
-prefixes and emits longer matches first. From the JXScript root, regenerate
-the table after downloading both pinned data files:
+The RegExp `v` flag supports all seven Unicode Emoji 17.0 properties of
+strings, both as standalone atoms and inside class-set operations. The six
+component properties and their union, `RGI_Emoji`, share one generated table.
+It factors sequences into reusable code-point ranges and orders alternatives
+by length for forward matching and lookbehind. To regenerate the table,
+download the two pinned data files and run the following from the engine root.
 
 ```sh
 python3 gen/rgi-emoji.py /path/to/emoji-sequences.txt /path/to/emoji-zwj-sequences.txt libregexp-rgi-emoji.h

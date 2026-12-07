@@ -345,3 +345,28 @@ equal(NF("en-u-nu-adlm").format(120.4),"𞥑𞥒𞥐.𞥔");
 equal(NF("en",{numberingSystem:"hanidec"}).format(102),"一〇二");
 equal(NF("en",{numberingSystem:"mathbold",notation:"scientific"}).formatToParts(1200).at(-1).value,"𝟑");
 equal((9876543210n).toLocaleString("en-u-nu-fullwide",{useGrouping:false}),"９８７６５４３２１０");
+
+if (typeof Temporal !== "undefined") {
+    const format = new Intl.DurationFormat("en", {style:"digital", fractionalDigits:3});
+    const fields = {days:-1, minutes:-2, seconds:-3, nanoseconds:-123456789};
+    const expected = "-1 day, 0:02:03.123";
+    equal(format.format(fields), expected);
+    equal(Temporal.Duration.from(fields).toLocaleString("en", {style:"digital", fractionalDigits:3}), expected);
+    const parts = format.formatToParts(fields);
+    equal(parts.map(part => part.value).join(""), expected);
+    equal(parts.filter(part => part.type === "minusSign").length, 1);
+    equal(parts.find(part => part.type === "fraction").unit, "second");
+    equal(new Intl.DurationFormat("fr", {style:"long"}).format({hours:1, minutes:2, seconds:3}),
+          "1\u00a0heure, 2 minutes et 3\u00a0secondes");
+}
+
+if (typeof Intl.Locale === "function") {
+    class BrandedLocale extends Intl.Locale {
+        toString() { throw new Error("Formatter should read the locale slot"); }
+    }
+    const locale = new BrandedLocale("fr-CA");
+    for (const input of [locale, [locale]]) {
+        equal(new Intl.NumberFormat(input).resolvedOptions().locale, "fr-CA");
+        equal(new Intl.DateTimeFormat(input).resolvedOptions().locale, "fr-CA");
+    }
+}

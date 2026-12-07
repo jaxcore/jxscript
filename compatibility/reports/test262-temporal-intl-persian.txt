@@ -1,0 +1,113 @@
+Intl Temporal Test262 — Persian (Solar Hijri) calendar
+Test262 revision a6f387de323eb9ae56448bdb71c5d315df631ce4
+Release arm64 macOS with Browse locale packs.
+
+Core Temporal: 4,577 files passed, 0 failed, 0 skipped (9,154 executions).
+Intl Temporal before: 1,515 files passed, 487 failed, 2 skipped.
+Intl Temporal after: 1,602 files passed, 400 failed, 2 skipped.
+All 84 Persian-named files pass. 87 became passing, with no new failures.
+Separate Intl survey: 650 passed, 13 failed.
+
+The pinned Test262 file verifies all 293 official Nowruz dates in 1206–1498 AP.
+An independent comparison verified 1,785 Nowruz dates and Gregorian round
+trips in 1206–2990 AP against ICU 78, including the leap-day adjustments.
+
+Core rerun:
+  build/temporal/run-test262 -t 1 -c test262.conf -c test262-temporal.conf -a \
+    -d test262/test/built-ins/Temporal
+Intl rerun (set JAXCORE_TEST_LOCALE_DIR to the Browse locale pack directory):
+  build/temporal/run-test262 -t 1 -c test262-intl.conf -c test262-temporal.conf \
+    -d test262/test/intl402/Temporal
+
+Remaining: 372 unsupported-calendar failures, 28 other failures, and two
+Intl.DurationFormat skips.
+
+Newly passing files
+
+PlainDate/from/non-positive-single-era-year.js
+PlainDate/from/persian-new-year-dates.js
+PlainDate/prototype/add/basic-persian.js
+PlainDate/prototype/add/constrain-day-persian.js
+PlainDate/prototype/add/leap-year-persian.js
+PlainDate/prototype/add/month-boundary-persian.js
+PlainDate/prototype/daysInMonth/basic-persian.js
+PlainDate/prototype/daysInYear/basic-persian.js
+PlainDate/prototype/inLeapYear/basic-persian.js
+PlainDate/prototype/inLeapYear/persian-calendar-authority.js
+PlainDate/prototype/monthCode/no-leap-months-persian.js
+PlainDate/prototype/monthsInYear/basic-persian.js
+PlainDate/prototype/since/basic-persian.js
+PlainDate/prototype/since/leap-year-persian.js
+PlainDate/prototype/since/wrapping-at-end-of-month-persian.js
+PlainDate/prototype/subtract/basic-persian.js
+PlainDate/prototype/subtract/constrain-day-persian.js
+PlainDate/prototype/subtract/leap-year-persian.js
+PlainDate/prototype/subtract/month-boundary-persian.js
+PlainDate/prototype/toString/basic-persian.js
+PlainDate/prototype/until/basic-persian.js
+PlainDate/prototype/until/leap-year-persian.js
+PlainDate/prototype/until/wrapping-at-end-of-month-persian.js
+PlainDate/prototype/with/basic-persian.js
+PlainDate/prototype/with/constrain-day-persian.js
+PlainDate/prototype/with/mutually-exclusive-fields-persian.js
+PlainDateTime/from/non-positive-single-era-year.js
+PlainDateTime/prototype/add/basic-persian.js
+PlainDateTime/prototype/add/constrain-day-persian.js
+PlainDateTime/prototype/add/leap-year-persian.js
+PlainDateTime/prototype/add/month-boundary-persian.js
+PlainDateTime/prototype/daysInMonth/basic-persian.js
+PlainDateTime/prototype/daysInYear/basic-persian.js
+PlainDateTime/prototype/inLeapYear/basic-persian.js
+PlainDateTime/prototype/monthCode/no-leap-months-persian.js
+PlainDateTime/prototype/monthsInYear/basic-persian.js
+PlainDateTime/prototype/since/basic-persian.js
+PlainDateTime/prototype/since/leap-year-persian.js
+PlainDateTime/prototype/since/wrapping-at-end-of-month-persian.js
+PlainDateTime/prototype/subtract/basic-persian.js
+PlainDateTime/prototype/subtract/constrain-day-persian.js
+PlainDateTime/prototype/subtract/leap-year-persian.js
+PlainDateTime/prototype/subtract/month-boundary-persian.js
+PlainDateTime/prototype/until/basic-persian.js
+PlainDateTime/prototype/until/leap-year-persian.js
+PlainDateTime/prototype/until/wrapping-at-end-of-month-persian.js
+PlainDateTime/prototype/with/basic-persian.js
+PlainDateTime/prototype/with/constrain-day-persian.js
+PlainDateTime/prototype/with/mutually-exclusive-fields-persian.js
+PlainMonthDay/from/persian-month-codes.js
+PlainYearMonth/from/non-positive-single-era-year.js
+PlainYearMonth/prototype/add/basic-persian.js
+PlainYearMonth/prototype/add/leap-year-persian.js
+PlainYearMonth/prototype/daysInMonth/basic-persian.js
+PlainYearMonth/prototype/daysInYear/basic-persian.js
+PlainYearMonth/prototype/inLeapYear/basic-persian.js
+PlainYearMonth/prototype/monthCode/no-leap-months-persian.js
+PlainYearMonth/prototype/monthsInYear/basic-persian.js
+PlainYearMonth/prototype/since/basic-persian.js
+PlainYearMonth/prototype/subtract/basic-persian.js
+PlainYearMonth/prototype/subtract/leap-year-persian.js
+PlainYearMonth/prototype/until/basic-persian.js
+PlainYearMonth/prototype/with/basic-persian.js
+PlainYearMonth/prototype/with/mutually-exclusive-fields-persian.js
+ZonedDateTime/from/non-positive-single-era-year.js
+ZonedDateTime/prototype/add/basic-persian.js
+ZonedDateTime/prototype/add/constrain-day-persian.js
+ZonedDateTime/prototype/add/leap-year-persian.js
+ZonedDateTime/prototype/add/month-boundary-persian.js
+ZonedDateTime/prototype/daysInMonth/basic-persian.js
+ZonedDateTime/prototype/daysInYear/basic-persian.js
+ZonedDateTime/prototype/inLeapYear/basic-persian.js
+ZonedDateTime/prototype/monthCode/no-leap-months-persian.js
+ZonedDateTime/prototype/monthsInYear/basic-persian.js
+ZonedDateTime/prototype/since/basic-persian.js
+ZonedDateTime/prototype/since/leap-year-persian.js
+ZonedDateTime/prototype/since/wrapping-at-end-of-month-persian.js
+ZonedDateTime/prototype/subtract/basic-persian.js
+ZonedDateTime/prototype/subtract/constrain-day-persian.js
+ZonedDateTime/prototype/subtract/leap-year-persian.js
+ZonedDateTime/prototype/subtract/month-boundary-persian.js
+ZonedDateTime/prototype/until/basic-persian.js
+ZonedDateTime/prototype/until/leap-year-persian.js
+ZonedDateTime/prototype/until/wrapping-at-end-of-month-persian.js
+ZonedDateTime/prototype/with/basic-persian.js
+ZonedDateTime/prototype/with/constrain-day-persian.js
+ZonedDateTime/prototype/with/mutually-exclusive-fields-persian.js
