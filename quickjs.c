@@ -33578,18 +33578,19 @@ static bool js_is_namespace_reexport(const JSExportEntry *me)
     return me->export_type == JS_EXPORT_TYPE_INDIRECT && me->local_name == JS_ATOM_NULL;
 }
 
-static JSModuleDef *js_export_namespace_target(const JSModuleDef *m,
-                                              const JSExportEntry *me)
+/* Namespace and source bindings are identified by the requested module
+   and import phase, even when reached through different local aliases. */
+static const JSReqModuleEntry *js_export_module_request(const JSModuleDef *m,
+                                                       const JSExportEntry *me)
 {
     if (me->export_type == JS_EXPORT_TYPE_INDIRECT) {
         assert(me->local_name == JS_ATOM_NULL);
-        return m->req_module_entries[me->u.req_module_idx].module;
+        return &m->req_module_entries[me->u.req_module_idx];
     }
 
     const JSImportEntry *mi = js_find_exported_import(m, me);
-    if (mi && mi->import_name == JS_ATOM_NULL &&
-        !module_request_is_source(&m->req_module_entries[mi->req_module_idx]))
-        return m->req_module_entries[mi->req_module_idx].module;
+    if (mi && mi->import_name == JS_ATOM_NULL)
+        return &m->req_module_entries[mi->req_module_idx];
     return NULL;
 }
 
@@ -33598,19 +33599,16 @@ static bool js_same_export_binding(const JSModuleDef *m1, const JSExportEntry *m
 {
     if (m1 == m2 && me1 == me2)
         return true;
-    JSModuleDef *ns1 = js_export_namespace_target(m1, me1);
-    JSModuleDef *ns2 = js_export_namespace_target(m2, me2);
-    if (ns1 || ns2) {
-#ifdef JAXCORE_JS_DEFERRED_IMPORTS
-        if (ns1 && ns1 == ns2) {
-            const JSImportEntry *i1 = me1->export_type == JS_EXPORT_TYPE_LOCAL ? js_find_exported_import(m1, me1) : NULL;
-            const JSImportEntry *i2 = me2->export_type == JS_EXPORT_TYPE_LOCAL ? js_find_exported_import(m2, me2) : NULL;
-            bool defer1 = i1 && m1->req_module_entries[i1->req_module_idx].phase == JS_IMPORT_DEFER;
-            bool defer2 = i2 && m2->req_module_entries[i2->req_module_idx].phase == JS_IMPORT_DEFER;
-            return defer1 == defer2;
-        }
+    const JSReqModuleEntry *r1 = js_export_module_request(m1, me1);
+    const JSReqModuleEntry *r2 = js_export_module_request(m2, me2);
+    if (r1 || r2) {
+        if (!r1 || !r2 || r1->module != r2->module)
+            return false;
+#if defined(JAXCORE_JS_SOURCE_PHASE_IMPORTS) || defined(JAXCORE_JS_DEFERRED_IMPORTS)
+        return r1->phase == r2->phase;
+#else
+        return true;
 #endif
-        return ns1 == ns2;
     }
     return m1 == m2 && !m1->init_func && me1->u.local.var_idx == me2->u.local.var_idx;
 }
@@ -34047,9 +34045,13 @@ JSValue JS_GetAbstractModuleSource(JSContext *ctx)
                 JS_DefinePropertyGetSet(ctx, proto, JS_ATOM_Symbol_toStringTag,
                                         getter, JS_UNDEFINED, JS_PROP_CONFIGURABLE) >= 0 &&
                 JS_SetConstructor(ctx, ctor, proto) >= 0) {
-                JS_SetClassProto(ctx, JS_CLASS_MODULE_SOURCE, proto);
-                ctx->abstract_module_source = ctor;
-                return js_dup(ctor);
+                JSValue host_proto = JS_NewObjectProto(ctx, proto);
+                if (!JS_IsException(host_proto)) {
+                    JS_SetClassProto(ctx, JS_CLASS_MODULE_SOURCE, host_proto);
+                    ctx->abstract_module_source = ctor;
+                    JS_FreeValue(ctx, proto);
+                    return js_dup(ctor);
+                }
             }
             JS_FreeValue(ctx, ctor);
         }

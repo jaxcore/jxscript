@@ -1006,11 +1006,31 @@ static char *load_file(const char *filename, size_t *lenp)
     return buf;
 }
 
+#ifdef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+static int init_module_source_fixture(JSContext *ctx, JSModuleDef *m)
+{
+    return 0;
+}
+#endif
+
 static JSModuleDef *js_module_loader_test(JSContext *ctx,
                                           const char *module_name, void *opaque,
                                           JSValueConst attributes)
 {
     char *filename, *slash, path[1024];
+
+#ifdef JAXCORE_JS_SOURCE_PHASE_IMPORTS
+    if (!strcmp(module_name, "<module source>")) {
+        JSModuleDef *m = JS_NewCModule(ctx, module_name, init_module_source_fixture);
+        if (!m)
+            return NULL;
+        JSValue source = JS_NewModuleSource(ctx, m, "Test262Module");
+        if (JS_IsException(source))
+            return NULL;
+        JS_FreeValue(ctx, source);
+        return m;
+    }
+#endif
 
     // interpret import("bar.js") from path/to/foo.js as
     // import("path/to/bar.js") but leave import("./bar.js") untouched
