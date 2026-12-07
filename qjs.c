@@ -372,9 +372,9 @@ static const JSMallocFunctions mi_mf = {
 
 #define PROG_NAME "jxscript"
 
-void help(void)
+static void help(int exit_status)
 {
-    printf("JXScript shell (QuickJS-NG %s)\n"
+    printf("JXScript " JXSCRIPT_VERSION " © 2026 Jaxcore Technologies Inc.\n"
            "usage: " PROG_NAME " [options] [file [args]]\n"
            "-h  --help         list options\n"
            "-e  --eval EXPR    evaluate EXPR\n"
@@ -391,8 +391,8 @@ void help(void)
            "    --exe          select the executable to use as the base, defaults to the current one\n"
            "    --memory-limit n       limit the memory usage to 'n' Kbytes\n"
            "    --stack-size n         limit the stack size to 'n' Kbytes\n"
-           "-q  --quit         just instantiate the interpreter and quit\n", JS_GetVersion());
-    exit(1);
+           "-q  --quit         just instantiate the interpreter and quit\n");
+    exit(exit_status);
 }
 
 int main(int argc, char **argv)
@@ -465,7 +465,7 @@ int main(int argc, char **argv)
                     optarg = arg;
             }
             if (opt == 'h' || opt == '?' || !strcmp(longopt, "help")) {
-                help();
+                help(EXIT_SUCCESS);
                 continue;
             }
             if (opt == 'e' || !strcmp(longopt, "eval")) {
@@ -583,12 +583,12 @@ int main(int argc, char **argv)
             } else {
                 fprintf(stderr, "qjs: unknown option '--%s'\n", longopt);
             }
-            help();
+            help(EXIT_FAILURE);
         }
     }
 
     if (compile_file && !out)
-        help();
+        help(EXIT_FAILURE);
 
 start:
 

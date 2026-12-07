@@ -10,7 +10,7 @@ framework test does not necessarily indicate a QuickJS engine defect.
 The checkouts retain their own Git histories, local changes, and installed
 dependencies. They are ignored by the parent JXScript repository and are not
 included in firmware builds or normal application builds. The test runners
-remain in `jaxcore-build-cli`.
+remain in `jaxcore-cli`.
 
 ## Next.js on jxnode
 
@@ -20,10 +20,10 @@ From the workspace root, with the macOS jxnode executable built at
 
 ```sh
 git clone --depth 1 --branch v16.5.0 https://github.com/vercel/next.js.git jxscript/compatibility/nextjs
-npm ci --prefix jaxcore-build-cli
+npm ci --prefix jaxcore-cli
 npm ci --prefix jxnode/test/compat/jest --install-links --ignore-scripts
 npm ci --prefix jxnode/test/compat/next --ignore-scripts
-node jaxcore-build-cli/bin/jaxcore-build.mjs test-nextjs jxscript/compatibility/nextjs nextjs-results.json
+node jaxcore-cli/bin/jaxcore.mjs test-nextjs jxscript/compatibility/nextjs nextjs-results.json
 ```
 
 The command discovers every tracked Jest test file under `packages/next/src/{shared/lib,client,server/normalizers,lib/metadata}`.
@@ -66,8 +66,8 @@ With Mac Browse built and Pillow available to Python, run the starter Flexbox
 and Grid reftests:
 
 ```sh
-python3 jaxcore-build-cli/tests/wpt-layout.py jxscript/compatibility/wpt /tmp/jx-wpt-css-jxwebview
-python3 jaxcore-build-cli/tests/wpt-layout.py --engine webkit jxscript/compatibility/wpt /tmp/jx-wpt-css-webkit
+python3 jaxcore-cli/tests/wpt-layout.py jxscript/compatibility/wpt /tmp/jx-wpt-css-jxwebview
+python3 jaxcore-cli/tests/wpt-layout.py --engine webkit jxscript/compatibility/wpt /tmp/jx-wpt-css-webkit
 ```
 
 Append WPT-relative test paths to select cases. Use a separate output directory
@@ -94,7 +94,7 @@ git clone --depth 1 --branch 11.1.1 https://github.com/preactjs/preact.git jxscr
 (cd jxscript/compatibility/react && npx --yes yarn@1.22.22 install --frozen-lockfile --ignore-scripts --ignore-engines)
 (cd jxscript/compatibility/vue && pnpm install --frozen-lockfile --ignore-scripts)
 (cd jaxcore-browse/scripts/react && npm ci)
-(cd jaxcore-build-cli && npm ci)
+(cd jaxcore-cli && npm ci)
 ```
 
 At relocation, React HEAD was `1d34f91dfde6bba84d08b683aaba164c7194dacb`
@@ -110,8 +110,8 @@ The first profile pins Mantine 9.5.1 at `0f57eaf5ae90c9e870fbb2a4cdd61a1d58c4c01
 ```sh
 git clone --depth 1 --branch 9.5.1 --filter=blob:none --sparse https://github.com/mantinedev/mantine.git jxscript/compatibility/mantine
 git -C jxscript/compatibility/mantine sparse-checkout set packages/@mantine/core/src packages/@mantine/hooks/src packages/@mantine-tests/core/src
-npm ci --prefix jaxcore-build-cli/tests/mantine --ignore-scripts
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-mantine jxscript/compatibility/mantine mantine-results.json
+npm ci --prefix jaxcore-cli/tests/mantine --ignore-scripts
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-mantine jxscript/compatibility/mantine mantine-results.json
 ```
 
 The published hooks package and React versions are pinned in the dedicated test package. CSS module imports expose class-name mappings. The jsdom reference receives Node's MessageChannel for asynchronous React act, and missing browser facilities supplied by Mantine's upstream test setup. Set `JAXCORE_CHROME` to a Chrome executable for an additional browser comparison. CSS assertions written for jsdom can differ in Chrome.
@@ -119,19 +119,19 @@ The published hooks package and React versions are pinned in the dedicated test 
 The optional third argument selects an upstream file or directory, following the Vue and Preact commands. The default remains the four-component baseline. For example:
 
 ```sh
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-mantine jxscript/compatibility/mantine mantine-button.json packages/@mantine/core/src/components/Button/Button.test.tsx
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-mantine jxscript/compatibility/mantine mantine-core.json packages/@mantine/core/src
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-mantine jxscript/compatibility/mantine mantine-button.json packages/@mantine/core/src/components/Button/Button.test.tsx
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-mantine jxscript/compatibility/mantine mantine-core.json packages/@mantine/core/src
 ```
 
-The `beep-studio` scope selects the upstream suites for Studio's direct runtime Mantine component imports. It includes tests nested under those component directories and MantineProvider. RangeSlider's suite lives under Slider and is included there. The separately imported `useIsomorphicEffect` hook has no dedicated upstream spec in this checkout. [Studio component inventory](../../jaxcore-build-cli/tests/mantine/beep-studio.json)
+The `beep-studio` scope selects the upstream suites for Studio's direct runtime Mantine component imports. It includes tests nested under those component directories and MantineProvider. RangeSlider's suite lives under Slider and is included there. The separately imported `useIsomorphicEffect` hook has no dedicated upstream spec in this checkout. [Studio component inventory](../../jaxcore-cli/tests/mantine/beep-studio.json)
 
 ```sh
-JAXCORE_TEST_HEAP_MIB=64 JAXCORE_CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node jaxcore-build-cli/bin/jaxcore-build.mjs test-mantine jxscript/compatibility/mantine mantine-studio.json beep-studio
+JAXCORE_TEST_HEAP_MIB=64 JAXCORE_CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node jaxcore-cli/bin/jaxcore.mjs test-mantine jxscript/compatibility/mantine mantine-studio.json beep-studio
 ```
 
 The directory form discovers `.test.ts` and `.test.tsx` files recursively. Reports identify the version, revision, selected scope and heap limit, then record each case or a file's bundle/setup blocker. Failed cases and blocked files produce a nonzero exit status.
 
-The explicit [won't-fix list](../../jaxcore-build-cli/tests/mantine/wont-fix.json) records the CSS assertions verified to fail in Chrome, including 742 cases in the Studio profile. These tests still execute. A listed style failure is reported as `skip` with `disposition: "wont-fix"`, its original error and `observedStatus: "fail"`, plus the reason and comparison evidence. When Chrome is enabled, the current Chrome run must also report a style failure for that case. A passing case remains a pass. The jsdom reference keeps its observed status.
+The explicit [won't-fix list](../../jaxcore-cli/tests/mantine/wont-fix.json) records the CSS assertions verified to fail in Chrome, including 742 cases in the Studio profile. These tests still execute. A listed style failure is reported as `skip` with `disposition: "wont-fix"`, its original error and `observedStatus: "fail"`, plus the reason and comparison evidence. When Chrome is enabled, the current Chrome run must also report a style failure for that case. A passing case remains a pass. The jsdom reference keeps its observed status.
 
 If a JXWebView file aborts, the runner collects its cases and retries them in fresh pages in groups of up to 20, splitting any group that aborts. The report keeps the original file error under `jxwebviewRecovery` and records an unresolved failure for any case that still aborts on its own. Recovered results use a different page lifecycle from the initial run.
 
@@ -146,8 +146,8 @@ From the workspace root, install the dedicated Angular 20.3.0 test dependencies 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse --branch 20.3.0 https://github.com/angular/angular.git jxscript/compatibility/angular
 git -C jxscript/compatibility/angular sparse-checkout set packages/core/test/acceptance packages/core/test/render3 packages/core/testing/src packages/core/src packages/core/primitives packages/core/rxjs-interop packages/private/testing
-npm ci --prefix jaxcore-build-cli/tests/angular --ignore-scripts
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-angular jxscript/compatibility/angular angular-results.json
+npm ci --prefix jaxcore-cli/tests/angular --ignore-scripts
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-angular jxscript/compatibility/angular angular-results.json
 ```
 
 Set `JAXCORE_CHROME` to a Chrome executable to run the same bundles on both engines. The runner discovers every tracked `_spec.ts` and `.spec.ts` file under `packages/core/test/acceptance`, including subdirectories. It runs the separate counter smoke test first and excludes it from the acceptance totals.
@@ -161,24 +161,24 @@ The JSON report records each Jasmine case and its outcome. If a file cannot bund
 From the workspace root:
 
 ```sh
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-react jxscript/compatibility/react react-results.json
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-vue jxscript/compatibility/vue vue-results.json
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-preact jxscript/compatibility/preact preact-results.json
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-mantine jxscript/compatibility/mantine mantine-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-react jxscript/compatibility/react react-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-vue jxscript/compatibility/vue vue-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-preact jxscript/compatibility/preact preact-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-mantine jxscript/compatibility/mantine mantine-results.json
 ```
 
 The checkout argument is explicit, so alternate upstream versions can still be
 tested. To check one Vue spec and the React timer/act integration:
 
 ```sh
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-vue jxscript/compatibility/vue vue-effect.json packages/reactivity/__tests__/effect.spec.ts
-node jaxcore-build-cli/tests/react-clock.mjs
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-preact jxscript/compatibility/preact preact-shared.json test/shared
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-vue jxscript/compatibility/vue vue-effect.json packages/reactivity/__tests__/effect.spec.ts
+node jaxcore-cli/tests/react-clock.mjs
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-preact jxscript/compatibility/preact preact-shared.json test/shared
 ```
 
 Reports may contain known compatibility failures. Historical reports retain
 their original paths as evidence of the run that produced them. See the
-[CLI documentation](../../jaxcore-build-cli/README.md) for runner limitations
+[CLI documentation](../../jaxcore-cli/README.md) for runner limitations
 and baseline results.
 
 Preact tests source-mode browser/shared suites in a fresh QuickJS WebView per
@@ -189,7 +189,7 @@ its results are not directly comparable to this source-mode run.
 The initial Preact source baseline (2026-11-26, 64 MiB heap) attempted 105 files:
 1,233 cases passed, 42 failed, 10 were skipped, and two files were blocked during
 QuickJS execution. No files failed to bundle. The focused shared-core run passed
-all 26 cases. See the [full report](../../jaxcore-build-cli/preact-upstream-results-64mib.json)
+all 26 cases. See the [full report](../../jaxcore-cli/preact-upstream-results-64mib.json)
 for failures and blocked-file diagnostics.
 
 ## jsdom DOM Level 1
@@ -200,7 +200,7 @@ The first pass runs jsdom's DOM Level 1 suite for HTML documents against native 
 git clone https://github.com/jsdom/jsdom.git jxscript/compatibility/jsdom
 git -C jxscript/compatibility/jsdom checkout --detach a9029cfca4672f5d8e910b5b33938839a4b326ed
 (cd jxscript/compatibility/jsdom && npm ci --ignore-scripts && npm run prepare)
-node jaxcore-build-cli/bin/jaxcore-build.mjs test-jsdom jxscript/compatibility/jsdom jsdom-level1.json
+node jaxcore-cli/bin/jaxcore.mjs test-jsdom jxscript/compatibility/jsdom jsdom-level1.json
 ```
 
 The command writes its JSON report and exits with status 1 when it finds failures. See the [Level 1 baseline and implementation priorities](reports/2026-11-27/jsdom.md).
@@ -211,26 +211,26 @@ From the workspace root, initialize jsdom's pinned WPT submodule and run the syn
 
 ```sh
 git -C jxscript/compatibility/jsdom submodule update --init --depth 1 test/web-platform-tests/tests
-node jaxcore-build-cli/bin/jaxcore-build.mjs test-dom-wpt jxscript/compatibility/jsdom dom-wpt.json
+node jaxcore-cli/bin/jaxcore.mjs test-dom-wpt jxscript/compatibility/jsdom dom-wpt.json
 ```
 
 For the Level 3 HTML follow-up, append the `dom-level3-html` profile. It exercises node equality, namespace lookup, namespaced attribute removal, import and inert HTML parsing.
 
 ```sh
-JAXCORE_TEST_HEAP_MIB=8 node jaxcore-build-cli/bin/jaxcore-build.mjs test-dom-wpt jxscript/compatibility/jsdom dom-level3-html.json dom-level3-html
+JAXCORE_TEST_HEAP_MIB=8 node jaxcore-cli/bin/jaxcore.mjs test-dom-wpt jxscript/compatibility/jsdom dom-level3-html.json dom-level3-html
 ```
 
 The `mutation-observers` profile covers child-list and attribute records, overlapping and transient registrations, callback order, and markup edits.
 
 ```sh
-JAXCORE_TEST_HEAP_MIB=8 node jaxcore-build-cli/bin/jaxcore-build.mjs test-dom-wpt jxscript/compatibility/jsdom mutation-observers.json mutation-observers
+JAXCORE_TEST_HEAP_MIB=8 node jaxcore-cli/bin/jaxcore.mjs test-dom-wpt jxscript/compatibility/jsdom mutation-observers.json mutation-observers
 ```
 
 The modern HTML profiles cover abort events and composition, static range construction, and state-preserving moves. Three XML cases and one shadow-root case are outside the runner’s HTML scope.
 
 ```sh
 for profile in abort-signals static-range atomic-move; do
-  JAXCORE_TEST_HEAP_MIB=8 node jaxcore-build-cli/bin/jaxcore-build.mjs test-dom-wpt jxscript/compatibility/jsdom "$profile.json" "$profile"
+  JAXCORE_TEST_HEAP_MIB=8 node jaxcore-cli/bin/jaxcore.mjs test-dom-wpt jxscript/compatibility/jsdom "$profile.json" "$profile"
 done
 ```
 

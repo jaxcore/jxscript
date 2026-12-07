@@ -254,7 +254,7 @@ With identical Button bundles, both native JXWebView and Chrome passed **44/55**
 
 TextInput passed **51/62** in both JXWebView and Chrome, with the same 11 shared CSS assertion names failing. The jsdom reference passed all 62. Accessibility, shared input properties and defaults pass in this selected file. This suite does not establish complete text editing, IME behavior or visual fidelity. [Raw TextInput comparison](reports/mantine-9.5.1-textinput-browser.json)
 
-The [explicit exclusion list](../../jaxcore-build-cli/tests/mantine/wont-fix.json) initially covered these 22 verified cases in the pinned Button and TextInput files (Checkbox was subsequently reviewed below). Tests still run; a listed failure becomes an annotated skip with `disposition: "wont-fix"`, `observedStatus: "fail"`, the original error, reason and evidence. A future pass remains a pass. Other component files are not excluded automatically. After classification, Button has **44 passed, 0 unresolved failures, 11 won't-fix** and TextInput has **51 passed, 0 unresolved failures, 11 won't-fix**. Historical reports above retain the original failures. [Classified four-file report](reports/mantine-9.5.1-wont-fix.json)
+The [explicit exclusion list](../../jaxcore-cli/tests/mantine/wont-fix.json) initially covered these 22 verified cases in the pinned Button and TextInput files (Checkbox was subsequently reviewed below). Tests still run; a listed failure becomes an annotated skip with `disposition: "wont-fix"`, `observedStatus: "fail"`, the original error, reason and evidence. A future pass remains a pass. Other component files are not excluded automatically. After classification, Button has **44 passed, 0 unresolved failures, 11 won't-fix** and TextInput has **51 passed, 0 unresolved failures, 11 won't-fix**. Historical reports above retain the original failures. [Classified four-file report](reports/mantine-9.5.1-wont-fix.json)
 
 The classified four-file rerun records **346 passed, 91 failed, 22 won't-fix skips**, and no blocked files. All 459 reference jsdom cases still pass.
 
@@ -287,7 +287,7 @@ Regression validation: all 44 desktop CTest targets passed (the article-resource
 | MultiSelect — flips horizontal direction in RTL layouts | The fixture fails in both engines. Alt+arrow pill reordering passed in both with a real RTL document. [RTL comparison](reports/mantine-9.5.1-multiselect-rtl-browser.json) |
 
 
-Studio locks Mantine to 9.5.1 and directly imports 36 runtime components from `@mantine/core`. The `beep-studio` scope ran 98 files covering those component directories, nested subcomponents and MantineProvider utilities. The separate `useIsomorphicEffect` import has no dedicated upstream spec. [Studio component inventory](../../jaxcore-build-cli/tests/mantine/beep-studio.json) · [Reproduction command](README.md#mantine-component-tests)
+Studio locks Mantine to 9.5.1 and directly imports 36 runtime components from `@mantine/core`. The `beep-studio` scope ran 98 files covering those component directories, nested subcomponents and MantineProvider utilities. The separate `useIsomorphicEffect` import has no dedicated upstream spec. [Studio component inventory](../../jaxcore-cli/tests/mantine/beep-studio.json) · [Reproduction command](README.md#mantine-component-tests)
 
 | Engine | Passed | Remaining failures | Won't fix | Blocked files |
 | --- | ---: | ---: | ---: | ---: |
@@ -295,7 +295,7 @@ Studio locks Mantine to 9.5.1 and directly imports 36 runtime components from `@
 | Chrome 156.0.8078.81 | 2,959 | 54 | 742 | 0 |
 | jsdom 26.1.0 | 3,739 | 16 | 0 | 0 |
 
-The comparison adds 709 named exclusions to the 33 previously verified cases. Each matched the same shared CSS assertion in JXWebView and Chrome and passed in jsdom. The exclusions include all 76 Modal cases previously left unresolved. The report retains each original error and the counts before classification. [Full per-case comparison](reports/mantine-9.5.1-beep-studio-browser.json) · [Exclusion list](../../jaxcore-build-cli/tests/mantine/wont-fix.json)
+The comparison adds 709 named exclusions to the 33 previously verified cases. Each matched the same shared CSS assertion in JXWebView and Chrome and passed in jsdom. The exclusions include all 76 Modal cases previously left unresolved. The report retains each original error and the counts before classification. [Full per-case comparison](reports/mantine-9.5.1-beep-studio-browser.json) · [Exclusion list](../../jaxcore-cli/tests/mantine/wont-fix.json)
 
 Seven JXWebView files initially aborted. Retries in smaller groups returned results for all seven files. Ten cases still aborted individually and count as failures. Select (86), SegmentedControl (40) and Menu (22) account for most of the 188 remaining JXWebView failures. SegmentedControl's observation errors remain failures even when Chrome fails a CSS assertion with the same test name. The 16 jsdom failures in Menu and Popover require Jest fake timers. The jsdom harness also lacks Mantine's upstream scrollIntoView mock. The profile uses CSS-module class mappings and measures style assertions and interactions. Visual layout in Studio, S31 firmware and hardware behavior were outside this run.
 
@@ -556,7 +556,7 @@ Earlier focused checks (not rerun or added to the full-suite totals above):
 
 These are differences in reported totals, not a count of individually fixed
 bugs. When a file stops before returning results, all of its case totals may
-disappear. Historical reports remain in `jaxcore-build-cli` and `reports/2026-11-26`.
+disappear. Historical reports remain in `jaxcore-cli` and `reports/2026-11-26`.
 The two additional skips are upstream-declared cases newly visible from the
 previously blocked file, not new Jaxcore exclusions.
 
@@ -720,7 +720,7 @@ be recorded separately, with peak memory and representative application timing.
 
 Supporting implementation/policy documentation:
 
-- [CLI adapters, profile exclusions and heap settings](../../jaxcore-build-cli/README.md)
+- [CLI adapters, profile exclusions and heap settings](../../jaxcore-cli/README.md)
 - [QuickDOM, graphics subset and resource limits](../../jaxcore-browse/README.md)
 - [JXScript platform notes](../NOTES.md)
 

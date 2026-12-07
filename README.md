@@ -98,7 +98,7 @@ At the `jxscript >` prompt, enter a JavaScript expression such as `6 * 7` and pr
 | [Jaxcore Browse](https://github.com/jaxcore/jaxcore-browse) | A native macOS browser using JXScript, JXHTML, JXDOM, and JXWebView. |
 | [JXWebView](../jxwebview/README.md) | The embeddable WebView component and headless test runner used by desktop hosts and compatibility tests. |
 | [Jaxcore Neutrino](https://github.com/jaxcore/jaxcore-neutrino) | The native application host for packaged Interfaces, including desktop windows and backend integration. |
-| [Jaxcore Build CLI](https://github.com/jaxcore/jaxcore-build-cli) | Application compilation, desktop packaging, and automated test tooling, exposed through the `jaxcore-build` command. |
+| [Jaxcore CLI](https://github.com/jaxcore/jaxcore-cli) | Application compilation, desktop packaging, and automated test tooling, exposed through the `jaxcore` command. |
 
 JXScript executes scripts. The host supplies services such as networking, storage, hardware access, and application lifecycle. JXDOM supplies DOM APIs in JXWebView and Browse. Headless and Draw Interfaces do not require a DOM. Shared host bindings and services live in [Jaxcore Libraries](https://github.com/jaxcore/jaxcore-shared-components).
 
@@ -150,24 +150,24 @@ English and French ship with Canadian variants (`en-CA`, `fr-CA`). US English (`
 
 ## Builds, testing, and CI
 
-[Jaxcore Build CLI](https://github.com/jaxcore/jaxcore-build-cli) provides the `jaxcore-build` tooling used to compile Interface applications, package desktop apps, and run automated tests. It bundles ECMAScript/TypeScript and JSX/TSX, builds the headless JXWebView runner through CMake, and runs application and framework tests in QuickJS. The `desktop` command packages Interfaces and also supports the native shell builds for [Jaxcore Browse](https://github.com/jaxcore/jaxcore-browse) and [Jaxcore Command](https://github.com/jaxcore/jaxcore-command).
+[Jaxcore CLI](https://github.com/jaxcore/jaxcore-cli) provides the `jaxcore` tooling used to compile Interface applications, package desktop apps, and run automated tests. It bundles ECMAScript/TypeScript and JSX/TSX, builds the headless JXWebView runner through CMake, and runs application and framework tests in QuickJS. The `desktop` command packages Interfaces and also supports the native shell builds for [Jaxcore Browse](https://github.com/jaxcore/jaxcore-browse) and [Jaxcore Command](https://github.com/jaxcore/jaxcore-command).
 
 For CI, the framework commands produce JSON reports and return a nonzero exit status for failed tests or blocked files. From a workspace containing the sibling repositories and the configured framework checkouts:
 
 ```sh
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-react jxscript/compatibility/react react-results.json
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-vue jxscript/compatibility/vue vue-results.json
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-preact jxscript/compatibility/preact preact-results.json
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-angular jxscript/compatibility/angular angular-results.json
-JAXCORE_TEST_HEAP_MIB=64 node jaxcore-build-cli/bin/jaxcore-build.mjs test-mantine jxscript/compatibility/mantine mantine-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-react jxscript/compatibility/react react-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-vue jxscript/compatibility/vue vue-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-preact jxscript/compatibility/preact preact-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-angular jxscript/compatibility/angular angular-results.json
+JAXCORE_TEST_HEAP_MIB=64 node jaxcore-cli/bin/jaxcore.mjs test-mantine jxscript/compatibility/mantine mantine-results.json
 
-node jaxcore-build-cli/bin/jaxcore-build.mjs desktop jaxcore-browse
-node jaxcore-build-cli/bin/jaxcore-build.mjs desktop jaxcore-command
+node jaxcore-cli/bin/jaxcore.mjs desktop jaxcore-browse
+node jaxcore-cli/bin/jaxcore.mjs desktop jaxcore-command
 ```
 
 Cross-platform verification also uses the native builders: CMake/CTest for [JXWebView](../jxwebview/README.md), ESP-IDF profiles in [Jaxcore Control OS](https://github.com/jaxcore/jaxcore-control-os) for S31 firmware, and the NRF54 engine builder described in [NOTES.md](NOTES.md). These are separate build/test steps that can be composed in CI; the CLI does not replace the microcontroller toolchains. Firmware compilation and physical hardware verification are recorded separately.
 
-See the [Build CLI documentation](https://github.com/jaxcore/jaxcore-build-cli#readme) for dependencies, application scaffolding, packaging options, and test-runner limitations.
+See the [Build CLI documentation](https://github.com/jaxcore/jaxcore-cli#readme) for dependencies, application scaffolding, packaging options, and test-runner limitations.
 
 ## Repository layout and development notes
 

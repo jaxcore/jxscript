@@ -1451,6 +1451,8 @@ JS_EXTERN int JS_SetModuleExportList(JSContext *ctx, JSModuleDef *m,
 
 /* Version */
 
+#define JXSCRIPT_VERSION "0.0.1"
+
 #define QJS_VERSION_MAJOR 0
 #define QJS_VERSION_MINOR 14
 #define QJS_VERSION_PATCH 0
