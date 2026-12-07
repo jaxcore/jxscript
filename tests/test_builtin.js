@@ -138,6 +138,15 @@ function test_exception_stack_storage()
     }
 }
 
+function test_stack_setter_validates_before_property_lookup()
+{
+    const setter = Object.getOwnPropertyDescriptor(Error.prototype, "stack").set;
+    const receiver = new Proxy({}, {
+        getOwnPropertyDescriptor() { throw Error("unexpected property lookup"); }
+    });
+    assertThrows(TypeError, () => setter.call(receiver, 42));
+}
+
 function my_func(a, b)
 {
     return a + b;
@@ -1447,4 +1456,5 @@ test_exception_stack_size_limit();
 test_exception_capture_stack_trace();
 test_exception_capture_stack_trace_filter();
 test_exception_stack_storage();
+test_stack_setter_validates_before_property_lookup();
 test_cur_pc();

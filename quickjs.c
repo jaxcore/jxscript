@@ -46932,6 +46932,8 @@ static JSValue js_error_set_stack(JSContext *ctx, JSValueConst receiver, JSValue
 {
     if (!JS_IsObject(receiver))
         return JS_ThrowTypeErrorNotAnObject(ctx);
+    if (!JS_IsString(value))
+        return JS_ThrowTypeError(ctx, "stack must be a string");
     if (js_same_value(ctx, receiver, ctx->class_proto[JS_CLASS_ERROR]))
         return JS_ThrowTypeError(ctx, "cannot overwrite Error.prototype.stack");
     int owns = JS_GetOwnProperty(ctx, NULL, receiver, JS_ATOM_stack);
