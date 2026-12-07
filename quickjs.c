@@ -11160,12 +11160,11 @@ retry2:
         goto done;
     }
 
-    if (unlikely(!p->extensible)) {
-        ret = JS_ThrowTypeErrorOrFalse(ctx, flags, "object is not extensible");
-        goto done;
-    }
-
     if (p == JS_VALUE_GET_OBJ(obj)) {
+        if (unlikely(!p->extensible)) {
+            ret = JS_ThrowTypeErrorOrFalse(ctx, flags, "object is not extensible");
+            goto done;
+        }
         if (p->is_exotic) {
             if (p->class_id == JS_CLASS_ARRAY && p->fast_array &&
                     __JS_AtomIsTaggedInt(prop)) {
@@ -11198,15 +11197,14 @@ retry2:
         if (desc_flags & JS_PROP_GETSET) {
             ret = JS_ThrowTypeErrorOrFalse(ctx, flags, "setter is forbidden");
             goto done;
-        } else if (!(desc_flags & JS_PROP_WRITABLE) ||
-                   p->class_id == JS_CLASS_MODULE_NS) {
+        } else if (!(desc_flags & JS_PROP_WRITABLE)) {
 read_only_prop:
             ret = JS_ThrowTypeErrorReadOnly(ctx, flags, prop);
             goto done;
         }
         ret = JS_DefineProperty(ctx, this_obj, prop, val,
                                 JS_UNDEFINED, JS_UNDEFINED,
-                                JS_PROP_HAS_VALUE);
+                                flags | JS_PROP_HAS_VALUE);
     } else {
 generic_create_prop:
         ret = JS_CreateProperty(ctx, p, prop, val, JS_UNDEFINED, JS_UNDEFINED,
@@ -11705,6 +11703,20 @@ int JS_DefineProperty(JSContext *ctx, JSValueConst this_obj,
 redo_prop_update:
     prs = find_own_property(&pr, p, prop);
     if (prs) {
+        /* Namespace exports report writable, but can only be redefined
+           with their current value, including lazily created re-exports. */
+        if (p->class_id == JS_CLASS_MODULE_NS && (prs->flags & JS_PROP_WRITABLE)) {
+            JSPropertyDescriptor desc;
+            if (JS_GetOwnPropertyInternal(ctx, &desc, p, prop) < 0)
+                return -1;
+            bool compatible = check_define_prop_flags(desc.flags, flags) &&
+                !((flags & JS_PROP_HAS_WRITABLE) && !(flags & JS_PROP_WRITABLE)) &&
+                (!(flags & JS_PROP_HAS_VALUE) || js_same_value(ctx, val, desc.value));
+            js_free_desc(ctx, &desc);
+            if (!compatible)
+                goto not_configurable;
+            return true;
+        }
         /* the range of the Array length property is always tested before */
         if ((prs->flags & JS_PROP_LENGTH) && (flags & JS_PROP_HAS_VALUE)) {
             uint32_t array_length;
@@ -11821,14 +11833,6 @@ not_configurable:
                 }
                 if ((prs->flags & JS_PROP_TMASK) == JS_PROP_VARREF) {
                     if (flags & JS_PROP_HAS_VALUE) {
-                        if (p->class_id == JS_CLASS_MODULE_NS) {
-                            /* JS_PROP_WRITABLE is always true for variable
-                               references, but they are write protected in module name
-                               spaces. */
-                            if (!js_same_value(ctx, val, *pr->u.var_ref->pvalue)) {
-                                goto not_configurable;
-                            }
-                        }
                         /* update the reference */
                         set_value(ctx, pr->u.var_ref->pvalue, js_dup(val));
                     }
