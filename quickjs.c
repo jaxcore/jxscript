@@ -31262,21 +31262,29 @@ static __exception int js_parse_var(JSParseState *s, int parse_flags, int tok,
                 js_parse_error(s, "'let' is not a valid lexical identifier");
                 goto var_error;
             }
+            int binding_tok = tok;
 #ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
-      int using_method_idx = -1;
-#endif /* JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT */
+            bool module_using = tok == TOK_USING && fd->module && fd->scope_level == fd->body_scope;
+            int using_method_idx = -1;
+            if (module_using)
+                binding_tok = TOK_CONST;
+#endif
             if (next_token(s)) {
                 goto var_error;
             }
-            if (js_define_var(s, name, tok)) {
+            if (js_define_var(s, name, binding_tok)) {
                 goto var_error;
             }
 #ifdef JAXCORE_JS_EXPLICIT_RESOURCE_MANAGEMENT
       if (tok == TOK_USING) {
-        /* Allocate a paired hidden local for the cached dispose
-           method. Must be allocated immediately after the value
-           var so OP_using_dispose can locate it at value_idx + 1.
-        */
+        /* Module bindings live in the module environment. Keep a local
+           resource/method pair for disposal, as for block-scoped using. */
+        if (module_using) {
+            int idx = add_scope_var(ctx, fd, JS_ATOM_NULL, JS_VAR_USING);
+            if (idx < 0)
+                goto var_error;
+            fd->vars[idx].is_lexical = 1;
+        }
         using_method_idx = add_scope_var(ctx, fd, JS_ATOM__using_dispose_, JS_VAR_USING_METHOD);
         if (using_method_idx < 0) {
           goto var_error;
@@ -31358,6 +31366,10 @@ static __exception int js_parse_var(JSParseState *s, int parse_flags, int tok,
                atom name don't collide. */
             emit_op(s, OP_put_loc);
             emit_u16(s, using_method_idx);
+            if (module_using) {
+                emit_op(s, OP_set_loc);
+                emit_u16(s, using_method_idx - 1);
+            }
           }
 
           init = (tok == TOK_CONST || tok == TOK_LET || tok == TOK_USING);

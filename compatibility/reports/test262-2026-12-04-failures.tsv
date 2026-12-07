@@ -245,10 +245,10 @@ language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-s
 language/module-code/namespace/internals/super-access-to-tdz-binding.js	added	1	1	Test262Error: Expected a ReferenceError but got a TypeError	failed
 language/module-code/source-phase-import/reexport-source-binding-named-import.js	added	1	1	ReferenceError: could not load module filename 'test262/test/language/module-code/source-phase-import/<module source>'	failed
 language/module-code/source-phase-import/reexport-source-binding-namespace-get.js	added	1	1	ReferenceError: could not load module filename 'test262/test/language/module-code/source-phase-import/<module source>'	failed
-language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js	added	1	1	SyntaxError: exported variable 'resource' does not exist	failed
-language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js	added	1	1	SyntaxError: exported variable 'resource' does not exist	failed
+language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js	added	1	1	SyntaxError: exported variable 'resource' does not exist	passed
+language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js	added	1	1	SyntaxError: exported variable 'resource' does not exist	passed
 language/statements/class/elements/private-class-field-on-nonextensible-objects.js	failed	1	1	strict mode: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all	failed
 language/statements/class/subclass/private-class-field-on-nonextensible-return-override.js	failed	1	1	strict mode: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all	failed
-language/statements/using/initializer-disposed-at-end-of-imported-module.js	added	1	1	SyntaxError: exported variable 'resource' does not exist	failed
+language/statements/using/initializer-disposed-at-end-of-imported-module.js	added	1	1	SyntaxError: exported variable 'resource' does not exist	passed
 staging/sm/PrivateName/modify-non-extensible.js	failed	1	1	Test262Error: Expected a TypeError to be thrown but no exception was thrown at all	failed
 staging/source-phase-imports/module-source-prototype-chain.js	added	2	2	TypeError: $DONE() not called | strict mode: TypeError: $DONE() not called	failed
