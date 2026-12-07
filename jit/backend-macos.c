@@ -24,9 +24,19 @@ bool jx_jit_emit(JXJitCode *out)
                   : 0x52800000u | ((uint32_t)value << 5),
         0xd65f03c0u, /* ret */
     };
-    bool is_constant = out->kind == JX_JIT_CONSTANT;
-    const uint32_t *instructions = is_constant ? constant : sum_loop;
-    size_t size = is_constant ? sizeof(constant) : sizeof(sum_loop);
+    static const uint32_t field[] = {0xb9800000, 0xd65f03c0}; /* ldrsw x0,[x0]; ret */
+    static const uint32_t fields_add[] = {
+        0xb9800000, 0xb9800021, /* sign-extend each int32 field */
+        0x8b010000, 0xd65f03c0, /* add x0,x0,x1; ret */
+    };
+    const uint32_t *instructions = sum_loop;
+    size_t size = sizeof(sum_loop);
+    switch (out->kind) {
+    case JX_JIT_CONSTANT: instructions = constant; size = sizeof(constant); break;
+    case JX_JIT_FIELD: instructions = field; size = sizeof(field); break;
+    case JX_JIT_FIELD_ADD: instructions = fields_add; size = sizeof(fields_add); break;
+    default: break;
+    }
     void *code = mmap(NULL, size, PROT_READ | PROT_WRITE | PROT_EXEC,
                       MAP_PRIVATE | MAP_ANON | MAP_JIT, -1, 0);
     if (code == MAP_FAILED)
@@ -35,11 +45,12 @@ bool jx_jit_emit(JXJitCode *out)
     memcpy(code, instructions, size);
     pthread_jit_write_protect_np(1);
     sys_icache_invalidate(code, size);
-    out->entry = (int32_t (*)(int32_t, int32_t, int32_t))code;
+    out->entry = code;
+    out->size = size;
     return true;
 }
 
 void jx_jit_release(JXJitCode *code)
 {
-    munmap((void *)code->entry, code->kind == JX_JIT_CONSTANT ? 2 * sizeof(uint32_t) : sizeof(sum_loop));
+    munmap(code->entry, code->size);
 }

@@ -26,26 +26,45 @@ static volatile uint32_t *slot_address(unsigned slot)
 
 bool jx_jit_emit(JXJitCode *out)
 {
-    bool loop = out->kind != JX_JIT_CONSTANT;
+    uint32_t immediate = (uint32_t)(int32_t)out->literal & 0xfffu;
+    const uint32_t constant[] = {(immediate << 20) | 0x513u, 0x00008067};
+    static const uint32_t loop[] = {
+        0x00b50533, 0x00158593, 0xfec5cce3, 0x00008067 /* add; increment; blt; ret */
+    };
+    static const uint32_t field[] = {
+        0x00052503, 0x41f55593, 0x00008067 /* lw a0,0(a0); sign-extend into a1; ret */
+    };
+    static const uint32_t fields_add[] = {
+        0x00052283, 0x0005a303, /* load the two signed words into t0 and t1 */
+        0x00628533, 0x005535b3, /* add into a0; unsigned carry into a1 */
+        0x41f2d293, 0x41f35313, /* sign words for t0 and t1 */
+        0x005585b3, 0x006585b3, /* add sign words to carry for the high result */
+        0x00008067,             /* ret with int64 result in a1:a0 */
+    };
+    const uint32_t *instructions = loop;
+    size_t size = sizeof(loop);
+    switch (out->kind) {
+    case JX_JIT_CONSTANT: instructions = constant; size = sizeof(constant); break;
+    case JX_JIT_FIELD: instructions = field; size = sizeof(field); break;
+    case JX_JIT_FIELD_ADD: instructions = fields_add; size = sizeof(fields_add); break;
+    default: break;
+    }
+    unsigned slots = (size + 7) / 8;
     portENTER_CRITICAL(&slot_lock);
+    unsigned available = 0;
     for (unsigned i = 0; i < SLOT_COUNT; i++) {
-        if (in_use[i] || (loop && (i + 1 == SLOT_COUNT || in_use[i + 1])))
+        available = in_use[i] ? 0 : available + 1;
+        if (available != slots)
             continue;
-        volatile uint32_t *words = slot_address(i);
-        if (loop) {
-            words[0] = 0x00b50533; /* add a0,a0,a1 */
-            words[1] = 0x00158593; /* addi a1,a1,1 */
-            words[2] = 0xfec5cce3; /* blt a1,a2,back to add */
-            words[3] = 0x00008067; /* ret */
-            in_use[i + 1] = true;
-        } else {
-            uint32_t immediate = (uint32_t)(int32_t)out->literal & 0xfffu;
-            words[0] = (immediate << 20) | 0x513u; /* addi a0,zero,imm */
-            words[1] = 0x00008067u;                /* ret */
-        }
+        unsigned first = i + 1 - slots;
+        volatile uint32_t *words = slot_address(first);
+        for (unsigned j = 0; j < size / sizeof(*words); j++)
+            words[j] = instructions[j];
         __asm__ volatile ("fence rw,rw" ::: "memory");
-        in_use[i] = true;
-        out->entry = (int32_t (*)(int32_t, int32_t, int32_t))words;
+        for (unsigned j = first; j <= i; j++)
+            in_use[j] = true;
+        out->entry = (void *)words;
+        out->size = size;
         break;
     }
     portEXIT_CRITICAL(&slot_lock);
@@ -58,7 +77,16 @@ int32_t jx_jit_call(const JXJitCode *code, int32_t sum, int32_t index, int32_t e
        bounded leaf returns (at most 64 iterations), including after a slot has been reused. */
     portENTER_CRITICAL(&slot_lock);
     __asm__ volatile ("fence.i" ::: "memory");
-    int32_t value = code->entry(sum, index, end);
+    int32_t value = ((JXIntEntry)code->entry)(sum, index, end);
+    portEXIT_CRITICAL(&slot_lock);
+    return value;
+}
+
+int64_t jx_jit_read(const JXJitCode *code, const void *first, const void *second)
+{
+    portENTER_CRITICAL(&slot_lock);
+    __asm__ volatile ("fence.i" ::: "memory");
+    int64_t value = ((JXFieldEntry)code->entry)(first, second);
     portEXIT_CRITICAL(&slot_lock);
     return value;
 }
@@ -68,8 +96,8 @@ void jx_jit_release(JXJitCode *code)
     unsigned slot = ((uintptr_t)code->entry - SOC_RTC_IRAM_LOW) /
                     (WORDS_PER_SLOT * sizeof(uint32_t));
     portENTER_CRITICAL(&slot_lock);
-    in_use[slot] = false;
-    if (code->kind != JX_JIT_CONSTANT)
-        in_use[slot + 1] = false;
+    unsigned slots = (code->size + 7u) / 8u;
+    for (unsigned i = 0; i < slots; i++)
+        in_use[slot + i] = false;
     portEXIT_CRITICAL(&slot_lock);
 }

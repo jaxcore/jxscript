@@ -898,6 +898,11 @@ typedef struct JSFunctionBytecode {
 #endif
 #ifdef JXSCRIPT_ENABLE_JIT
     JXJitCode jit_code;
+    struct {
+        JSAtom atom[2]; /* borrowed from this function's bytecode */
+        uint32_t slot[2];
+        int receiver_ref; /* -1 for argument zero */
+    } jit_fields;
     bool jit_checked;
 #endif
     uint8_t *byte_code_buf; /* (self pointer) */
@@ -18863,6 +18868,92 @@ static bool js_jit_match_sum(JSFunctionBytecode *b)
     return true;
 }
 
+/* Match one named read, or two reads from the same receiver followed by +.
+   Interpret the whole function on a miss so accessors and coercion preserve
+   evaluation order, including a getter replacing the captured receiver. */
+static bool js_jit_match_fields(JSFunctionBytecode *b)
+{
+    const uint8_t *bc = b->byte_code_buf;
+    if (b->byte_code_len < 7)
+        return false;
+    int prefix, ref;
+    if (bc[0] == OP_get_arg0 && b->arg_count > 0) {
+        prefix = 1;
+        ref = -1;
+    } else if (bc[0] >= OP_get_var_ref0 && bc[0] <= OP_get_var_ref3) {
+        prefix = 1;
+        ref = bc[0] - OP_get_var_ref0;
+        if (ref >= b->closure_var_count)
+            return false;
+    } else if (bc[0] == OP_get_var_ref_check) {
+        prefix = 3;
+        ref = get_u16(bc + 1);
+        if (ref >= b->closure_var_count)
+            return false;
+    } else {
+        return false;
+    }
+    int read_size = prefix + 5; /* get_field + atom */
+    bool pair = b->byte_code_len == 2 * read_size + 2;
+    if ((!pair && b->byte_code_len != read_size + 1) ||
+        bc[prefix] != OP_get_field || bc[b->byte_code_len - 1] != OP_return)
+        return false;
+    if (pair && (memcmp(bc, bc + read_size, prefix) ||
+                 bc[read_size + prefix] != OP_get_field || bc[2 * read_size] != OP_add))
+        return false;
+    b->jit_fields.receiver_ref = ref;
+    b->jit_fields.atom[0] = get_u32(bc + prefix + 1);
+    if (pair)
+        b->jit_fields.atom[1] = get_u32(bc + read_size + prefix + 1);
+    b->jit_code.kind = pair ? JX_JIT_FIELD_ADD : JX_JIT_FIELD;
+    return true;
+}
+
+/* Validate the slot against the current shape on every call. The cache holds
+   indices only, so object mutation, shape collection and slot reuse are safe. */
+static inline const JSValue *js_jit_int_field(JSObject *obj, JSAtom atom, uint32_t *cached)
+{
+    JSShape *shape = obj->shape;
+    uint32_t index = *cached;
+    if (index >= (uint32_t)shape->prop_count || shape->prop[index].atom != atom) {
+        JSShapeProperty *field = find_own_property1(obj, atom);
+        if (!field)
+            return NULL;
+        index = field - shape->prop;
+        *cached = index;
+    }
+    if ((shape->prop[index].flags & JS_PROP_TMASK) != JS_PROP_NORMAL)
+        return NULL;
+    const JSValue *value = &obj->prop[index].u.value;
+    return JS_VALUE_GET_TAG(*value) == JS_TAG_INT ? value : NULL;
+}
+
+static inline bool js_jit_read_fields(JSContext *ctx, JSFunctionBytecode *b,
+                                      JSValue *args, JSVarRef **refs, JSValue *out)
+{
+    int ref = b->jit_fields.receiver_ref;
+    JSValue receiver = ref < 0 ? args[0] : *refs[ref]->pvalue;
+    if (JS_VALUE_GET_TAG(receiver) != JS_TAG_OBJECT)
+        return false;
+    JSObject *obj = JS_VALUE_GET_OBJ(receiver);
+    if (obj->class_id != JS_CLASS_OBJECT || obj->is_exotic)
+        return false;
+    const JSValue *a = js_jit_int_field(obj, b->jit_fields.atom[0], &b->jit_fields.slot[0]);
+    if (!a)
+        return false;
+    const JSValue *second = NULL;
+    if (b->jit_code.kind == JX_JIT_FIELD_ADD) {
+        second = js_jit_int_field(obj, b->jit_fields.atom[1], &b->jit_fields.slot[1]);
+        if (!second)
+            return false;
+    }
+    /* Both supported ABIs store the int32 payload in the first word. The
+       generated code loads current values and returns an exact signed sum. */
+    *out = JS_NewInt64(ctx, jx_jit_read(&b->jit_code, a, second));
+    ctx->rt->jit_native_entries++;
+    return true;
+}
+
 static void js_jit_compile(JSRuntime *rt, JSFunctionBytecode *b)
 {
     const uint8_t *bc = b->byte_code_buf;
@@ -18872,7 +18963,7 @@ static void js_jit_compile(JSRuntime *rt, JSFunctionBytecode *b)
     if (b->byte_code_len == 3 && bc[0] == OP_push_i8 && bc[2] == OP_return) {
         b->jit_code.kind = JX_JIT_CONSTANT;
         b->jit_code.literal = get_i8(bc + 1);
-    } else if (!js_jit_match_sum(b)) {
+    } else if (!js_jit_match_sum(b) && !js_jit_match_fields(b)) {
         return;
     }
     if (jx_jit_emit(&b->jit_code)) {
@@ -19051,6 +19142,11 @@ not_a_function:
             ret_val = js_int32(jx_jit_call(code, 0, 0, 0));
             rt->jit_native_entries++;
             goto done;
+        }
+        if (code->kind == JX_JIT_FIELD || code->kind == JX_JIT_FIELD_ADD) {
+            if (js_jit_read_fields(ctx, b, arg_buf, var_refs, &ret_val))
+                goto done;
+            goto restart;
         }
         JSValue bound = code->kind == JX_JIT_SUM_ARG ? arg_buf[0] : js_int32(code->literal);
         if (JS_VALUE_GET_TAG(bound) == JS_TAG_INT && JS_VALUE_GET_INT(bound) > 0) {

@@ -69,9 +69,9 @@ static int measure(JSContext *ctx, const struct workload *w)
 #ifdef JXSCRIPT_ENABLE_JIT
         const char *mode = "on";
         uint64_t entries = JS_GetJITStats(JS_GetRuntime(ctx)).native_entries - before.native_entries;
-        /* A silent interpreter fallback would invalidate the loop measurement. */
-        if (strcmp(w->name, "sum-64") == 0 && entries < (uint64_t)n) {
-            puts("JXBENCH ERROR: sum-64 native entry count below operation count");
+        /* Require native execution in the workloads whose speedups we report. */
+        if (entries < (uint64_t)n) {
+            printf("JXBENCH ERROR: %s native entry count below operation count\n", w->name);
             ok = 0;
             break;
         }

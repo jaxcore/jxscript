@@ -20,7 +20,7 @@ python3 benchmarks/jit.py --baseline build/jit-baseline --save build/jit-candida
 
 Each executable times the first batch of one call, warms up with a full batch, then times five full batches with a monotonic clock. Every batch verifies its checksum outside the timed interval. Desktop runs use four fresh processes per mode, reversing the order of the binaries on alternate rounds. Throughput is the median of the 20 warmed samples. First-call time includes entry through the JavaScript batch wrapper and any compilation triggered by that call. At microsecond resolution this value can be zero.
 
-`native/batch` counts successful native entries during a timed batch. The constant-return implementation should enter native code once per operation in `constant-call`. The summation JIT executes up to 64 iterations per native entry. Interrupt polling can split a batch into additional entries. The property-read workload provides an interpreter control. Timing differences with zero native entries can reflect code layout or run-to-run variation. These are in-process operations per second. HTTP throughput would require a server workload.
+`native/batch` counts successful native entries during a timed batch. The constant-return implementation should enter native code once per operation in `constant-call`. The summation JIT executes up to 64 iterations per native entry. Interrupt polling can split a batch into additional entries. The property-read workload enters native code once per call to load and add two signed integer data fields on an ordinary object. The runner checks native-entry coverage for every timed JIT workload. These are in-process operations per second. HTTP throughput would require a server workload.
 
 ## ESP32-S31
 

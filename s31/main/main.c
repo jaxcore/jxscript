@@ -127,6 +127,39 @@ fail:
     return -1;
 }
 
+static int run_property_jit_test(JSContext *ctx)
+{
+    static const char script[] =
+        "(() => {"
+        "const point={x:17,y:25};"
+        "function read(o){return o.x;} function pair(){return point.x+point.y;}"
+        "if(read(point)!==17 || pair()!==42) return false;"
+        "point.x=-7; if(pair()!==18 || read({other:1,x:-9})!==-9) return false;"
+        "point.x=point.y=2147483647; if(pair()!==4294967294) return false;"
+        "point.x=point.y=(-2147483648|0); if(pair()!==-4294967296) return false;"
+        "delete point.x; if(read(point)!==undefined) return false;"
+        "point.x='a'; point.y=3; return pair()==='a3';"
+        "})()";
+    JSRuntime *rt = JS_GetRuntime(ctx);
+    JSJITStats before = JS_GetJITStats(rt);
+    JSValue result = JS_Eval(ctx, script, sizeof(script) - 1, "jit-properties.js", JS_EVAL_TYPE_GLOBAL);
+    if (JS_IsException(result))
+        return -1;
+    bool correct = JS_ToBool(ctx, result) == 1;
+    JS_FreeValue(ctx, result);
+    JS_RunGC(rt);
+    JSJITStats after = JS_GetJITStats(rt);
+    if (!correct || after.native_entries - before.native_entries != 6 ||
+        after.live_mappings != before.live_mappings) {
+        JS_ThrowInternalError(ctx, "property JIT correct=%d entries=%" PRIu64 " live=%u/%u",
+                              correct, after.native_entries - before.native_entries,
+                              after.live_mappings, before.live_mappings);
+        return -1;
+    }
+    puts("property JIT PASS: own fields, mutation, overflow and interpreter fallback");
+    return 0;
+}
+
 #endif
 
 void app_main(void)
@@ -147,6 +180,8 @@ void app_main(void)
             status = run_constant_jit_test(ctx);
         if (status == 0)
             status = run_sum_jit_test(ctx);
+        if (status == 0)
+            status = run_property_jit_test(ctx);
 #endif
         if (status < 0) {
             JSValue exception = JS_GetException(ctx);
