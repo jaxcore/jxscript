@@ -34,3 +34,9 @@ assert(/^[\p{RGI_Emoji_Flag_Sequence}&&\q{\u{1F1E8}\u{1F1F6}|ab}]$/v.test(flag),
 assert(/^\p{RGI_Emoji_Flag_Sequence}$/v.test("\u{1F1FF}\u{1F1FF}"), false);
 assert(/(?<=\p{RGI_Emoji_Modifier_Sequence})x/v.test(emoji + "x"), true);
 assertThrows(SyntaxError, () => new RegExp("[^\\p{Basic_Emoji}]", "v"));
+
+assert(/[\p{RGI_Emoji}&&\p{RGI_Emoji_Flag_Sequence}]/v.exec(flag)[0], flag);
+assert(/^[\p{ASCII}&&\p{Letter}]$/v.test("&"), false);
+assert(/^(?i:[\q{Cat|dog}--\q{DOG}])$/v.test("cAT"), true);
+assert(/^(?i:[\q{Cat|dog}--\q{DOG}])$/v.test("dog"), false);
+assert(/(?<=([\q{b|ab}]))c/v.exec("abc")[1], "ab");

@@ -14,6 +14,22 @@ JXScript now installs both globals lazily when creating a standard context. The 
 
 [Updated per-case report](reports/nextjs-16.5.0-core-globals.json) · [Original baseline](reports/nextjs-16.5.0.json) · [Reproduction commands](README.md#nextjs-on-jxnode)
 
+## RegExp Unicode Sets experiment
+
+The integrated engine uses the JXScript Unicode Emoji 17.0 generator and
+matcher. Its regression suite includes scoped case folding in set subtraction,
+intersections involving flag sequences, and capture order in lookbehind.
+The integrated engine passed all 272 executions from the 136 files restored
+by the experiment.
+[Emoji data and regeneration](README.md#regexp-emoji-data) · [Regression tests](../tests/regexp-rgi-emoji.js)
+
+The December 4 backport at `b9879d0` enabled 136 Test262 files. Its full S31
+Control OS image with Browse and Beep grew from 6,719,088 to 6,720,464 bytes
+(+1,376 bytes). For a standalone `RGI_Emoji` probe, the minimum macOS CLI
+heap limit rose from 116 KiB to 364 KiB. These figures describe that backport.
+On-device peak heap for the integrated matcher still needs measurement.
+[Historical portable runner output](reports/test262-core-2026-12-04-unicode-sets.txt)
+
 ## Core ECMAScript Test262 baseline
 
 **The December 4, 2026 run passed all 80,422 executions (100%).** The
@@ -198,7 +214,7 @@ in the portable core profile.
 | 2 | TypedArray methods | 0 | 0 | Complete. The `lastIndexOf`, `slice`, and `subarray` cases pass. |
 | 3 | TypedArray indexed writes | 0 | 0 | Complete. Invalid-index receiver and coercion cases pass for Number and BigInt typed arrays. |
 | 4 | Async-from-sync iterators | 0 | 0 | Complete. Both promise rejection paths close the iterator once and preserve the original error. |
-| 5 | RegExp Unicode sets and String methods | 0 | 0 | Complete for the tracked failures. The `v` matching and String cases pass, along with all six standalone `RGI_Emoji` fixtures. The profile still excludes additional Unicode Sets grammar and string-property cases. |
+| 5 | RegExp Unicode sets and String methods | 0 | 0 | Complete for the tracked failures. The `v` matching and String cases pass, along with all six standalone `RGI_Emoji` fixtures. That run excluded additional Unicode Sets grammar and string-property cases. See the [integration results](#regexp-unicode-sets-experiment). |
 | 6 | ECMAScript modules | 0 | 0 | Complete. Export-binding resolution, top-level await, and text import attributes pass. |
 | 7 | Evaluation order | 0 | 0 | Complete. Computed property keys and destructuring targets are evaluated in the required order. |
 | 8 | Parser edge cases | 0 | 0 | Complete. Class field ASI, private-name `in` expressions, and Annex B call targets pass. |
