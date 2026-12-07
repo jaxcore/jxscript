@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { PORT = 8080, CLIENTS = 16, INITIAL_HEADER = 512 };
+enum { PORT = 8080, CLIENTS = 16, INITIAL_HEADER = 512, IDLE_US = 5000000, HEADER_US = 10000000 };
 static const char *TAG = "http-bench";
 extern const char buffer_js[] asm("_binary_buffer_js_start");
 extern const char request_js[] asm("_binary_http_request_js_start");
@@ -48,73 +48,97 @@ static JSValue make_handler(JSContext *ctx)
     return handler;
 }
 
-static void send_all(int fd, const void *data, size_t size)
+static bool send_all(int fd, const void *data, size_t size)
 {
     const char *bytes = data;
     while (size) {
         ssize_t n = send(fd, bytes, size, 0);
         if (n < 0 && errno == EINTR) continue;
-        if (n <= 0) break;
+        if (n <= 0) return false;
         bytes += n;
         size -= n;
     }
+    return true;
 }
 
-static JSValue dispatch_request(jx_http_parser *http, JSContext *ctx, JSValue handler)
+static JSValue dispatch_request(jx_http_parser *http, JSContext *ctx, JSValue handler, bool *reuse)
 {
+    bool persistent = llhttp_should_keep_alive(&http->parser) &&
+                      !(http->parser.flags & F_CONNECTION_CLOSE);
+    *reuse = false;
     JSValue args[] = {
         JS_NewString(ctx, llhttp_method_name(http->parser.method)),
         JS_NewString(ctx, http->parser.http_minor ? "1.1" : "1.0"),
-        jx_http_fields(ctx, http)
+        jx_http_fields(ctx, http),
+        JS_NewBool(ctx, persistent)
     };
     JSValue result = JS_EXCEPTION;
     if (!JS_IsException(args[0]) && !JS_IsException(args[1]) && !JS_IsException(args[2]))
-        result = JS_Call(ctx, handler, JS_UNDEFINED, 3, args);
-    for (size_t i = 0; i < 3; i++) JS_FreeValue(ctx, args[i]);
-    return result;
+        result = JS_Call(ctx, handler, JS_UNDEFINED, 4, args);
+    for (size_t i = 0; i < 4; i++) JS_FreeValue(ctx, args[i]);
+    if (JS_IsException(result)) return result;
+    JSValue flag = JS_GetPropertyUint32(ctx, result, 1);
+    JSValue buffer = JS_IsException(flag) ? JS_EXCEPTION : JS_GetPropertyUint32(ctx, result, 0);
+    *reuse = persistent && JS_IsBool(flag) && JS_ToBool(ctx, flag);
+    JS_FreeValue(ctx, flag);
+    JS_FreeValue(ctx, result);
+    return buffer;
 }
 
-static void send_response(peer *c, JSContext *ctx, JSValue handler)
+static bool send_response(peer *c, JSContext *ctx, JSValue handler)
 {
-    JSValue result = dispatch_request(&c->http, ctx, handler);
+    bool reuse;
+    JSValue result = dispatch_request(&c->http, ctx, handler, &reuse);
     size_t size;
     uint8_t *bytes = JS_IsException(result) ? NULL : JS_GetArrayBuffer(ctx, &size, result);
     if (bytes) {
-        send_all(c->fd, bytes, size);
+        reuse = send_all(c->fd, bytes, size) && reuse;
     } else {
+        reuse = false;
         JS_FreeValue(ctx, JS_GetException(ctx));
         const char error[] = "HTTP/1.1 500 Internal Server Error\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
         send_all(c->fd, error, sizeof(error) - 1);
     }
     JS_FreeValue(ctx, result);
+    return reuse;
 }
 
 /* Check the wire response and the compiled encoder before advertising readiness. */
 static bool verify_handler(JSContext *ctx, JSValue handler)
 {
-    static const char request[] = "GET / HTTP/1.1\r\nHost: s31\r\n\r\n";
-    static const char expected[] = "HTTP/1.1 200 OK\r\ncontent-type: text/plain\r\n"
-                                   "content-length: 12\r\nconnection: close\r\n\r\nHello World\n";
-    jx_http_parser http = {0};
-    jx_http_parser_init(&http, &settings);
-    bool ok = jx_http_parse(&http, request, 0, 3) == 0 &&
-              jx_http_parse(&http, request, 3, sizeof(request) - 4) == 200;
+    static const char *const requests[] = {
+        "GET / HTTP/1.1\r\nHost: s31\r\nConnection: close\r\n\r\n",
+        "GET / HTTP/1.1\r\nHost: s31\r\n\r\n"
+    };
+    static const char prefix[] = "HTTP/1.1 200 OK\r\ncontent-type: text/plain\r\n"
+                                   "content-length: 12\r\nconnection: ";
+    bool ok = true;
     uint64_t entries = 0;
     for (int i = 0; ok && i < 2; i++) {
+        jx_http_parser http = {0};
+        jx_http_parser_init(&http, &settings);
+        const char *request = requests[i];
+        ok = jx_http_parse(&http, request, 0, 3) == 0 &&
+             jx_http_parse(&http, request, 3, strlen(request) - 3) == 200;
+        if (!ok) { jx_http_parser_free(&http); break; }
 #ifdef JXSCRIPT_ENABLE_JIT
         uint64_t before = JS_GetJITStats(JS_GetRuntime(ctx)).native_entries;
 #endif
-        JSValue result = dispatch_request(&http, ctx, handler);
+        bool reuse;
+        JSValue result = dispatch_request(&http, ctx, handler, &reuse);
+        jx_http_parser_free(&http);
         size_t length;
         uint8_t *bytes = JS_IsException(result) ? NULL : JS_GetArrayBuffer(ctx, &length, result);
-        ok = bytes && length == sizeof(expected) - 1 && !memcmp(bytes, expected, length);
+        const char *tail = i ? "keep-alive\r\n\r\nHello World\n" : "close\r\n\r\nHello World\n";
+        ok = bytes && reuse == (i == 1) && length == sizeof(prefix) - 1 + strlen(tail) &&
+             !memcmp(bytes, prefix, sizeof(prefix) - 1) &&
+             !memcmp(bytes + sizeof(prefix) - 1, tail, strlen(tail));
         JS_FreeValue(ctx, result);
 #ifdef JXSCRIPT_ENABLE_JIT
         entries = JS_GetJITStats(JS_GetRuntime(ctx)).native_entries - before;
         if (i == 1 && entries == 0) ok = false;
 #endif
     }
-    jx_http_parser_free(&http);
     if (ok) ESP_LOGI(TAG, "HTTP startup check passed; native entries per warmed response: %" PRIu64, entries);
     return ok;
 }
@@ -137,21 +161,37 @@ static void read_request(peer *c, JSContext *ctx, JSValue handler)
         c->input = input;
     }
     ssize_t n = recv(c->fd, c->input + c->used, c->capacity - c->used, 0);
+    if (n < 0 && errno == EINTR) return;
     if (n <= 0) { drop(c); return; }
-    int status = jx_http_parse(&c->http, c->input, c->used, n);
-    c->used += n;
-    if (!status) return;
-    if (status == 200) {
-        send_response(c, ctx, handler);
-    } else {
-        const char *reason = status == 405 ? "Method Not Allowed" :
-                             status == 431 ? "Request Header Fields Too Large" : "Bad Request";
-        char message[160];
-        int len = snprintf(message, sizeof(message), "HTTP/1.1 %d %s\r\n%sConnection: close\r\nContent-Length: 0\r\n\r\n",
-                           status, reason, status == 405 ? "Allow: GET, HEAD\r\n" : "");
-        send_all(c->fd, message, len);
+    if (!c->used) c->deadline = esp_timer_get_time() + HEADER_US;
+    size_t fresh = (size_t)n;
+    while (fresh) {
+        int status = jx_http_parse(&c->http, c->input, c->used, fresh);
+        c->used += fresh;
+        if (!status) return;
+        if (status != 200) {
+            const char *reason = status == 405 ? "Method Not Allowed" :
+                                 status == 431 ? "Request Header Fields Too Large" : "Bad Request";
+            char message[160];
+            int len = snprintf(message, sizeof(message), "HTTP/1.1 %d %s\r\n%sConnection: close\r\nContent-Length: 0\r\n\r\n",
+                               status, reason, status == 405 ? "Allow: GET, HEAD\r\n" : "");
+            send_all(c->fd, message, len);
+            drop(c);
+            return;
+        }
+        if (!send_response(c, ctx, handler)) { drop(c); return; }
+
+        /* llhttp paused at the first byte after this header. Finish writing
+           before handing any already-received bytes to a fresh parser. */
+        const char *next = llhttp_get_error_pos(&c->http.parser);
+        fresh = c->used - (size_t)(next - c->input);
+        if (fresh) memmove(c->input, next, fresh);
+        c->used = 0;
+        jx_http_parser_free(&c->http);
+        c->http = (jx_http_parser){0};
+        jx_http_parser_init(&c->http, &settings);
+        c->deadline = esp_timer_get_time() + (fresh ? HEADER_US : IDLE_US);
     }
-    drop(c);
 }
 
 static void serve(int listener, JSContext *ctx, JSValue handler)
@@ -185,7 +225,7 @@ static void serve(int listener, JSContext *ctx, JSValue handler)
             struct timeval send_timeout = {.tv_sec = 1};
             setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &send_timeout, sizeof(send_timeout));
             available->fd = fd;
-            available->deadline = esp_timer_get_time() + 10000000;
+            available->deadline = esp_timer_get_time() + HEADER_US;
             jx_http_parser_init(&available->http, &settings);
         }
     }

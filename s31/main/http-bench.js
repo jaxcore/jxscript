@@ -9,9 +9,9 @@
   const server = {emit(event, req, res) { handler(req, res); }};
   const request = makeRequest(Buffer, {200: 'OK'}, server);
   let output;
-  function send(bytes) { output = bytes; }
-  return function dispatch(method, version, fields) {
-    request(method, version, fields, send);
+  function send(bytes, reuse) { output = [bytes, reuse]; }
+  return function dispatch(method, version, fields, persistent) {
+    request(method, version, fields, send, persistent);
     const result = output;
     output = undefined;
     return result;

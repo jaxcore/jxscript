@@ -64,7 +64,7 @@ The encoder measures public `Buffer.from(header, 'latin1')` calls per second, in
 
 ## S31 HTTP server over Wi-Fi
 
-The `s31-http-off` and `s31-http-on` presets run the same Hello World handler on an ESP32-S31. They use JXNode’s llhttp 9.4.3 callbacks, JavaScript request and response adapter, and Buffer implementation. The listener uses ESP-IDF Wi-Fi and lwIP sockets and accepts up to 16 simultaneous clients. Each request gets a fresh TCP connection. These presets use a factory app partition of 1,984 KiB on a 2 MiB flash layout.
+The `s31-http-off` and `s31-http-on` presets run the same Hello World handler on an ESP32-S31. They use JXNode’s llhttp 9.4.3 callbacks, JavaScript request and response adapter, and Buffer implementation. The listener uses ESP-IDF Wi-Fi and lwIP sockets and accepts up to 16 simultaneous clients. HTTP/1.1 connections persist by default, with a five-second idle timeout. The benchmark explicitly selects close or reuse for each run. These presets use a factory app partition of 1,984 KiB on a 2 MiB flash layout.
 
 Build with the [S31 toolchain](../s31/README.md#build-on-this-mac) and the accompanying JXNode checkout next to JXScript. To use a different checkout, pass `-DJXNODE_SOURCE_DIR=/path/to/jxnode` when configuring. CMake can reuse JXNode’s cached llhttp release or download the pinned archive. For a separate offline copy, pass `-DFETCHCONTENT_SOURCE_DIR_LLHTTP=/path/to/llhttp-release`.
 
@@ -83,14 +83,14 @@ cmake --build --preset s31-http-on --parallel
    IDF_COMPONENT_MANAGER=0 idf.py -B ../build/s31-http-off -p "$PORT" flash monitor
    ```
 
-2. Look for `HTTP startup check passed`. Each boot checks the exact HTTP response bytes. The JIT build also checks that a warmed request enters native code. Join the board’s `JXScript-S31` Wi-Fi network using the password printed on serial. The password changes after each reset.
+2. Look for `HTTP startup check passed`. Each boot checks the exact response bytes and reuse decision for both close and persistent requests. The JIT build also checks that a warmed request enters native code. Join the board’s `JXScript-S31` Wi-Fi network using the password printed on serial. The password changes after each reset.
 
 3. In another terminal, run the Mac load generator with the URL printed on serial. From the JXNode checkout:
 
    ```sh
-   python3 bench/latin1-http.py --url http://192.168.4.1:8080/ | tee s31-http-off.log
+   python3 bench/http1-compare.py --url http://192.168.4.1:8080/ | tee s31-http-off.log
    ```
 
 4. Exit the monitor with Ctrl+], flash `../build/s31-http-on` using the same command, reconnect to Wi-Fi with the new password, and repeat with output saved to `s31-http-on.log`.
 
-The driver checks the status and body, warms up with 500 requests, then times 5,000 requests at concurrency 16 in each of seven rounds using ApacheBench. Divide the JIT-on median by the JIT-off median to get the board speedup. Keep the Mac and board in the same positions for both runs.
+The Mac driver compiles the same libcurl HTTP/1.1 client used for the desktop comparison. It runs eight rounds per mode, changing the order of close and reuse. Each sample warms up with 500 requests, then measures 5,000 with 16 concurrent transfers and one outstanding request per socket. It checks every response and requires exactly 5,000 measured TCP connections for close and 16 for reuse. Compare reuse/close medians within each firmware, then JIT-on/JIT-off medians within each connection mode. Keep the Mac and board in the same positions for both runs.
