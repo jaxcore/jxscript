@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = ("constant-call", "sum-64", "property-read", "method-call")
+CASES = ("constant-call", "sum-64", "property-read", "method-call", "latin1-encode")
 
 
 def build(mode):
@@ -38,8 +38,11 @@ def samples(log, expected_mode, historical=False):
             raise ValueError("unexpected benchmark sample: " + line)
         target = device
         rows[case].append((count, elapsed, first, entries))
-    if historical and not rows["method-call"]:
-        rows.pop("method-call")
+    if historical:
+        for case in ("latin1-encode", "method-call"):
+            if rows[case]:
+                break
+            rows.pop(case)
     lengths = {len(group) for group in rows.values()}
     if len(lengths) != 1 or not rows[CASES[0]] or len(rows[CASES[0]]) % 5:
         raise ValueError("incomplete benchmark capture")

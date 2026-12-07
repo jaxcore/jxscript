@@ -41,6 +41,12 @@ bool jx_jit_emit(JXJitCode *out)
         0x005585b3, 0x006585b3, /* add sign words to carry for the high result */
         0x00008067,             /* ret with int64 result in a1:a0 */
     };
+    static const uint32_t latin1[] = {
+        0x00054283, 0x00d50533, /* lbu t0,0(a0); add a0,a0,a3 (input stride) */
+        0x0055a023, 0x0005a223, /* sw t0,0(a1); sw zero,4(a1) (integer tag) */
+        0x00858593, 0xfff60613, /* addi a1,a1,8; addi a2,a2,-1 */
+        0xfe0614e3, 0x00008067, /* bnez a2,loop; ret */
+    };
     const uint32_t *instructions = loop;
     size_t size = sizeof(loop);
     switch (out->kind) {
@@ -48,7 +54,10 @@ bool jx_jit_emit(JXJitCode *out)
     case JX_JIT_FIELD: instructions = field; size = sizeof(field); break;
     case JX_JIT_METHOD:
     case JX_JIT_FIELD_ADD: instructions = fields_add; size = sizeof(fields_add); break;
-    default: break;
+    case JX_JIT_LATIN1: instructions = latin1; size = sizeof(latin1); break;
+    case JX_JIT_SUM_ARG:
+    case JX_JIT_SUM_LITERAL: break;
+    default: return false;
     }
     unsigned slots = (size + 7) / 8;
     portENTER_CRITICAL(&slot_lock);
@@ -90,6 +99,14 @@ int64_t jx_jit_read(const JXJitCode *code, const void *first, const void *second
     int64_t value = ((JXFieldEntry)code->entry)(first, second);
     portEXIT_CRITICAL(&slot_lock);
     return value;
+}
+
+void jx_jit_encode(const JXJitCode *code, const void *src, void *dst, uint32_t count, uintptr_t stride)
+{
+    portENTER_CRITICAL(&slot_lock);
+    __asm__ volatile ("fence.i" ::: "memory");
+    ((JXEncodeEntry)code->entry)(src, dst, count, stride);
+    portEXIT_CRITICAL(&slot_lock);
 }
 
 void jx_jit_release(JXJitCode *code)

@@ -16,11 +16,19 @@ typedef struct {
 typedef int32_t (*JXIntEntry)(int32_t, int32_t, int32_t);
 typedef int64_t (*JXFieldEntry)(const void *, const void *);
 
+typedef void (*JXEncodeEntry)(const void *, void *, uint32_t, uintptr_t);
+
 bool jx_jit_emit(JXJitCode *code);
 #ifdef ESP_PLATFORM
 int32_t jx_jit_call(const JXJitCode *code, int32_t sum, int32_t index, int32_t end);
 int64_t jx_jit_read(const JXJitCode *code, const void *first, const void *second);
+void jx_jit_encode(const JXJitCode *code, const void *src, void *dst, uint32_t count, uintptr_t stride);
 #else
+static inline void jx_jit_encode(const JXJitCode *code, const void *src, void *dst,
+                                 uint32_t count, uintptr_t stride)
+{
+    ((JXEncodeEntry)code->entry)(src, dst, count, stride);
+}
 static inline int32_t jx_jit_call(const JXJitCode *code, int32_t sum, int32_t index, int32_t end)
 {
     return ((JXIntEntry)code->entry)(sum, index, end);

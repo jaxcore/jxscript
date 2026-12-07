@@ -29,6 +29,15 @@ static const struct workload {
     {"sum-64", "(function kernel() { let s = 0; for (let i = 0; i < 64; ++i) s += i; return s; })", 2000, 2016},
     {"property-read", "(() => { const point = {x:17, y:25}; return function kernel() { return point.x + point.y; }; })()", 32000, 42},
     {"method-call", "(() => { const point = {x:17, y:25, total() { return this.x + this.y; }}; return function kernel() { return point.total(); }; })()", 32000, 42},
+    {"latin1-encode",
+     "(() => { const header = 'HTTP/1.1 200 OK\\r\\ncontent-type: text/plain\\r\\n"
+     "content-length: 12\\r\\nconnection: close\\r\\n\\r\\n';"
+     "function encode(str, out) { for (let i=0; i<str.length; i++) out[i]=str.charCodeAt(i)&255; return out; }"
+     "const expected = Array.from(header, c => c.charCodeAt(0)); let index=0;"
+     "return function kernel() { const out=encode(header,new Array(header.length));"
+     "const bytes=new Uint8Array(out.length); bytes.set(out);"
+     "const ok=bytes[index]===expected[index]; index=(index+1)%header.length; return +ok; }; })()",
+     2000, 1},
 };
 
 static JSValue eval(JSContext *ctx, const char *source)

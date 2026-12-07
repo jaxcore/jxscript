@@ -18,6 +18,7 @@ python3 benchmarks/jit.py --baseline build/jit-baseline --save build/jit-candida
 | `sum-64` | Call a function that sums integers 0 through 63 | 2,016 |
 | `property-read` | Read two properties of a captured object and add them | 42 |
 | `method-call` | Call `point.total()`, which returns `this.x + this.y` | 42 |
+| `latin1-encode` | Encode the Hello World HTTP response header into an array, copy it into a fresh Uint8Array, and check the next byte | 1 |
 
 Each executable times the first batch of one call, warms up with a full batch, then times five full batches with a monotonic clock. Every batch verifies its checksum outside the timed interval. Desktop runs use four fresh processes per mode, reversing the order of the binaries on alternate rounds. Throughput is the median of the 20 warmed samples. First-call time includes entry through the JavaScript batch wrapper and any compilation triggered by that call. At microsecond resolution this value can be zero.
 
@@ -34,13 +35,20 @@ cmake --preset s31-benchmark-on
 cmake --build --preset s31-benchmark-on --parallel
 ```
 
-Run each image on the same board and save its serial output. Each boot prints five `JXBENCH` samples for each workload. Use the same number of complete boots for each mode. From the repository root, summarize the two captures with:
+From the same directory, set `PORT` to the board’s serial port. Flash and capture the interpreter run, exit the monitor with Ctrl+], then repeat for the JIT build.
 
 ```sh
-python3 benchmarks/jit.py --logs off.log on.log
+IDF_COMPONENT_MANAGER=0 idf.py -B ../build/s31-benchmark-off -p "$PORT" flash monitor | tee ../build/s31-benchmark-off/serial.log
+IDF_COMPONENT_MANAGER=0 idf.py -B ../build/s31-benchmark-on -p "$PORT" flash monitor | tee ../build/s31-benchmark-on/serial.log
 ```
 
-On S31, each warmed method-call batch makes 32,000 calls, checks a sum of 1,344,000, and expects 32,000 native entries with the JIT enabled. Compare the on/off ratio within each target.
+Each boot prints five `JXBENCH` samples for each workload. Use the same number of complete boots for each mode. From the repository root, summarize the two captures with:
+
+```sh
+python3 benchmarks/jit.py --logs build/s31-benchmark-off/serial.log build/s31-benchmark-on/serial.log
+```
+
+On S31, each warmed method-call batch makes 32,000 calls, checks a sum of 1,344,000, and expects 32,000 native entries with the JIT enabled. Each warmed `latin1-encode` batch performs 2,000 encodes and checks a rotating byte against the input. It uses the same header and encoding loop as JXNode’s public Buffer benchmark. The firmware supplies its own Uint8Array allocation and copy because it runs the standalone engine. The RV32 loop processes up to 64 code units per native entry. Compare the on/off ratio within each target.
 
 ## Mac Latin-1 encoder and HTTP server
 

@@ -19035,7 +19035,6 @@ static bool js_jit_call_method(JSContext *ctx, JSFunctionBytecode *b,
     return true;
 }
 
-#ifdef __APPLE__
 static JSValue js_string_charCodeAt(JSContext *, JSValueConst, int, JSValueConst *);
 
 static bool js_jit_match_latin1(JSFunctionBytecode *b)
@@ -19068,8 +19067,13 @@ static bool js_jit_match_latin1(JSFunctionBytecode *b)
 
 static bool js_jit_latin1(JSContext *ctx, JSFunctionBytecode *b, JSValue *args, JSValue *out)
 {
+#ifdef ESP_PLATFORM
+    _Static_assert(JS_NAN_BOXING && sizeof(JSValue) == 8 && JS_MKVAL(JS_TAG_INT, 255) == 255 &&
+                   __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "S31 integer slot layout");
+#else
     _Static_assert(sizeof(JSValue) == 16 && offsetof(JSValue, u) == 0 &&
                    offsetof(JSValue, tag) == 8 && JS_TAG_INT == 0, "ARM64 integer slot layout");
+#endif
     if (!tag_is_string(JS_VALUE_GET_TAG(args[0])) || JS_VALUE_GET_TAG(args[1]) != JS_TAG_OBJECT ||
         ctx->rt->interrupt_handler)
         return false;
@@ -19097,25 +19101,30 @@ static bool js_jit_latin1(JSContext *ctx, JSFunctionBytecode *b, JSValue *args, 
         JS_FreeValue(ctx, JS_GetException(ctx));
         return false;
     }
-    typedef void (*Encode)(const void *, JSValue *, uint32_t, uintptr_t);
-    Encode encode = (Encode)b->jit_code.entry;
     JSStringRopeIter iter;
     string_rope_iter_init(&iter, args[0]);
     JSString *leaf;
     JSValue *dst = array->u.array.u.values;
     while ((leaf = string_rope_iter_next(&iter))) {
-        if (!leaf->len)
-            continue;
-        encode(leaf->is_wide_char ? (const void *)str16(leaf) : (const void *)str8(leaf),
-               dst, leaf->len, leaf->is_wide_char ? 2 : 1);
-        dst += leaf->len;
-        ctx->rt->jit_native_entries++;
+        const uint8_t *src = leaf->is_wide_char ? (const uint8_t *)str16(leaf) : str8(leaf);
+        uintptr_t stride = leaf->is_wide_char ? 2 : 1;
+        for (uint32_t remaining = leaf->len; remaining;) {
+            uint32_t count = remaining;
+#ifdef ESP_PLATFORM
+            /* Limit time with interrupts masked in the per-hart code-cache fence. */
+            count = min_int(count, 64);
+#endif
+            jx_jit_encode(&b->jit_code, src, dst, count, stride);
+            src += count * stride;
+            dst += count;
+            remaining -= count;
+            ctx->rt->jit_native_entries++;
+        }
     }
     array->u.array.count = len;
     *out = js_dup(args[1]);
     return true;
 }
-#endif
 
 static void js_jit_compile(JSRuntime *rt, JSFunctionBytecode *b)
 {
@@ -19123,10 +19132,8 @@ static void js_jit_compile(JSRuntime *rt, JSFunctionBytecode *b)
     b->jit_checked = true;
     if (b->func_kind != JS_FUNC_NORMAL || rt->jit_live_mappings >= JIT_MAX_LIVE_MAPPINGS)
         return;
-#ifdef __APPLE__
     if (js_jit_match_latin1(b))
         return; /* install on the first eligible input */
-#endif
     if (b->byte_code_len == 3 && bc[0] == OP_push_i8 && bc[2] == OP_return) {
         b->jit_code.kind = JX_JIT_CONSTANT;
         b->jit_code.literal = get_i8(bc + 1);
@@ -19301,13 +19308,11 @@ not_a_function:
 #ifdef JXSCRIPT_ENABLE_JIT
     if (!b->jit_checked)
         js_jit_compile(rt, b);
-#ifdef __APPLE__
     if (b->jit_code.kind == JX_JIT_LATIN1) {
         if (js_jit_latin1(ctx, b, arg_buf, &ret_val))
             goto done;
         goto restart;
     }
-#endif
     if (b->jit_code.kind == JX_JIT_METHOD) {
         if (js_jit_call_method(ctx, b, arg_buf, var_refs, &ret_val))
             goto done;
